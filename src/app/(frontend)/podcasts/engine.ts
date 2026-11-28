@@ -6,7 +6,11 @@ export class PodcastsEngine extends DCLogic {
   componentDidMount() {
     this.rm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.timer = setInterval(() => this.tick(), 100);
-    this.setState({ hi: 0, he: 0, hg: 0 });
+    // shared links (/podcasts?topics=Growth&show=…), also used by the topic chips on every episode row
+    const init = { hi: 0, he: 0, hg: 0 }, f = {};
+    try { const u = new URLSearchParams(location.search); ['show', 'topics', 'aud', 'spk'].forEach((k) => { const v = u.get(k); if (v) f[k] = v.split(','); }); if (u.get('q')) init.q = u.get('q'); } catch (err) {}
+    if (Object.keys(f).length) init.f = f;
+    this.setState(init);
   }
   componentWillUnmount() { clearInterval(this.timer); }
   st() { return this.state || {}; }

@@ -89,7 +89,7 @@ export default function PodcastsView(props: any) {
 </>) : null}
 
 <div className="rows">
-{(v.rows || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={{ ...e, people: e.spk }} onFace={(i) => e.spk[i]?.go()} extra={<span className="r_tags">{(e.tags || []).map((t: any, t_i: number) => (<React.Fragment key={t_i}><button className={t.cls} onClick={t.go}>{t.t}</button></React.Fragment>))}</span>} />))}
+{(v.rows || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={{ ...e, people: e.spk }} />))}
 {v.empty ? (<>
 <div className="empty"><b>No episodes match all of that.</b><p>Try removing <button className="mono" onClick={v.dropLast}>{v.lastLabel}</button> or <button className="mono" onClick={v.clearAll}>clear everything</button>.</p></div>
 </>) : null}

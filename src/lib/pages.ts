@@ -514,6 +514,7 @@ const epRow = (e: Episode, sh: Show, SP?: Map<number, PersonCard>) => {
     meta: [sh.name, n ? `EP ${n}` : '', fmtLong(e.published)].filter(Boolean).join(' · '),
     short: [n ? `EP ${n}` : '', fmtLong(e.published)].filter(Boolean).join(' · '),
     art: ep.art, bg: sh.bg || '#1D1B1A', fg: sh.fg || '#FFFFFF',
+    tags: (e.tags || []).flatMap((t) => (typeof t === 'object' && t?.name ? [{ t: t.name }] : [])).slice(0, 2),
   }
 }
 
