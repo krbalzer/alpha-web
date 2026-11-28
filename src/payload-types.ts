@@ -930,6 +930,29 @@ export interface Episode {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * The episode written up for the page and for search. Drafted from the transcript; edit freely, it is never overwritten.
+   */
+  article?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Set once the transcript was found and processed. Clear it to run again (only empty fields are filled).
+   */
+  enrichedAt?: string | null;
+  enrichNote?: string | null;
   video?: string | null;
   /**
    * Off hides it everywhere on the site.
@@ -973,6 +996,19 @@ export interface Show {
     spotify?: string | null;
     apple?: string | null;
     youtube?: string | null;
+  };
+  /**
+   * New episodes fill in from these folders: transcript, guests, tags, chapters, pull quote and write-up. Paste the folder ID from its Drive URL.
+   */
+  drive?: {
+    /**
+     * Files named SHOW_E###_Title.transcript.txt
+     */
+    transcripts?: string | null;
+    /**
+     * Headshots named after the guest, e.g. jane_smith_headshot.jpg
+     */
+    guests?: string | null;
   };
   /**
    * Shows in the podcasts hero carousel.
@@ -2138,6 +2174,12 @@ export interface ShowsSelect<T extends boolean = true> {
         apple?: T;
         youtube?: T;
       };
+  drive?:
+    | T
+    | {
+        transcripts?: T;
+        guests?: T;
+      };
   featured?: T;
   live?: T;
   slug?: T;
@@ -2184,6 +2226,9 @@ export interface EpisodesSelect<T extends boolean = true> {
       };
   transcriptRaw?: T;
   transcript?: T;
+  article?: T;
+  enrichedAt?: T;
+  enrichNote?: T;
   video?: T;
   live?: T;
   slug?: T;

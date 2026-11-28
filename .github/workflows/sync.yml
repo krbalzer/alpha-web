@@ -7,8 +7,15 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 30
     steps:
       - name: Run /api/cron/sync
         run: |
           curl -fsS --max-time 90 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/sync"
+      - name: Fill new episodes from Drive (one per call)
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            out=$(curl -sS --max-time 320 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/enrich") || break
+            echo "$out"
+            echo "$out" | grep -q '"done":true' && break
+          done

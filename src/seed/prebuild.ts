@@ -30,6 +30,9 @@ const blobOk = await checkBlob((m) => console.log(m))
       // chapters drafted from the Drive transcripts (MSM, OMS, GF, DT, WCE); fills empty chapters only
       const { importChapters } = await import('./chapters')
       await importChapters(p)
+      // new-episode fill from Drive: point each show at its transcripts folder (only where empty)
+      const { seedDriveFolders } = await import('./enrich-episodes')
+      await seedDriveFolders(p)
       // Google place IDs for live ratings and reviews; fills empty IDs only
       const { importPlaces } = await import('./places')
       await importPlaces(p)

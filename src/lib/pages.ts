@@ -1,3 +1,4 @@
+import { cleanTitle } from './episode-title'
 import 'server-only'
 import { cache } from 'react'
 import { db, html, getCtaImages } from './data'
@@ -380,9 +381,10 @@ export const getHome = cache(async () => {
   const picked = HOME_EPISODES.map((sl) => (er.docs as Episode[]).find((e) => e.slug === sl)).filter(Boolean) as Episode[]
   const eps = picked.map((e) => {
     const sh = typeof e.show === 'object' ? (e.show as Show) : null
-    const d = e.duration || 0
-    return { ep: toEp(e, SPK, SHW.find((x) => x.slug === sh?.slug)?.art), id: String(e.id), title: e.title, show: `${sh?.name || ''}${e.number ? ` · Ep ${String(e.number).padStart(2, '0')}` : ''}`, len: d ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}` : '', tone: sh?.bg || '#1D1B1A' }
-  })
+    if (!sh) return null
+    const r = epRow(e, sh, SPK), art = r.art || SHW.find((x) => x.slug === sh.slug)?.art || ''
+    return { ...r, art, ep: { ...r.ep, art } }
+  }).filter(Boolean)
   return {
     reel: HOME_REEL,
     net: { brands: String(net.brands), locations: String(net.locations), states: String(net.states) },
@@ -467,7 +469,8 @@ export const getPodcasts = cache(async () => {
   }
   const E = eps.map((e, i) => {
     const sh = e.show as Show
-    return { id: i, show: sh.slug, n: e.number ? String(e.number).padStart(3, '0') : '', title: e.title,
+    const ct = cleanTitle(e.title, e.number)
+    return { id: i, show: sh.slug, n: ct.n, title: ct.title,
       topics: (e.tags || []).map((t) => (typeof t === 'object' ? t.name : '')).filter(Boolean), aud: (e.audience || []).map((a) => AUD[a]).filter(Boolean),
       spk: ids(e.speakers).filter((x) => SP.has(x)).map(String),
       date: iso(e.published), len: lenOf(e.duration), sec: e.duration || 0, href: `/podcasts/${sh.slug}/${e.slug}`, ep: toEp(e, SP, shows.find((x) => x.slug === sh.slug)?.art) }
@@ -501,11 +504,18 @@ const showCard = (s: Awaited<ReturnType<typeof getShows>>[number], n: number) =>
   // hero photo + white logo bottom-left; no hero falls back to the show color + logo, no logo falls back to the cover art
   return { name: s.name, href: s.href, bg: s.bg, fg: m.hero ? (m.light ? s.bg : '#fff') : s.fg, art: m.logo ? '' : s.art, noArt: !s.art, hero: m.hero || '', heroPos: m.heroSide === 'right' ? '70% 50%' : '50% 50%', logo: m.logo ? `url(${m.logo})` : '', ar: m.ar || 2, count: `${n} episodes` }
 }
-const epRow = (e: Episode, sh: Show, SP?: Map<number, PersonCard>) => ({
-  title: e.title, n: e.number ? String(e.number).padStart(3, '0') : '', date: fmtLong(e.published), len: lenOf(e.duration), href: `/podcasts/${sh.slug}/${e.slug}`, ep: toEp(e, SP, url(sh.artwork, 'card')),
-  label: e.number ? `EP ${String(e.number).padStart(3, '0')}` : 'Episode', sum: firstSentence(e.summary),
-  meta: `${sh.name}${e.number ? ` · EP ${String(e.number).padStart(3, '0')}` : ''} · ${fmtLong(e.published)}`,
-})
+/** One episode as every list shows it (EpisodeRow): cleaned title, "Show · EP 052 · Nov 26, 2026", "79 min". */
+const epRow = (e: Episode, sh: Show, SP?: Map<number, PersonCard>) => {
+  const { title, n } = cleanTitle(e.title, e.number)
+  const ep = toEp(e, SP, url(sh.artwork, 'card'))
+  return {
+    title, n, date: fmtLong(e.published), len: lenOf(e.duration), href: `/podcasts/${sh.slug}/${e.slug}`, ep,
+    label: n ? `EP ${n}` : 'Episode', sum: firstSentence(e.summary),
+    meta: [sh.name, n ? `EP ${n}` : '', fmtLong(e.published)].filter(Boolean).join(' · '),
+    short: [n ? `EP ${n}` : '', fmtLong(e.published)].filter(Boolean).join(' · '),
+    art: ep.art, bg: sh.bg || '#1D1B1A', fg: sh.fg || '#FFFFFF',
+  }
+}
 
 export const getShow = cache(async (slug: string) => {
   const [shows, eps, SP] = await Promise.all([getShows(), getEpisodes(), getSpeakers()])
@@ -546,12 +556,13 @@ export const getEpisodePage = cache(async (showSlug: string, slug: string) => {
   const yt = ytId(e.video)
   return {
     show: { name: s.name, href: s.href, bg: s.bg, art: url(s.raw.artwork as Media, 'wide') || s.art, sched: cleanSched(s.raw.schedule), tag: firstSentence(s.raw.tagline), count: `${mine.length} episodes` },
-    ep: { title: e.title, n: row.n, date: row.date, len: row.len, sum: e.summary || '', video: e.video || '', yt, poster: await ytPoster(yt), player: row.ep },
+    ep: { title: row.title, n: row.n, date: row.date, len: row.len, sum: e.summary || '', video: e.video || '', yt, poster: await ytPoster(yt), player: row.ep },
     plats: platsOf(s.raw),
     people: withLabel(peopleOf(SP, e.speakers), ids(s.raw.hosts)),
     pq: e.pullQuotes?.[0] ? { text: e.pullQuotes[0].text || '', at: e.pullQuotes[0].at || '' } : { text: '', at: '' },
     chapters: (e.chapters || []).map((c) => ({ at: c.at || '0:00', t: c.title || '' })),
     trHtml: html(e.transcript),
+    artHtml: html(e.article),
     share: { li: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, x: `https://x.com/intent/post?url=${u}&text=${encodeURIComponent(e.title)}`, fb: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     more: mine.filter((x) => x.id !== e.id).slice(0, 4).map((x) => epRow(x, s.raw, SP)),
     shows: shuffle6(shows.filter((x) => x.slug !== showSlug)).map((x) => showCard(x, count(x.slug))),

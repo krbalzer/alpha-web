@@ -6,6 +6,7 @@ import { useDC } from '@/lib/dc'
 import { EpisodeEngine } from './engine'
 import { QueueBtn } from '@/components/site/QueueBtn'
 import { EpisodeBar } from '@/components/site/EpisodeBar'
+import { EpisodeRow } from '@/components/site/EpisodeRow'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,6 +37,7 @@ export default function EpisodeView(props: any) {
 <div className="about_r">
 <div className="body ep_body"><p>{v.ep.sum}</p></div>
 {v.hasChapters ? (<><h2 className="list_h">In this episode</h2><ol className="chap">{(v.chapters || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}><li><button onClick={c.go}><span className="mono">{c.at}</span><span>{c.t}</span><span className="chap_go" aria-hidden="true">▶</span></button></li></React.Fragment>))}</ol></>) : null}
+{v.artHtml ? (<><div className="body ep_body ep_art" dangerouslySetInnerHTML={{ __html: v.artHtml }} /></>) : null}
 {v.trHtml ? (<><button className="tr_btn mono" onClick={v.toggleTr} aria-expanded={v.trOpenS}>{v.trLabel}</button>{v.trOpen ? (<><div className="tr" dangerouslySetInnerHTML={{ __html: v.trHtml }} /></>) : null}</>) : null}
 </div>
 </div></section>
@@ -54,12 +56,7 @@ export default function EpisodeView(props: any) {
 </div></section>
 {v.hasMore ? (<><section className="sec"><div className="wrap">
 <h2 className="h3" style={{"marginBottom": "clamp(24px, 2.4vw, 36px)"} as React.CSSProperties}>More from {v.show.name}</h2>
-<div className="eps">{(v.more || []).map((e: any, e_i: number) => (<React.Fragment key={e_i}><div className="ep">
-<div className="art art_sm" style={{"background": `${v.show.bg}`, "position": "relative", "overflow": "hidden"} as React.CSSProperties}>{v.show.art ? (<><img className="ph_img" src={v.show.art} alt="" loading="lazy" /></>) : null}</div>
-<div className="ep_d"><b className="mono">{e.title}</b><span className="mono">{v.show.name}</span><span className="mono ep_date">{e.date}{e.len ? (<> · {e.len}</>) : null}</span></div>
-<span className="mono ep_no">{e.n}</span><span></span><span></span>
-<span className="ep_links"><a className="btn" href={e.href}>View episode</a><button className="btn" onClick={e.play}>Play</button><QueueBtn ep={e.ep} className="btn"></QueueBtn></span>
-</div></React.Fragment>))}</div>
+<div className="eps">{(v.more || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} size="compact" e={{ ...e, meta: e.short }} />))}</div>
 <div style={{"display": "flex", "justifyContent": "center", "marginTop": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}><a className="btn" href={v.show.href}>See show</a></div>
 </div></section></>) : null}
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}><div className="wrap">

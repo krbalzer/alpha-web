@@ -5,7 +5,7 @@ import { StoryVideo } from '@/components/site/StoryVideo'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { MainEngine } from './engine'
-import { QueueBtn } from '@/components/site/QueueBtn'
+import { EpisodeRow } from '@/components/site/EpisodeRow'
 import { HomeReel } from '@/components/site/HomeReel'
 import './page.css'
 
@@ -248,14 +248,7 @@ export default function MainView(props: any) {
 </div>
 <div>
 <hr className="rule" />
-{(v.eps || []).map((e: any, e_i: number) => (<React.Fragment key={e_i}>
-<div className="ep">
-<button className={e.btnCls} aria-label={`Play ${e.title}`} onClick={e.play}><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1v12L11 7z" fill="currentColor"></path></svg></button>
-<div className="ep_art" style={{"background": `${e.tone}`} as React.CSSProperties}>{e.ep?.art ? (<img src={e.ep.art} alt="" loading="lazy" />) : null}</div>
-<div><p className="ep_title">{e.title}</p><div className="ep_show">{e.show}</div></div>
-<span className="ep_end"><QueueBtn ep={e.ep}></QueueBtn><span className="ep_len">{e.len}</span></span>
-</div>
-</React.Fragment>))}
+{(v.eps || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={e} />))}
 <div style={{"display": "flex", "justifyContent": "flex-end", "marginTop": "28px"} as React.CSSProperties}><a className="btn" href="/podcasts">All shows and episodes</a></div>
 </div>
 </div></>) : null}

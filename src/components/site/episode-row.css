@@ -1,0 +1,29 @@
+/* EpisodeRow: the single episode listing used on every page */
+.er{display:flex;align-items:center;gap:clamp(12px,1.6vw,22px);padding:12px 0;border-bottom:1px solid var(--line,rgba(14,14,13,.12));transition:background .25s;color:inherit}
+.er:hover{background:rgba(14,14,13,.03)}
+.er.is-now{background:rgba(14,14,13,.06)}
+.er_art{position:relative;flex:0 0 auto;width:64px;aspect-ratio:1;border:0;padding:0;cursor:pointer;overflow:hidden;display:block}
+.er_art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.er_short{position:absolute;left:6px;bottom:6px;right:6px;font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:8.5px;line-height:.95;text-align:left}
+.er_pi{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:rgba(14,14,13,.32);color:#fff;font-style:normal;font-size:14px;opacity:0;transition:opacity .2s}
+.er_art:hover .er_pi,.er_art:focus-visible .er_pi,.er.is-now .er_pi{opacity:1}
+.er_art:disabled{cursor:default}
+.er_art:disabled .er_pi{display:none}
+.er_main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px;text-decoration:none;color:inherit}
+.er_main b{font-family:var(--h3);font-weight:700;font-size:16px;line-height:1.25;text-transform:none;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.er_main:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.er_main .mono{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.er_spk{flex:0 0 auto;display:flex}
+.er_face{position:relative;overflow:hidden;width:30px;height:30px;border-radius:50%;border:2px solid var(--bone);background:#C2BBAF;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:8.5px;color:rgba(14,14,13,.5);padding:0}
+.er_face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.er_face+.er_face{margin-left:-8px}
+button.er_face{cursor:pointer}
+button.er_face:hover{z-index:1;border-color:var(--ink)}
+.er_end{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:118px}
+.er_len{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:46px;text-align:right;white-space:nowrap}
+/* compact: sidebars and "more from" lists */
+.er-compact{padding:10px 0;gap:14px}
+.er-compact .er_art{width:48px}
+.er-compact .er_main b{font-size:14px}
+.er-compact .er_main .mono{font-size:9px}
+@media (max-width:620px){.er{gap:12px;align-items:flex-start}.er_spk,.er_len{display:none}.er_end{min-width:0;align-self:center}.er_art{width:56px}.er-compact .er_art{width:44px}.er_main b{font-size:15px;-webkit-line-clamp:3}.er_main .mono{font-size:9px;line-height:1.5}}

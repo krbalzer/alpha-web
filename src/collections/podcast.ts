@@ -27,6 +27,12 @@ export const Shows: CollectionConfig = {
     { name: 'links', type: 'group', fields: [
       { name: 'spotify', type: 'text' }, { name: 'apple', type: 'text' }, { name: 'youtube', type: 'text' },
     ] },
+    { name: 'drive', label: 'Google Drive', type: 'group', admin: { description: 'New episodes fill in from these folders: transcript, guests, tags, chapters, pull quote and write-up. Paste the folder ID from its Drive URL.' }, fields: [
+      { type: 'row', fields: [
+        { name: 'transcripts', label: 'Transcripts folder ID', type: 'text', admin: { description: 'Files named SHOW_E###_Title.transcript.txt' } },
+        { name: 'guests', label: 'Guests folder ID', type: 'text', admin: { description: 'Headshots named after the guest, e.g. jane_smith_headshot.jpg' } },
+      ] },
+    ] },
     { name: 'featured', type: 'checkbox', admin: { description: 'Shows in the podcasts hero carousel.' } },
     live,
     slug(),
@@ -67,6 +73,11 @@ export const Episodes: CollectionConfig = {
     ] },
     { name: 'transcriptRaw', label: 'Transcript (source)', type: 'textarea', admin: { rows: 12, description: 'Synced from the show\'s Drive Transcripts folder (SHOW_E###_Title.txt). Chapters, quotes and topics are drafted from this.' } },
     { name: 'transcript', type: 'richText' },
+    { name: 'article', label: 'Write-up', type: 'richText', admin: { description: 'The episode written up for the page and for search. Drafted from the transcript; edit freely, it is never overwritten.' } },
+    { type: 'row', fields: [
+      { name: 'enrichedAt', label: 'Filled from Drive', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Set once the transcript was found and processed. Clear it to run again (only empty fields are filled).' } },
+      { name: 'enrichNote', label: 'Notes from the fill', type: 'textarea', admin: { readOnly: true } },
+    ] },
     { name: 'video', label: 'YouTube URL', type: 'text' },
     live,
     slug('title'),

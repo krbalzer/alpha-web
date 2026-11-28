@@ -4,7 +4,7 @@ import React from 'react'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { ShowEngine } from './engine'
-import { QueueBtn } from '@/components/site/QueueBtn'
+import { EpisodeRow } from '@/components/site/EpisodeRow'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,10 +36,7 @@ export default function ShowView(props: any) {
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}><div className="wrap">
 <div className="split_head"><h2 className="display h2">Every episode</h2></div>
 <div className="res_bar" style={{"paddingBottom": "10px"} as React.CSSProperties}><p className="res_n"><b>{v.nRes}</b> <span className="mono">episodes</span></p><a className="lnk k" href="/podcasts">Search the whole network →</a></div>
-<div className="rows">{(v.rows || []).map((e: any, e_i: number) => (<React.Fragment key={e_i}><div className={e.cls}>
-<button className="r_play" onClick={e.play} aria-label={`Play ${e.title}`} style={{"background": `${e.bg}`, "color": `${e.fg}`, "position": "relative", "overflow": "hidden"} as React.CSSProperties}>{e.art ? (<><img className="ph_img" src={e.art} alt="" loading="lazy" /></>) : null}<i className="r_pi" aria-hidden="true" style={{"position": "relative"} as React.CSSProperties}>▶</i></button>
-<a className="r_main" href={e.href}><b>{e.title}</b><span className="mono">{e.meta}</span></a><span className="r_spk">{(e.spk || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><span className="face" title={p.name}>{p.img ? (<><img src={p.img} alt="" loading="lazy" /></>) : null}{p.init}</span></React.Fragment>))}</span><span className="r_end"><QueueBtn ep={e.ep}></QueueBtn><span className="mono r_len">{e.len}</span></span>
-</div></React.Fragment>))}</div>
+<div className="rows">{(v.rows || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={{ ...e, people: e.spk }} />))}</div>
 {v.hasMore ? (<><div className="more" style={{"display": "flex", "justifyContent": "center", "marginTop": "28px"} as React.CSSProperties}><button className="btn" onClick={v.loadMore}>Load more</button></div></>) : null}
 </div></section>
 </>) : null}

@@ -1,0 +1,314 @@
+/**
+ * New-episode fill: once Libsyn brings in an episode, find its transcript in the show's Drive folder and draft
+ * everything around it: guests (with headshots from the show's Guests folder), topics, audience, brands, chapters,
+ * pull quotes, the write-up, the search description and the transcript itself.
+ *
+ * Runs from /api/cron/enrich, one episode per call. Only empty fields are filled, so hand edits always win.
+ * Quotes are checked word for word against the transcript (and re-timed to the block they sit in); anything that
+ * fails a check is dropped and listed in the episode's "Notes from the fill".
+ * Env: GOOGLE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY (ANTHROPIC_MODEL optional). Without them it does nothing.
+ */
+import type { Payload } from 'payload'
+import { download, driveReady, listFolder, type DriveFile } from '@/lib/drive'
+
+type Turn = { at: string; sec: number; who: string; text: string }
+type Show = { id: number; name: string; short?: string | null; hosts?: unknown[] | null; drive?: { transcripts?: string | null; guests?: string | null } | null }
+type Ep = {
+  id: number; title: string; number?: number | null; published?: string | null; duration?: number | null; summary?: string | null; show: number | Show
+  speakers?: unknown[] | null; tags?: unknown[] | null; audience?: string[] | null; brands?: unknown[] | null; chapters?: unknown[] | null
+  pullQuotes?: unknown[] | null; transcriptRaw?: string | null; transcript?: unknown; article?: unknown; seo?: { title?: string | null; description?: string | null; image?: unknown } | null
+}
+type Draft = {
+  speakers: { label: string; name: string; role?: string; host: boolean }[]
+  tags: string[]; audience: string[]; brands: string[]
+  chapters: { at: string; title: string }[]
+  pullQuotes: { text: string; at: string }[]
+  article: { heading: string; paragraphs: string[] }[]
+  description: string
+}
+
+const AUDIENCE = ['owners', 'directors', 'providers', 'front-desk', 'marketers', 'patients']
+const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[‘’]/g, "'").replace(/[^a-z0-9']+/g, ' ').replace(/\s+/g, ' ').trim()
+const idOf = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : (x as number))
+const empty = (x: unknown) => x == null || (Array.isArray(x) && !x.length) || (typeof x === 'string' && !x.trim()) || (typeof x === 'object' && !Array.isArray(x) && !(x as { root?: { children?: unknown[] } }).root?.children?.length)
+const toSec = (t: string) => t.split(':').map(Number).reduce((a, n) => a * 60 + (n || 0), 0)
+const mmss = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.floor(s % 60); return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}` }
+const noDash = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/,\s*,/g, ',')
+const slugify = (t: string) => norm(t).replace(/'/g, '').replace(/ /g, '-').slice(0, 70)
+
+/* ---------- transcript ---------- */
+
+/** "[00:01:09] Speaker 2" lines (Drive's text export may escape the brackets), followed by that turn's text. */
+export function parseTranscript(raw: string): Turn[] {
+  const out: Turn[] = []
+  let cur: Turn | null = null
+  let who = ''
+  for (const line of raw.replace(/\r/g, '').split('\n')) {
+    const m = /^\s*\\?\[(\d{1,2}:\d{2}(?::\d{2})?)\\?\]\s*(.*?)\s*$/.exec(line)
+    if (m) {
+      if (cur && cur.text) out.push(cur)
+      who = m[2] || who
+      cur = { at: mmss(toSec(m[1])), sec: toSec(m[1]), who, text: '' }
+    } else if (cur && line.trim()) cur.text = (cur.text ? cur.text + ' ' : '') + line.trim()
+  }
+  if (cur && cur.text) out.push(cur)
+  return out
+}
+
+/** Where a quote sits, word for word (case, punctuation and spacing aside). */
+function locate(turns: Turn[], quote: string): Turn | null {
+  const q = norm(quote)
+  if (q.split(' ').length < 4) return null
+  for (let i = 0; i < turns.length; i++) {
+    // a quote may run across two blocks
+    if (norm(turns[i].text).includes(q) || norm(turns[i].text + ' ' + (turns[i + 1]?.text || '')).includes(q)) return turns[i]
+  }
+  return null
+}
+
+/* ---------- Drive ---------- */
+
+const folderCache = new Map<string, DriveFile[]>()
+const files = async (id: string) => { if (!folderCache.has(id)) folderCache.set(id, await listFolder(id)); return folderCache.get(id)! }
+
+function findTranscript(list: DriveFile[], show: Show, ep: Ep) {
+  const txt = list.filter((f) => /\.txt$/i.test(f.name) || f.mimeType === 'text/plain')
+  const n = ep.number ?? (/^(\d{1,3})\s*[:|.-]/.exec(ep.title) ? Number(/^(\d{1,3})/.exec(ep.title)![1]) : null)
+  const title = norm(ep.title.replace(/^\d{1,3}\s*[:|.-]\s*/, '').split(' | ')[0])
+  const name = (f: DriveFile) => norm(f.name.replace(/\.transcript\.txt$|\.txt$/i, '').replace(/^[A-Z]+_E\d+_/i, ''))
+  const byTitle = title.length > 10 ? txt.find((f) => name(f) === title) || txt.find((f) => name(f).startsWith(title) || title.startsWith(name(f))) : undefined
+  if (byTitle) return byTitle
+  if (n == null) return undefined
+  const re = new RegExp(`^(?:[A-Z]+_)?E0*${n}_`, 'i') // each show has its own folder, so the show code isn't needed
+  return txt.find((f) => re.test(f.name))
+}
+
+async function headshotFor(p: Payload, folder: string, name: string): Promise<number | undefined> {
+  const tokens = norm(name.replace(/^(dr|doctor)\.?\s+/i, '').replace(/,.*$/, '')).split(' ').filter((t) => t.length > 1)
+  if (tokens.length < 2) return undefined
+  const img = (await files(folder)).filter((f) => f.mimeType.startsWith('image/'))
+  const hit = img.find((f) => { const n = norm(f.name.replace(/[_-]/g, ' ')); return tokens.every((t) => n.includes(t)) })
+  if (!hit) return undefined
+  const data = await download(hit.id)
+  const ext = (hit.name.split('.').pop() || 'jpg').toLowerCase()
+  const media = await p.create({ collection: 'media', data: { alt: name } as never, file: { data, mimetype: hit.mimeType, name: `${slugify(name)}-headshot.${ext}`, size: data.length } })
+  return media.id as number
+}
+
+/* ---------- the draft ---------- */
+
+const VOICE = `House voice (Alpha Aesthetics Partners):
+- Write as "we" when Alpha speaks. Plain, specific, confident. A sharp editor, not a marketer.
+- No em dashes or en dashes. Use commas or periods.
+- Banned: two-beat fragments ("Same practice. Quieter voice."), "Not X. Y." constructions, comma reveals ("The secret, consistency."), "every" used for scale, stock aspiration ("unlock", "elevate", "journey", "game-changer", "in today's world"), med spa cliches ("enhance your natural beauty", "look and feel your best", "rejuvenate").
+- Headings are plain labels or real questions, never slogans.
+- Quotes are verbatim from the transcript, in double quotes, or not quoted at all. Never invent or tidy a quote.`
+
+const TOOL = {
+  name: 'episode',
+  description: 'Everything for the episode page, drafted from the transcript.',
+  input_schema: {
+    type: 'object',
+    required: ['speakers', 'tags', 'audience', 'brands', 'chapters', 'pullQuotes', 'article', 'description'],
+    properties: {
+      speakers: { type: 'array', description: 'Who each transcript label is. Use the names said on tape and the hosts list.', items: { type: 'object', required: ['label', 'name', 'host'], properties: { label: { type: 'string' }, name: { type: 'string' }, role: { type: 'string', description: 'Short, e.g. "Founder, Refined Aesthetics". Omit if not said.' }, host: { type: 'boolean' } } } },
+      tags: { type: 'array', maxItems: 4, items: { type: 'string' }, description: 'From the existing topics list only.' },
+      audience: { type: 'array', items: { type: 'string', enum: AUDIENCE } },
+      brands: { type: 'array', items: { type: 'string' }, description: 'Partner brands discussed, from the list only.' },
+      chapters: { type: 'array', minItems: 3, maxItems: 12, items: { type: 'object', required: ['at', 'title'], properties: { at: { type: 'string', description: 'm:ss or h:mm:ss, a timestamp from the transcript' }, title: { type: 'string', description: 'Plain label, under 60 characters' } } } },
+      pullQuotes: { type: 'array', minItems: 1, maxItems: 3, description: 'Best first. Copied exactly from one speaker turn, 12 to 40 words, a line that stands on its own.', items: { type: 'object', required: ['text', 'at'], properties: { text: { type: 'string' }, at: { type: 'string' } } } },
+      article: { type: 'array', minItems: 3, maxItems: 6, description: 'A 500 to 900 word write-up a reader would get value from without listening. Sections with plain headings; weave in short verbatim quotes.', items: { type: 'object', required: ['heading', 'paragraphs'], properties: { heading: { type: 'string' }, paragraphs: { type: 'array', items: { type: 'string' } } } } },
+      description: { type: 'string', description: 'Search description, under 155 characters, says what the listener learns.' },
+    },
+  },
+}
+
+async function draft(ctx: { show: string; hosts: string[]; title: string; summary: string; tags: string[]; brands: string[]; transcript: string }): Promise<Draft> {
+  const key = process.env.ANTHROPIC_API_KEY
+  if (!key) throw new Error('ANTHROPIC_API_KEY is not set')
+  const prompt = `Show: ${ctx.show}
+Hosts: ${ctx.hosts.join(', ') || 'unknown'}
+Episode title: ${ctx.title}
+Libsyn summary: ${ctx.summary || '(none)'}
+Existing topics: ${ctx.tags.join(' | ')}
+Partner brands: ${ctx.brands.join(' | ')}
+
+Transcript (timestamp, speaker label, words):
+${ctx.transcript}`
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5',
+      max_tokens: 8000,
+      system: `You prepare podcast episode pages for Alpha Aesthetics Partners' podcast network. Read the whole transcript, then call the episode tool once.\n\n${VOICE}`,
+      tools: [TOOL],
+      tool_choice: { type: 'tool', name: 'episode' },
+      messages: [{ role: 'user', content: prompt }],
+    }),
+    signal: AbortSignal.timeout(240_000),
+  })
+  if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 200)}`)
+  const j = (await r.json()) as { content: { type: string; input?: Draft }[] }
+  const out = j.content.find((c) => c.type === 'tool_use')?.input
+  if (!out) throw new Error('No draft returned')
+  return out
+}
+
+/* ---------- rich text ---------- */
+
+const t = (text: string, format = 0) => ({ type: 'text', text, format, detail: 0, mode: 'normal', style: '', version: 1 })
+const block = (type: string, children: unknown[], extra: Record<string, unknown> = {}) => ({ type, children, direction: 'ltr', format: '', indent: 0, version: 1, ...extra })
+const root = (children: unknown[]) => ({ root: block('root', children) }) as never
+
+/* ---------- one episode ---------- */
+
+export async function enrichOne(p: Payload, ep: Ep): Promise<string> {
+  const show = (typeof ep.show === 'object' ? ep.show : (await p.findByID({ collection: 'shows', id: ep.show, depth: 1 }))) as Show
+  const folder = show.drive?.transcripts
+  if (!folder) return 'no transcripts folder'
+  const file = findTranscript(await files(folder), show, ep)
+  if (!file) return 'transcript not in Drive yet'
+  const raw = (await download(file.id)).toString('utf8')
+  const turns = parseTranscript(raw)
+  if (turns.length < 5) return `transcript unreadable (${file.name})`
+
+  const hosts = (show.hosts || []).filter((h) => typeof h === 'object') as { id: number; name: string }[]
+  const [tagDocs, brandDocs] = await Promise.all([
+    p.find({ collection: 'tags', limit: 500, depth: 0, pagination: false }),
+    p.find({ collection: 'brands', limit: 100, depth: 0, pagination: false, select: { name: true, short: true } as never }),
+  ])
+  const tags = tagDocs.docs as { id: number; name: string }[]
+  const brands = brandDocs.docs as { id: number; name: string; short?: string | null }[]
+
+  const d = await draft({
+    show: show.name, hosts: hosts.map((h) => h.name), title: ep.title, summary: ep.summary || '',
+    tags: tags.map((x) => x.name), brands: brands.map((b) => b.name),
+    transcript: turns.map((x) => `[${x.at}] ${x.who}: ${x.text}`).join('\n'),
+  })
+
+  const notes: string[] = [`Transcript: ${file.name}`]
+  const data: Record<string, unknown> = {}
+  const dur = ep.duration || turns[turns.length - 1].sec + 60
+
+  // people
+  const who = new Map(d.speakers.map((s) => [s.label, s.name]))
+  if (empty(ep.speakers)) {
+    const ids: number[] = []
+    for (const s of d.speakers) {
+      const host = hosts.find((h) => norm(h.name) === norm(s.name))
+      if (host) { ids.push(host.id); continue }
+      if (s.host || /^speaker \d+$/i.test(s.name)) continue
+      let sp = (await p.find({ collection: 'speakers', where: { name: { equals: s.name } }, limit: 1, depth: 0 })).docs[0] as { id: number; headshot?: unknown } | undefined
+      if (!sp) sp = (await p.create({ collection: 'speakers', data: { name: s.name, role: s.role || '', slug: slugify(s.name) } as never })) as { id: number }
+      if (!sp.headshot && show.drive?.guests) {
+        const h = await headshotFor(p, show.drive.guests, s.name).catch(() => undefined)
+        if (h) await p.update({ collection: 'speakers', id: sp.id, data: { headshot: h } as never })
+        else notes.push(`No headshot found for ${s.name}`)
+      }
+      ids.push(sp.id)
+    }
+    if (ids.length) data.speakers = [...new Set(ids)]
+  }
+
+  // topics, audience, brands
+  if (empty(ep.tags)) {
+    const ids = d.tags.map((n) => tags.find((x) => norm(x.name) === norm(n))?.id).filter(Boolean) as number[]
+    const unknown = d.tags.filter((n) => !tags.some((x) => norm(x.name) === norm(n)))
+    if (ids.length) data.tags = ids
+    if (unknown.length) notes.push(`Suggested topics not added: ${unknown.join(', ')}`)
+  }
+  if (empty(ep.audience)) { const a = d.audience.filter((x) => AUDIENCE.includes(x)); if (a.length) data.audience = a }
+  if (empty(ep.brands)) {
+    const ids = d.brands.map((n) => brands.find((b) => norm(b.name) === norm(n) || (b.short && norm(b.short) === norm(n)))?.id).filter(Boolean) as number[]
+    if (ids.length) data.brands = [...new Set(ids)]
+  }
+
+  // chapters: real timestamps, in order, inside the episode
+  if (empty(ep.chapters)) {
+    let last = -1
+    const ch = d.chapters
+      .map((c) => ({ sec: toSec(c.at), title: noDash(c.title).slice(0, 80) }))
+      .filter((c) => { const ok = c.sec > last && c.sec < dur; if (ok) last = c.sec; return ok })
+    if (ch.length >= 3) { if (ch[0].sec > 0 && ch[0].sec < 90) ch[0].sec = 0; data.chapters = ch.map((c) => ({ at: mmss(c.sec), title: c.title })) }
+    else notes.push('Chapters skipped (timestamps did not check out)')
+  }
+
+  // pull quotes: verbatim or dropped, timed to the block they sit in
+  if (empty(ep.pullQuotes)) {
+    const ok = d.pullQuotes.flatMap((q) => { const at = locate(turns, q.text); return at ? [{ text: q.text.trim(), at: at.at }] : [] })
+    if (ok.length) data.pullQuotes = ok
+    if (ok.length < d.pullQuotes.length) notes.push(`${d.pullQuotes.length - ok.length} pull quote(s) dropped (not word for word)`)
+  }
+
+  // write-up: any quoted line must be in the transcript, or its paragraph goes
+  if (empty(ep.article)) {
+    let dropped = 0
+    const kids: unknown[] = []
+    for (const s of d.article) {
+      const paras = s.paragraphs.map(noDash).filter((para) => {
+        const qs = [...para.matchAll(/[“"]([^”"]{12,})[”"]/g)].map((m) => m[1])
+        const good = qs.every((q) => locate(turns, q))
+        if (!good) dropped++
+        return good
+      })
+      if (!paras.length) continue
+      kids.push(block('heading', [t(noDash(s.heading))], { tag: 'h2' }))
+      for (const para of paras) kids.push(block('paragraph', [t(para)], { textFormat: 0 }))
+    }
+    if (kids.length >= 3) data.article = root(kids)
+    if (dropped) notes.push(`${dropped} write-up paragraph(s) dropped (a quote was not word for word)`)
+  }
+
+  if (!ep.seo?.description && d.description) data.seo = { ...(ep.seo || {}), description: noDash(d.description).slice(0, 160) }
+
+  // the transcript itself, with names
+  if (!ep.transcriptRaw) data.transcriptRaw = raw.slice(0, 400_000)
+  if (empty(ep.transcript)) data.transcript = root(turns.map((x) => block('paragraph', [t(`${who.get(x.who) || x.who} (${x.at}) `, 1), t(x.text)], { textFormat: 0 })))
+
+  await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { ...data, enrichedAt: new Date().toISOString(), enrichNote: notes.join('\n') } as never })
+  return `filled ${Object.keys(data).join(', ') || 'nothing (all fields already set)'}`
+}
+
+/** The newest episode still waiting for its fill. Episodes older than ENRICH_DAYS (default 45) are left alone. */
+export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?: string; result?: string }> {
+  if (!driveReady() || !process.env.ANTHROPIC_API_KEY) return { done: true, result: 'not configured' }
+  const since = new Date(Date.now() - Number(process.env.ENRICH_DAYS || 45) * 86400_000).toISOString()
+  const shows = (await p.find({ collection: 'shows', limit: 100, depth: 0, where: { 'drive.transcripts': { exists: true } } as never })).docs.map((s) => s.id)
+  if (!shows.length) return { done: true, result: 'no show has a transcripts folder' }
+  const skip = new Set<number>()
+  for (let tries = 0; tries < 10; tries++) {
+    const ep = (await p.find({
+      collection: 'episodes', limit: 1, depth: 2, sort: '-published',
+      where: { and: [{ enrichedAt: { exists: false } }, { published: { greater_than: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
+    })).docs[0] as unknown as Ep | undefined
+    if (!ep) return { done: true }
+    let result: string
+    try { result = await enrichOne(p, ep) } catch (e) {
+      // mark it so a broken file or a refused request isn't retried (and paid for) every run; clear "Filled from Drive" to retry
+      result = `failed: ${(e as Error).message}`
+      await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { enrichedAt: new Date().toISOString(), enrichNote: `Fill failed: ${(e as Error).message}` } as never })
+      p.logger.warn(`enrich: ${ep.title}: ${result}`)
+      return { done: false, episode: ep.title, result }
+    }
+    if (result.startsWith('filled')) { p.logger.info(`enrich: ${ep.title}: ${result}`); return { done: false, episode: ep.title, result } }
+    skip.add(ep.id) // no transcript yet: try the next one, and this one again next run
+  }
+  return { done: true }
+}
+
+/** Transcripts folders (Shared drive > Transcripts > one folder per show). Set once, only where empty, so the CMS can change them. */
+const FOLDERS: Record<string, string> = {
+  'med-spa-marketing-group-chat': '1h1R-BmBWCdappvn5mZwzVBJ56YCNyCL4',
+  'operation-med-spa': '18bS3srAEAJR1lYVgWcYRXFcH4cMBh-Bl',
+  'the-great-friends-podcast': '1zxS9RhSdcUgNMxdcLE8r9S3A9j4mAe7O',
+  'dear-tiffany': '1jx7ndNJygkMniquUtn8-rCJshkGqgeIW',
+  'white-coat-entrepreneur': '1vakZfeddOJG9KkhC6KXVNqs8qHxiqv0a',
+  'holding-time-back': '1whfKwWfHr7XbdTLuWQkwEwlfz69qAzyh',
+}
+export async function seedDriveFolders(p: Payload) {
+  for (const [slug, id] of Object.entries(FOLDERS)) {
+    const s = (await p.find({ collection: 'shows', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as unknown as Show | undefined
+    if (s && !s.drive?.transcripts) await p.update({ collection: 'shows', id: s.id, data: { drive: { ...(s.drive || {}), transcripts: id } } as never })
+  }
+}
