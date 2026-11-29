@@ -1,6 +1,7 @@
 'use client'
 /* Generated from design/boards/Main.dc.html by tools/port/port_pages.py. Edit the board or the porter, not this file. */
 import React from 'react'
+import { Arrow } from '@/components/site/Arrow'
 import { StoryVideo } from '@/components/site/StoryVideo'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
@@ -189,7 +190,7 @@ export default function MainView(props: any) {
 <h2 className="display h2">&ldquo;Will I lose<br />my team?&rdquo;</h2>
 <p className="lede">Providers, managers and founders from across the network, on what they were worried about going in and what partnership has actually been like.</p>
 </div>
-<div className="arrows"><button className="arrow" aria-label="Previous story" onClick={v.storyPrev} disabled={v.storyAtStart}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M6 1L2 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></button><button className="arrow" aria-label="Next story" onClick={v.storyNext} disabled={v.storyAtEnd}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></button></div>
+<div className="arrows"><button className="arrow" aria-label="Previous story" onClick={v.storyPrev} disabled={v.storyAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next story" onClick={v.storyNext} disabled={v.storyAtEnd}><Arrow dir="r" /></button></div>
 </div>
 <div className="rail story_rail" style={{"marginTop": "32px"} as React.CSSProperties} onPointerDown={v.storyDown} onPointerMove={v.storyMove} onPointerUp={v.storyUp} onPointerCancel={v.storyUp} onPointerLeave={v.storyUp} onClickCapture={v.storyClick}>
 <div className="track" style={{"gap": "10px", "transform": `translateX(${v.storyShift})`} as React.CSSProperties}>
@@ -232,7 +233,7 @@ export default function MainView(props: any) {
 <div className="stats">
 <div className="stat"><div className="stat_num">{v.nShows}</div><div className="stat_label">Shows</div></div>
 </div>
-<div className="arrows"><button className="arrow" aria-label="Previous show" onClick={v.podPrev} disabled={v.podAtStart}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M6 1L2 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></button><button className="arrow" aria-label="Next show" onClick={v.podNext} disabled={v.podAtEnd}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></button></div>
+<div className="arrows"><button className="arrow" aria-label="Previous show" onClick={v.podPrev} disabled={v.podAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next show" onClick={v.podNext} disabled={v.podAtEnd}><Arrow dir="r" /></button></div>
 </div>
 </div>
 <div className="rail pcar" style={{"marginTop": "28px"} as React.CSSProperties}>

@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Arrow } from '@/components/site/Arrow'
 import { useEffect, useRef, useState } from 'react'
 import { Nav } from '@/components/site/Nav'
 import { RailItems, useRail } from '@/components/site/SinceAlpha'
@@ -131,8 +132,8 @@ export default function WorkView({ d }: { d: WorkData }) {
             <h2 className="display wk_h2">{lines(d.shoot.headline)}</h2>
           </div>
           <div className="sa_cta">
-            <button className="sa_arr" aria-label="Previous" onClick={prev}>←</button>
-            <button className="sa_arr" aria-label="Next" onClick={next}>→</button>
+            <button className="sa_arr" aria-label="Previous" onClick={prev}><Arrow dir="l" /></button>
+            <button className="sa_arr" aria-label="Next" onClick={next}><Arrow /></button>
           </div>
         </div>
         <div className="sa_rail" ref={rail}><RailItems items={d.shoot.items} /></div>

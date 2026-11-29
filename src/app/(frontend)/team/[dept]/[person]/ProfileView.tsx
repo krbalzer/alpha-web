@@ -1,6 +1,7 @@
 'use client'
 /* Generated from design/boards/Profile.dc.html by tools/port/port_pages.py. Edit the board or the porter, not this file. */
 import React from 'react'
+import { Arrow } from '@/components/site/Arrow'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { ProfileEngine } from './engine'
@@ -32,7 +33,7 @@ export default function ProfileView(props: any) {
 {v.p.line ? (<><p className="ph_line mono">{v.p.line}</p></>) : null}
 <div className="ph_stats">{(v.p.stats || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="ph_stat"><b>{s.n}</b><span className="mono">{s.l}</span></div></React.Fragment>))}</div>
 <div className="ph_nav">
-<button className="arw_d" onClick={v.prev} aria-label={`Previous: ${v.prevName}`}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button>
+<button className="arw_d" onClick={v.prev} aria-label={`Previous: ${v.prevName}`}><Arrow dir="l" /></button>
 <button className="btn ph_next" onClick={v.next}>{v.nextName} <span aria-hidden="true">→</span></button>
 </div>
 </div>
@@ -99,7 +100,7 @@ export default function ProfileView(props: any) {
 <blockquote>“{v.q.q}”</blockquote>
 <figcaption><span className="say_av">{v.q.init}</span><span><b>{v.q.who}</b><span className="mono">{v.q.role}</span></span></figcaption>
 </figure>
-<div className="say_nav mono"><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button></div>
+<div className="say_nav mono"><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><Arrow dir="l" /></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><Arrow dir="r" /></button></div>
 </div>
 </section>
 

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { Arrow } from '@/components/site/Arrow'
 import './inside.css'
 
 type Item = { src: string; w: number; h: number; caption: string }
@@ -51,8 +52,8 @@ export function Inside({ items, title, where }: { items: Item[]; title: string; 
         <div><p className="eyebrow in_k">{where}</p><h2 className="display in_t">{title.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>)}</h2></div>
         <div className="in_ctl">
           <span className="mono in_ct" aria-hidden="true">{ct}</span>
-          <button type="button" className="in_ar" aria-label="Previous photo" disabled={ends.start} onClick={() => go(-1)}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M6 1L2 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.3" /></svg></button>
-          <button type="button" className="in_ar" aria-label="Next photo" disabled={ends.end} onClick={() => go(1)}><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.3" /></svg></button>
+          <button type="button" className="in_ar" aria-label="Previous photo" disabled={ends.start} onClick={() => go(-1)}><Arrow dir="l" /></button>
+          <button type="button" className="in_ar" aria-label="Next photo" disabled={ends.end} onClick={() => go(1)}><Arrow dir="r" /></button>
         </div>
       </div>
       <div className="in_strip" ref={strip} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation() } }}>

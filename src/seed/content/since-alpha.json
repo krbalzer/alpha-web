@@ -7,7 +7,7 @@
     },
     "gap": {
       "after": 1,
-      "label": "18 months later"
+      "label": "27 months later"
     },
     "milestones": [
       {
@@ -19,11 +19,6 @@
         "date": "Apr 2024",
         "title": "The second floor opens",
         "detail": "Two more treatment rooms upstairs on Church Street. The team calls it the penthouse."
-      },
-      {
-        "date": "Oct 2025",
-        "title": "The brand shoot",
-        "detail": "We shoot new photography and video in-house across Virginia for the rebrand."
       },
       {
         "date": "Jul 2026",
@@ -179,7 +174,7 @@
     },
     "gap": {
       "after": 2,
-      "label": "12 months later"
+      "label": "15 months later"
     },
     "milestones": [
       {
@@ -198,11 +193,6 @@
         "date": "Oct 2024",
         "title": "Carlsbad moves",
         "detail": "From one treatment room in La Mesa to two at the current Carlsbad address."
-      },
-      {
-        "date": "Oct 2025",
-        "title": "The brand shoot",
-        "detail": "We shoot new photography and video in-house on the San Diego coast for the rebrand."
       },
       {
         "date": "Jan 2026",
@@ -730,19 +720,14 @@
       "source": "Med Spa Marketing Group Chat / MSM 057 / 25:56"
     },
     "gap": {
-      "after": 1,
-      "label": "13 months later"
+      "after": 0,
+      "label": "14 months later"
     },
     "milestones": [
       {
         "date": "Jan 2024",
         "title": "Joins Alpha as PTR 007",
         "detail": "Anne Therese Aesthetic Medicine joins the network. Alpha takes on the back office, training and marketing."
-      },
-      {
-        "date": "Feb 2024",
-        "title": "The first shoot",
-        "detail": "Alpha's crew films across the Ohio locations and down to Cape Coral, boat ride included. Behind the scenes on MSM 013."
       },
       {
         "date": "Mar 2025",
@@ -943,7 +928,7 @@
       "source": "Med Spa Marketing Group Chat / MSM 026 / 8:49"
     },
     "gap": {
-      "after": 3,
+      "after": 2,
       "label": "18 months later"
     },
     "milestones": [
@@ -951,11 +936,6 @@
         "date": "May 2024",
         "title": "Joins Alpha as PTR 008",
         "detail": "RN Esthetics joins the network. Alpha takes on the back office, training and marketing."
-      },
-      {
-        "date": "May 2024",
-        "title": "The first shoot",
-        "detail": "Alpha's crew films across Salem, Newburyport and Lynnfield. Behind the scenes on MSM 026."
       },
       {
         "date": "Oct 2024",
@@ -1231,11 +1211,6 @@
         "date": "Jan 2025",
         "title": "Joins Alpha as PTR 012",
         "detail": "Flawless keeps its team and both Albuquerque locations."
-      },
-      {
-        "date": "Jan 2025",
-        "title": "The brand shoot",
-        "detail": "Behind the scenes on MSM 048."
       },
       {
         "date": "Now",

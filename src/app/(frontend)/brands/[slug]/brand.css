@@ -1,4 +1,4 @@
-.pg-brand{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
+.pg-brand{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:"Söhne",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
 .pg-brand{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sf);-webkit-font-smoothing:antialiased}
 .pg-brand *{box-sizing:border-box}
 .pg-brand a{color:inherit}
@@ -313,3 +313,29 @@
 
 /* Why Alpha credit (replaces the old transcript-code line) */
 .pg-brand .why_by{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;opacity:.6;margin-top:20px}
+
+/* ============ Type + rhythm pass (Nov 2026) ============ */
+/* one section-heading style: practice, founder, Why Alpha (The Experience and The Rebrand match in inside.css / since-alpha.css) */
+.pg-brand .h3,.pg-brand .founder_name{font-family:var(--h3);font-weight:700;font-size:clamp(26px,2.6vw,38px);line-height:1.06;letter-spacing:-.018em;text-transform:none}
+.pg-brand .split .h3{max-width:none}
+/* a heading that is a quote: italic, with the opening mark hung outside the column */
+.pg-brand .h3.is-q{font-style:italic;text-indent:-.42em}
+[data-mo-in="1"].h3.is-q{clip-path:inset(-.25em -.25em -.25em -.7em)}
+/* licensure reads as a credential, under the name */
+.pg-brand .founder_cred{font-family:var(--disp);font-weight:900;font-size:clamp(16px,1.3vw,19px);line-height:1;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 clamp(22px,2.2vw,32px)}
+/* one body size, one label size */
+.pg-brand .body{font-size:16px;line-height:1.6}
+.pg-brand .eyebrow,.pg-brand .stat_k{font-size:11px;letter-spacing:.06em}
+/* one rhythm: every content section gets half a step top and bottom, so any two sit one step apart */
+.pg-brand{--step:clamp(88px,9vw,136px)}
+.pg-brand>section.sec,.pg-brand>section.inside,.pg-brand>section.tx,.pg-brand>section.why_bleed,.pg-brand>section:not([class]){padding-top:calc(var(--step)/2);padding-bottom:calc(var(--step)/2)}
+.pg-brand>section.map+section{padding-top:var(--step)}
+.pg-brand>section.film_sec{padding-top:0;padding-bottom:calc(var(--step)/2)}
+.pg-brand>section:last-child{padding-bottom:var(--step)}
+/* treatments: the brand's own name beside its index is redundant on its own page */
+.pg-brand .tx_ct{display:none}
+/* Why Alpha: text column narrower, the photo wide (4:3) and bled off the right edge */
+.pg-brand .why_bleed .split{grid-template-columns:minmax(0,4.6fr) minmax(0,7.4fr);gap:clamp(32px,5vw,80px);align-items:center;margin-right:calc(50% - 50vw)}
+.pg-brand .why_bleed .why_img{aspect-ratio:4/3}
+.pg-brand .why_bleed .why_img img{object-position:50% 18%}
+@media (max-width:860px){.pg-brand .why_bleed .split{grid-template-columns:1fr;margin-left:calc(50% - 50vw)}.pg-brand .why_bleed .split>div:first-child{padding:0 clamp(16px,4.5vw,64px)}}

@@ -2,10 +2,14 @@
 @font-face{font-family:"NHD";src:url(/fonts/nhd-700.woff2) format("woff2");font-weight:700;font-display:swap;ascent-override:85.7%;descent-override:14.3%;line-gap-override:0%}
 @font-face{font-family:"Diatype Mono";src:url(/fonts/diatype-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Diatype Mono";src:url(/fonts/diatype-mono-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Söhne";src:url(/fonts/soehne-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Söhne";src:url(/fonts/soehne-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Söhne";src:url(/fonts/soehne-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Söhne";src:url(/fonts/soehne-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Corvinus";src:url(/fonts/corvinus-400.woff2) format("woff2");font-weight:400;font-display:swap}
 
 /* tokens + base */
-:root{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
+:root{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:"Söhne",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
 body{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sf);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 a{color:inherit}a:hover{opacity:.75}
@@ -17,6 +21,10 @@ button{font:inherit;color:inherit}
 .btn::before{content:"";position:absolute;inset:-6px -2px}
 .btn:hover{background:var(--ink);color:var(--bone);opacity:1}
 .dark .btn:hover{background:var(--paper);color:var(--ink)}
+/* button rules: .btn = outline pill for actions that go somewhere; .tlink = mono link for in-page moves; icon buttons live in tune.css; chips (sound, queue, tags) are tinted with no border */
+.tlink{position:relative;display:inline-flex;align-items:center;gap:.5em;padding:0 0 3px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent);background:none;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.tlink::before{content:"";position:absolute;inset:-10px -4px}
+.tlink:hover{opacity:1;border-bottom-color:currentColor}
 .eyebrow{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 18px}
 .h3{font-family:var(--h3);font-weight:700;font-size:clamp(26px,2.3vw,36px);line-height:1.12;letter-spacing:-.012em;margin:0}
 .body{font-size:15px;line-height:1.55;color:#2E2C28;max-width:30rem}
@@ -288,3 +296,8 @@ html body .dock_i{padding:12px 10px}
 html body .dock_mark{height:24px;margin-bottom:4px}
 html body .dock .dock_mark .bmark{height:20px;max-width:96px}
 html body .dock_name{font-size:10.5px}}
+
+/* EST stamp: one mono line ("EST. 2014"), everywhere it appears */
+.est{display:inline-flex!important;flex-direction:row!important;align-items:baseline!important;gap:.35em!important;white-space:nowrap!important;font-family:var(--mono)!important;font-weight:400!important;font-size:11px!important;letter-spacing:.06em!important;line-height:1!important;text-transform:uppercase!important}
+.est small{display:inline!important;font-size:inherit!important;line-height:1!important;letter-spacing:inherit!important;margin:0!important}
+.est small::after{content:"."}

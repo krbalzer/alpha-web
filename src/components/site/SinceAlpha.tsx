@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Arrow } from '@/components/site/Arrow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SinceAlphaData } from '@/lib/data'
 import './since-alpha.css'
@@ -67,7 +68,7 @@ export function SinceAlpha({ d }: { d: SinceAlphaData }) {
             ) : null}
             {M.map((x, i) => (
               <button key={i} role="tab" aria-selected={i === sel} className={'sa_mk' + (i === sel ? ' is-on' : '')} style={{ left: pos[i] + '%' }} onClick={() => go(i)}>
-                <span className="mono sa_d">{x.date}</span><i /><span className="sa_t">{x.title}</span>
+                <span className="mono sa_d">{x.date}</span><i /><span className="sa_t">{x.title.replace(/PTR (\d+)/, 'PTR\u00a0$1')}</span>
               </button>
             ))}
           </div>
@@ -76,17 +77,25 @@ export function SinceAlpha({ d }: { d: SinceAlphaData }) {
             <span className="mono sa_dd">{m.date}</span>
             <div><b>{m.title}</b><p>{m.detail}</p></div>
             {M.some((x) => x.img) ? <span className="sa_ph">{m.img ? <img key={m.img} src={m.img} alt={m.alt || ''} loading="lazy" decoding="async" /> : null}</span> : null}
-            {m.rebrand && d.rebrand ? <button className="btn sa_go" onClick={() => rebrand.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the {d.rebrand.noun || 'rebrand'} ↓</button> : m.link ? <a className="btn sa_go" href={m.link.href}>{m.link.label}</a> : <span />}
+            {m.rebrand && d.rebrand ? <button className="tlink sa_go" onClick={() => rebrand.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the {d.rebrand.noun || 'rebrand'} ↓</button> : m.link ? <a className="tlink sa_go" href={m.link.href}>{m.link.label}</a> : <span />}
           </div>
 
           {tn?.rows?.length ? (
             <>
-              <div className="sa_tn" style={{ gridTemplateColumns: `repeat(${tn.rows.length}, minmax(0, 1fr))` }}>
-                {tn.rows.map((r) => (
-                  <div key={r.label}><span className="mono">{r.label}</span><div className="sa_v">{r.then ? <s>{r.then}</s> : null}<b>{r.now}</b></div></div>
-                ))}
+              <div className="sa_stats" style={{ gridTemplateColumns: `repeat(${tn.rows.length}, minmax(0, 1fr))` }}>
+                {tn.rows.map((r) => {
+                  const from = M[0]?.date || ''
+                  const delta = r.then && /^\d+$/.test(r.then) && /^\d+$/.test(r.now) ? Number(r.now) - Number(r.then) : null
+                  const line = delta != null ? `${delta > 0 ? '+' : ''}${delta} since ${from}` : r.then ? `Since ${from}` : `Added since ${from}`
+                  return (
+                    <div key={r.label} className="sa_stat">
+                      <span className="sa_stat_k">{r.label}</span>
+                      <span className="sa_stat_n">{r.then ? <s>{r.then}</s> : null}{r.now}</span>
+                      <span className="sa_stat_l">{line}</span>
+                    </div>
+                  )
+                })}
               </div>
-              <p className="mono sa_note">{tn.plus ? tn.note : <>Then / now. {tn.note}</>}</p>
             </>
           ) : null}
         </div>
@@ -178,17 +187,16 @@ function Rebrand({ r, work, date, innerRef }: { r: NonNullable<SinceAlphaData['r
 
   return (
     <section className="sa_rb" ref={innerRef}>
-      <div className="wrap"><div className="sa_seam mono">02 / The {r.noun || 'rebrand'}</div></div>
+      <div className="wrap"><div className="sa_seam mono">The {r.noun || 'rebrand'}</div></div>
       <div className="wrap sa_rbh">
         <div>
-          <p className="eyebrow">{r.eyebrow}</p>
           <h2 className="h3">{r.headline.split('\n').map((l, i) => <span key={i}>{i ? <br /> : null}{l}</span>)}</h2>
           <p className="sa_body">{r.body}</p>
         </div>
         <div className="sa_cta">
-          <button className="sa_arr" aria-label="Previous" onClick={prev}>←</button>
-          <button className="sa_arr" aria-label="Next" onClick={next}>→</button>
-          {cta ? (cta.ext ? <a className="btn sa_btn" href={cta.href} target="_blank" rel="noopener">{cta.label} ↗</a> : <Link className="btn sa_btn" href={cta.href}>{cta.label} →</Link>) : null}
+          <button className="sa_arr" aria-label="Previous" onClick={prev}><Arrow dir="l" /></button>
+          <button className="sa_arr" aria-label="Next" onClick={next}><Arrow /></button>
+          {cta ? (cta.ext ? <a className="btn sa_btn" href={cta.href} target="_blank" rel="noopener">{cta.label} ↗</a> : <Link className="btn sa_btn" href={cta.href}>Full case study →</Link>) : null}
         </div>
       </div>
       <div className="sa_rail" ref={rail}>

@@ -28,3 +28,7 @@
   .in_fr.s{width:60vw;height:260px;margin-top:0}
   .in_end{flex-basis:16px}
 }
+
+/* Type pass (Nov 2026): section heading matches the brand page's .h3; label size 11 */
+.in_t{font-family:var(--h3,var(--disp));font-weight:700;font-size:clamp(26px,2.6vw,38px);line-height:1.06;letter-spacing:-.018em;max-width:22ch}
+.in_ct{font-size:11px}

@@ -1,6 +1,7 @@
 'use client'
 /* Ported from the Brand board (Brand.dc.html). Markup and engine are generated; edit design/boards/Brand.dc.html or tools/port/port_brand.py, not this file. */
 import Link from 'next/link'
+import { Arrow } from '@/components/site/Arrow'
 import React from 'react'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
@@ -57,9 +58,9 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 </div>
 {v.multi ? (<>
 <div className="ctrl">
-<button className={v.prevCls} onClick={v.prev} aria-label="Previous location"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button>
+<button className={v.prevCls} onClick={v.prev} aria-label="Previous location"><Arrow dir="l" /></button>
 <span>{v.count}</span>
-<button className={v.nextCls} onClick={v.next} aria-label="Next location"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button>
+<button className={v.nextCls} onClick={v.next} aria-label="Next location"><Arrow dir="r" /></button>
 </div>
 </>) : null}
 </div>
@@ -79,7 +80,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 </section>
 
 {/* ============ STORY FILM ============ */}
-{v.b.hasFilm ? (<><section className="film_sec" ref={v.filmSec} style={{"paddingBottom": "clamp(80px, 9vw, 140px)"} as React.CSSProperties}>
+{v.b.hasFilm ? (<><section className="film_sec" ref={v.filmSec}>
 <div className="wrap">
 <div className="film">
 {v.b.filmPoster ? (<><img className="fill" src={v.b.filmPoster} alt="" loading="lazy" decoding="async" /></>) : null}
@@ -90,7 +91,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 </section></>) : null}
 
 {/* ============ STATS ============ */}
-{v.hasStats ? (<><section style={{"paddingBottom": "clamp(90px, 10vw, 160px)"} as React.CSSProperties}>
+{v.hasStats ? (<><section>
 <div className="wrap">
 <div className="stats" ref={v.setStats}>
 {(v.stats || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}>
@@ -109,7 +110,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 
 {/* ============ LOCATIONS INDEX: only for multi-location brands ============ */}
 {v.multi ? (<>
-<section style={{"paddingBottom": "clamp(90px, 10vw, 160px)"} as React.CSSProperties}>
+<section>
 <div className="wrap">
 <div className="lx_head"><p className="eyebrow" style={{"margin": "0"} as React.CSSProperties}>The Locations</p></div>
 <div className="lx_wrap">
@@ -118,11 +119,11 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 <a className="lx" href={l.href}>
 <span className="lx_n">{l.n}</span>
 <span className="lx_t"><span className="lx_c"><span className="lx_ci" style={{"transitionDelay": `${l.d}`} as React.CSSProperties}>{l.city}</span></span><span className="lx_a" style={{"transitionDelay": `${l.d2}`} as React.CSSProperties}>{l.addr}</span></span>
-<span className="lx_go" aria-hidden="true"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></span>
+<span className="lx_go" aria-hidden="true"><Arrow dir="r" /></span>
 </a>
 </React.Fragment>))}
 </div>
-<div className="lx_prev" aria-hidden="true">{(v.locRows || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className="lx_pv" style={{"background": `${l.bg}`} as React.CSSProperties}>{l.img ? (<><img className="lx_pvi" src={l.img} alt="" /></>) : null}<span>{l.n} / {l.city}</span></div></React.Fragment>))}</div>
+<div className="lx_prev" aria-hidden="true">{(v.locRows || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className="lx_pv" style={{"background": `${l.bg}`} as React.CSSProperties}>{l.img ? (<><img className="lx_pvi" src={l.img} alt="" /></>) : null}</div></React.Fragment>))}</div>
 </div>
 </div>
 </section>
@@ -131,7 +132,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 <Treatments groups={brand.treatments} where={brand.short} />
 
 {/* ============ FOUNDER ============ */}
-{v.b.founder ? (<><section style={{"paddingBottom": "clamp(90px, 10vw, 160px)"} as React.CSSProperties}>
+{v.b.founder ? (<><section>
 {(v.b.founders || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><div className={f.cls}>
 <div className="founder_img">{f.img ? (<><img src={f.img} alt={f.name} style={{"objectPosition": "50% 20%"} as React.CSSProperties} loading="lazy" /></>) : null}</div>
 <div style={{"maxWidth": "32rem", "paddingTop": "4px"} as React.CSSProperties}>
@@ -144,28 +145,17 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 </div></React.Fragment>))}
 </section></>) : null}
 
-{/* ============ QUOTE ============ */}
-{v.b.quote ? (<><section style={{"padding": "clamp(40px, 5vw, 80px) 0 clamp(90px, 10vw, 160px)"} as React.CSSProperties}>
-<div className="wrap">
-<figure className="quote" style={{"margin": "0 auto"} as React.CSSProperties}>
-<blockquote>“{v.b.quote}”</blockquote>
-<figcaption>{v.b.founder} / {v.b.short} founder</figcaption>
-</figure>
-</div>
-</section></>) : null}
-
 {/* ============ WHY ALPHA ============ */}
-{v.b.whyHeadline ? (<><section style={{"paddingBottom": "clamp(90px, 10vw, 160px)"} as React.CSSProperties}>
+{v.b.whyHeadline ? (<><section className="why_bleed">
 <div className="wrap">
-<hr className="rule" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties} />
 <div className="split">
 <div>
 <p className="eyebrow">Why Alpha</p>
-<h2 className="h3">{v.b.whyHeadline}</h2>
+<h2 className={/^[“"]/.test(v.b.whyHeadline) ? 'h3 is-q' : 'h3'}>{v.b.whyHeadline}</h2>
 <div className="body" dangerouslySetInnerHTML={{ __html: v.b.whyHtml }} />
 <Link className="btn" href="/talk" style={{"marginTop": "10px"} as React.CSSProperties}>Let's talk</Link>
 </div>
-<div className="img ph why_img" style={{"aspectRatio": "4 / 5.2"} as React.CSSProperties}>{v.b.whyImg ? (<><img className="fill" src={v.b.whyImg} alt="" loading="lazy" /></>) : null}</div>
+<div className="img ph why_img">{v.b.whyImg ? (<><img className="fill" src={v.b.whyImg} alt="" loading="lazy" /></>) : null}</div>
 </div>
 </div>
 </section></>) : null}
