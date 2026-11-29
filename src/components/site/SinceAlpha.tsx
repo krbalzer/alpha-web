@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { pic } from '@/lib/img'
 import { Arrow } from '@/components/site/Arrow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SinceAlphaData } from '@/lib/data'
@@ -76,7 +77,7 @@ export function SinceAlpha({ d }: { d: SinceAlphaData }) {
           <div className={'sa_det' + (M.some((x) => x.img) ? ' has-ph' : '')} role="tabpanel">
             <span className="mono sa_dd">{m.date}</span>
             <div><b>{m.title}</b><p>{m.detail}</p></div>
-            {M.some((x) => x.img) ? <span className="sa_ph">{m.img ? <img key={m.img} src={m.img} alt={m.alt || ''} loading="lazy" decoding="async" /> : null}</span> : null}
+            {M.some((x) => x.img) ? <span className="sa_ph">{m.img ? <img key={m.img} {...pic(m.img, [640, 1080, 1920])} sizes="(max-width: 860px) 100vw, 50vw" alt={m.alt || ''} loading="lazy" decoding="async" /> : null}</span> : null}
             {m.rebrand && d.rebrand ? <button className="tlink sa_go" onClick={() => rebrand.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the {d.rebrand.noun || 'rebrand'} ↓</button> : m.link ? <a className="tlink sa_go" href={m.link.href}>{m.link.label}</a> : <span />}
           </div>
 
@@ -169,7 +170,7 @@ export function RailItems({ items }: { items: RailItem[] }) {
           <figure key={i} className="sa_s" style={{ aspectRatio: ar, background: it.bg }}>
             {it.kind === 'video'
               ? <video src={it.src} poster={it.poster || undefined} muted loop playsInline preload="metadata" aria-hidden="true" />
-              : <img src={it.src} alt="" loading="lazy" decoding="async" width={it.w} height={it.h} />}
+              : <img {...pic(it.src, [384, 640, 1080, 1200])} sizes="(max-width: 860px) 80vw, 40vw" alt="" loading="lazy" decoding="async" width={it.w} height={it.h} />}
             {it.caption ? <figcaption className="mono">{it.caption}</figcaption> : null}
           </figure>
         )

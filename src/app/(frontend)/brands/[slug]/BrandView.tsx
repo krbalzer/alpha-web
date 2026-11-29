@@ -1,6 +1,7 @@
 'use client'
 /* Ported from the Brand board (Brand.dc.html). Markup and engine are generated; edit design/boards/Brand.dc.html or tools/port/port_brand.py, not this file. */
 import Link from 'next/link'
+import { pic, opt } from '@/lib/img'
 import { Arrow } from '@/components/site/Arrow'
 import React from 'react'
 import { Nav } from '@/components/site/Nav'
@@ -51,7 +52,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 <div className="track" style={{"transform": `translateX(calc(${v.idx} * (var(--cw) + 16px) * -1))`} as React.CSSProperties}>
 {(v.cards || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}>
 <a className={c.cls} href={c.href} onClick={c.go} aria-label={c.aria} aria-current={c.cur}>
-<span className="card_img ph" style={{"background": `${c.tone}`} as React.CSSProperties}>{c.img ? (<><img src={c.img} alt="" loading="lazy" /></>) : null}{c.noImg ? (<>{c.city}</>) : null}</span>
+<span className="card_img ph" style={{"background": `${c.tone}`} as React.CSSProperties}>{c.img ? (<><img src={opt(c.img, 256)} alt="" loading="lazy" /></>) : null}{c.noImg ? (<>{c.city}</>) : null}</span>
 <span className="card_txt"><b>{c.name}</b><span className="card_addr">{c.a1}<br />{c.a2}</span><span className="card_marks"><i className={`state s-${c.st}`} title={c.st}>{c.st}</i><span className="amark" aria-hidden="true"></span>{c.est ? (<><span className="est"><small>EST</small>{c.est}</span></>) : null}</span></span>
 </a>
 </React.Fragment>))}
@@ -75,7 +76,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 <h2 className="h3">{v.b.practiceHeadline}</h2>
 <div className="body" dangerouslySetInnerHTML={{ __html: v.b.practiceHtml }} />
 </div>
-<div className="img ph pr_img" style={{"aspectRatio": "1.1 / 1"} as React.CSSProperties}>{v.b.practiceImg ? (<><img className="fill" src={v.b.practiceImg} alt="" loading="lazy" /></>) : null}</div>
+<div className="img ph pr_img" style={{"aspectRatio": "1.1 / 1"} as React.CSSProperties}>{v.b.practiceImg ? (<><img className="fill" {...pic(v.b.practiceImg, [640, 1080, 1920])} sizes="(max-width: 820px) 100vw, 50vw" alt="" loading="lazy" /></>) : null}</div>
 </div>
 </section>
 
@@ -83,7 +84,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 {v.b.hasFilm ? (<><section className="film_sec" ref={v.filmSec}>
 <div className="wrap">
 <div className="film">
-{v.b.filmPoster ? (<><img className="fill" src={v.b.filmPoster} alt="" loading="lazy" decoding="async" /></>) : null}
+{v.b.filmPoster ? (<><img className="fill" {...pic(v.b.filmPoster, [828, 1920, 2048])} sizes="100vw" alt="" loading="lazy" decoding="async" /></>) : null}
 <div className="film_card" aria-hidden="true"><span className="film_mark"><span className="amark"></span></span><i className="film_rule"></i><span className="film_name">The {v.b.story} Story</span></div><button className="play" onClick={v.playFilm} onMouseMove={v.filmMove} aria-label={`Play the ${v.b.story} story`}><span className="film_cur"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="#0E0E0D"></path></svg><span>Play</span></span></button>
 </div>
 {v.b.filmCaption ? (<><div className="body" style={{"marginTop": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}><p>{v.b.filmCaption}</p></div></>) : null}
@@ -123,7 +124,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 </a>
 </React.Fragment>))}
 </div>
-<div className="lx_prev" aria-hidden="true">{(v.locRows || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className="lx_pv" style={{"background": `${l.bg}`} as React.CSSProperties}>{l.img ? (<><img className="lx_pvi" src={l.img} alt="" /></>) : null}</div></React.Fragment>))}</div>
+<div className="lx_prev" aria-hidden="true">{(v.locRows || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className="lx_pv" style={{"background": `${l.bg}`} as React.CSSProperties}>{l.img ? (<><img className="lx_pvi" {...pic(l.img, [640, 1080])} sizes="(max-width: 820px) 100vw, 30vw" alt="" decoding="async" /></>) : null}</div></React.Fragment>))}</div>
 </div>
 </div>
 </section>
@@ -134,7 +135,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 {/* ============ FOUNDER ============ */}
 {v.b.founder ? (<><section>
 {(v.b.founders || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><div className={f.cls}>
-<div className="founder_img">{f.img ? (<><img src={f.img} alt={f.name} style={{"objectPosition": "50% 20%"} as React.CSSProperties} loading="lazy" /></>) : null}</div>
+<div className="founder_img">{f.img ? (<><img {...pic(f.img, [640, 1080, 1200])} sizes="(max-width: 820px) 100vw, 45vw" alt={f.name} style={{"objectPosition": "50% 20%"} as React.CSSProperties} loading="lazy" /></>) : null}</div>
 <div style={{"maxWidth": "32rem", "paddingTop": "4px"} as React.CSSProperties}>
 {f.k ? (<><p className="eyebrow">{f.k}</p></>) : null}
 <h2 className="founder_name">{f.name}</h2>
@@ -155,7 +156,7 @@ export default function BrandView({ brand, brands }: { brand: BrandData; brands:
 <div className="body" dangerouslySetInnerHTML={{ __html: v.b.whyHtml }} />
 <Link className="btn" href="/talk" style={{"marginTop": "10px"} as React.CSSProperties}>Let's talk</Link>
 </div>
-<div className="img ph why_img">{v.b.whyImg ? (<><img className="fill" src={v.b.whyImg} alt="" loading="lazy" /></>) : null}</div>
+<div className="img ph why_img">{v.b.whyImg ? (<><img className="fill" {...pic(v.b.whyImg, [828, 1200, 1920])} sizes="(max-width: 820px) 100vw, 60vw" alt="" loading="lazy" /></>) : null}</div>
 </div>
 </div>
 </section></>) : null}

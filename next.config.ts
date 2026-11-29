@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // CSS is small; inlining removes the render-blocking request that delays the hero H1 (LCP)
   experimental: { inlineCss: true },
   images: {
+    // Blob-hosted photos go through the optimizer (src/lib/img.ts): AVIF first, sized to the layout
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2678400,
     localPatterns: [
       {
         pathname: '/api/media/file/**',

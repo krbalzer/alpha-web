@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { pic } from '@/lib/img'
 import { Arrow } from '@/components/site/Arrow'
 import './inside.css'
 
@@ -61,7 +62,7 @@ export function Inside({ items, title, where }: { items: Item[]; title: string; 
           const r = x.w / x.h, kind = r < 0.9 ? 't' : r > 1.2 ? 'w' : 's'
           return (
             <figure key={i} className={`in_fr ${kind}${i % 4 === 1 ? ' up' : ''}`}>
-              <img src={x.src} alt="" loading="lazy" decoding="async" width={x.w} height={x.h} draggable={false} />
+              <img {...pic(x.src, [640, 1080, 1920])} sizes="(max-width: 820px) 85vw, 52vw" alt="" loading="lazy" decoding="async" width={x.w} height={x.h} draggable={false} />
               {x.caption ? <figcaption className="mono">{x.caption}</figcaption> : null}
             </figure>
           )
