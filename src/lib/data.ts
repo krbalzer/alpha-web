@@ -26,7 +26,7 @@ export const posterUrl = (x: unknown) => (m(x)?.mimeType === 'image/avif' ? url(
 export const video = (x: unknown) => {
   const me = m(x)
   const v = (me as { variants?: Record<string, unknown> } | null)?.variants || {}
-  return { src: me?.url || '', av1: url(v.av1) || '', small: url(v.small) || '', uhd: url(v.uhd) || '' }
+  return { src: me?.url || '', av1: url(v.av1) || '', av1Small: url(v.av1Small) || '', small: url(v.small) || '', uhd: url(v.uhd) || '' }
 }
 const srcSet = (x: unknown) => {
   const me = m(x)
@@ -219,7 +219,7 @@ export type BrandIndex = Awaited<ReturnType<typeof getBrandIndex>>
 
 /* ---------- Since Alpha: partnership timeline + rebrand carousel (src/seed/content/since-alpha.json) ---------- */
 const SA_BLOB = 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/since-alpha/'
-type SAItem = { kind: 'ann' | 'video' | 'image' | 'palette'; src?: string; poster?: string; w?: number; h?: number; caption?: string; bg?: string; silent?: boolean; colors?: [string, string, boolean?][] }
+type SAItem = { kind: 'ann' | 'video' | 'image' | 'palette'; src?: string; /** AV1 rendition (pnpm since:video), absolute URL */ av1?: string; poster?: string; w?: number; h?: number; caption?: string; bg?: string; silent?: boolean; colors?: [string, string, boolean?][] }
 type SAEntry = {
   quote?: { text: string; source: string }
   gap?: { after: number; label: string }
@@ -252,7 +252,7 @@ export const getSinceAlpha = cache(async (slug: string, since?: string) => {
     milestones: e.milestones.map((x) => ({ ...x, img: abs(x.img) })),
     thenNow: e.thenNow || null,
     rebrand: e.rebrand
-      ? { ...e.rebrand, msm, items: e.rebrand.items.map((i) => ({ ...i, src: abs(i.src), poster: abs(i.poster) })) }
+      ? { ...e.rebrand, msm, items: e.rebrand.items.map((i) => ({ ...i, src: abs(i.src), ...(i.av1 ? { av1: abs(i.av1) } : {}), poster: abs(i.poster) })) }
       : null,
   }
 })

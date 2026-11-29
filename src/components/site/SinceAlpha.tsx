@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { pic } from '@/lib/img'
+import { pic, opt } from '@/lib/img'
 import { Arrow } from '@/components/site/Arrow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SinceAlphaData } from '@/lib/data'
@@ -160,7 +160,7 @@ export function RailItems({ items }: { items: RailItem[] }) {
         )
         if (it.kind === 'ann') return (
           <figure key={i} className="sa_s sa_ann">
-            <video src={it.src} poster={it.poster || undefined} muted loop playsInline preload="none" aria-label={it.caption} />
+            <video poster={opt(it.poster, 640) || undefined} muted loop playsInline preload="none" aria-label={it.caption}>{it.av1 ? <source src={it.av1} type={'video/mp4; codecs="av01.0.08M.08"'} /> : null}<source src={it.src} type="video/mp4" /></video>
             {!it.silent ? <button className="mono sa_snd" onClick={sound}>Sound on</button> : null}
             {it.caption ? <figcaption className="mono">{it.caption}</figcaption> : null}
           </figure>
@@ -169,7 +169,7 @@ export function RailItems({ items }: { items: RailItem[] }) {
         return (
           <figure key={i} className="sa_s" style={{ aspectRatio: ar, background: it.bg }}>
             {it.kind === 'video'
-              ? <video src={it.src} poster={it.poster || undefined} muted loop playsInline preload="metadata" aria-hidden="true" />
+              ? <video poster={opt(it.poster, 640) || undefined} muted loop playsInline preload="metadata" aria-hidden="true">{it.av1 ? <source src={it.av1} type={'video/mp4; codecs="av01.0.08M.08"'} /> : null}<source src={it.src} type="video/mp4" /></video>
               : <img {...pic(it.src, [384, 640, 1080, 1200])} sizes="(max-width: 860px) 80vw, 40vw" alt="" loading="lazy" decoding="async" width={it.w} height={it.h} />}
             {it.caption ? <figcaption className="mono">{it.caption}</figcaption> : null}
           </figure>

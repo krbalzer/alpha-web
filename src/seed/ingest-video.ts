@@ -13,10 +13,11 @@
  *   <PARTNER>/01_BRAND/film/NNN-*.mp4                                                → brands.film.video (+ film.poster if empty)
  *
  * Hero loops (silent, autoplay), bitrate-capped so busy footage (surf, foliage) can't balloon:
- *   AV1 1080p ≤2 Mbps, H.264 1080p fallback ≤3 Mbps, H.264 720p for phones ≤1.5 Mbps,
+ *   AV1 1080p ≤2 Mbps, AV1 720p for phones ≤1 Mbps, H.264 1080p fallback ≤3 Mbps, H.264 720p for phones ≤1.5 Mbps,
  *   poster = the master's first frame as AVIF, so the swap from poster to video is invisible.
  * Films (click to play): H.264 1080p default, 720p for phones, 2160p when the master is 4K. Loudness to -14 LUFS.
  * Encodes are cached in .video-cache/, so a re-run only uploads.
+ * Loops that are already set but predate the phone AV1 get just that rendition added (no FORCE needed).
  */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -74,8 +75,12 @@ function cached(master: string, tag: string, ext: string, make: (out: string) =>
 const scale = (h: number) => `scale=-2:'min(${h},ih)':flags=lanczos`
 const mp4 = ['-pix_fmt', 'yuv420p', '-movflags', '+faststart']
 
+/** AV1 720p for phones; its own function so a backfill encodes only this. */
+const av1Phone = (src: string) => cached(src, 'av1-720', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(720), '-c:v', 'libsvtav1', '-preset', '6', '-crf', '36', '-maxrate', '1M', '-bufsize', '2M', '-g', '48', ...mp4, o]))
+
 function loopRenditions(src: string) {
   return {
+    av1Small: av1Phone(src),
     av1: cached(src, 'av1-1080', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(1080), '-c:v', 'libsvtav1', '-preset', '6', '-crf', '34', '-maxrate', '2M', '-bufsize', '4M', '-g', '48', ...mp4, o])),
     h264: cached(src, 'h264-1080', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(1080), '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-profile:v', 'high', '-maxrate', '3M', '-bufsize', '6M', '-g', '48', ...mp4, o])),
     small: cached(src, 'h264-720', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(720), '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-profile:v', 'high', '-maxrate', '1.5M', '-bufsize', '3M', '-g', '48', ...mp4, o])),
@@ -135,6 +140,19 @@ async function run(p: Payload) {
     if (!target) { p.logger.warn(`video: ${label}: no matching ${j.kind === 'location' ? 'location' : 'brand'} in the CMS, skipped (${path.basename(j.file)})`); missing++; continue }
     const film = (target.film || {}) as { video?: unknown; poster?: unknown }
     const has = j.kind === 'film' ? film.video : target.heroVideo
+    if (has && !force && j.kind !== 'film') {
+      // backfill: loops ingested before the phone AV1 existed get only that rendition
+      const hv = await p.findByID({ collection: 'media', id: Number(has), depth: 0 }).catch(() => null) as (Doc & { variants?: Record<string, unknown> }) | null
+      if (hv && !hv.variants?.av1Small) {
+        if (!apply) { p.logger.info(`video: ${label}: would add the AV1 720p phone rendition`); done++; continue }
+        const name = j.kind === 'location' ? `${brand?.name} ${target.city}` : String(brand?.name)
+        p.logger.info(`video: ${label}: encoding AV1 720p from ${path.basename(j.file)}…`)
+        const file = av1Phone(j.file)
+        const av1Small = await upload(p, file, `${name} hero loop, AV1 720p`)
+        await p.update({ collection: 'media', id: hv.id, data: { variants: { ...(hv.variants || {}), av1Small } } as never })
+        p.logger.info(`video: ${label}: added AV1 720p ${mb(file)}`); done++; continue
+      }
+    }
     if (has && !force) { p.logger.info(`video: ${label}: already set, skipped`); skipped++; continue }
     if (!apply) { p.logger.info(`video: ${label}: would encode + upload ${path.basename(j.file)} (${mb(j.file)})`); done++; continue }
 
@@ -152,12 +170,13 @@ async function run(p: Payload) {
     } else {
       const r = loopRenditions(j.file)
       const av1 = await upload(p, r.av1, `${name} hero loop, AV1`)
+      const av1Small = await upload(p, r.av1Small, `${name} hero loop, AV1 720p`)
       const small = await upload(p, r.small, `${name} hero loop, 720p`)
-      const heroVideo = await upload(p, r.h264, `${name} hero loop`, { variants: { av1, small } })
+      const heroVideo = await upload(p, r.h264, `${name} hero loop`, { variants: { av1, av1Small, small } })
       const data: Record<string, unknown> = { heroVideo }
       if (!target.heroPoster || force) data.heroPoster = await upload(p, await makePoster(j.file), `${name}`)
       await p.update({ collection: j.kind === 'brand' ? 'brands' : 'locations', id: target.id, data: data as never })
-      p.logger.info(`video: ${label}: loop ${mb(r.av1)} AV1 / ${mb(r.h264)} H.264 / ${mb(r.small)} 720p`)
+      p.logger.info(`video: ${label}: loop ${mb(r.av1)} AV1 / ${mb(r.av1Small)} AV1 720p / ${mb(r.h264)} H.264 / ${mb(r.small)} 720p`)
     }
     done++
   }

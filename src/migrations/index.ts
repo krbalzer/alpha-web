@@ -19,6 +19,7 @@ import * as migration_20261124_153330_training_university from './20261124_15333
 import * as migration_20261125_001721_partner_portal from './20261125_001721_partner_portal';
 import * as migration_20261125_005459_portal_stages from './20261125_005459_portal_stages';
 import * as migration_20261128_143138_episode_fill from './20261128_143138_episode_fill';
+import * as migration_20261129_232002_phone_av1 from './20261129_232002_phone_av1';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261128_143138_episode_fill.up,
     down: migration_20261128_143138_episode_fill.down,
-    name: '20261128_143138_episode_fill'
+    name: '20261128_143138_episode_fill',
+  },
+  {
+    up: migration_20261129_232002_phone_av1.up,
+    down: migration_20261129_232002_phone_av1.down,
+    name: '20261129_232002_phone_av1'
   },
 ];

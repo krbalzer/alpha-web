@@ -793,6 +793,7 @@ export interface Media {
    */
   variants?: {
     av1?: (number | null) | Media;
+    av1Small?: (number | null) | Media;
     small?: (number | null) | Media;
     uhd?: (number | null) | Media;
   };
@@ -2444,6 +2445,7 @@ export interface MediaSelect<T extends boolean = true> {
     | T
     | {
         av1?: T;
+        av1Small?: T;
         small?: T;
         uhd?: T;
       };

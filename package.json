@@ -20,7 +20,8 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed.ts",
     "import:speakers": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/import-speakers.ts",
     "import:episodes": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/import-episodes.ts",
-    "ingest:video": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/ingest-video.ts"
+    "ingest:video": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/ingest-video.ts",
+    "since:video": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/since-video.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.92.1",

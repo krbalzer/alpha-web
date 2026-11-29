@@ -2,7 +2,7 @@ import type { TxGroup } from '@/lib/data'
 import './treatments.css'
 
 /** Treatments a brand or location offers, as an index by category. Data: the `treatments` collection (src/lib/data.ts treatmentsFor). */
-export function Treatments({ groups, where }: { groups?: TxGroup[]; where: string }) {
+export function Treatments({ groups, where }: { groups?: TxGroup[]; where?: string }) {
   if (!groups?.length) return null
   return (
     <section className="tx" aria-label="Treatments">

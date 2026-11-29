@@ -46,6 +46,7 @@ export const Media: CollectionConfig = {
       admin: { condition: isVideo, description: 'Web renditions, written by pnpm ingest:video. This file is the H.264 1080p default.' },
       fields: [
         { name: 'av1', label: 'AV1 1080p', type: 'upload', relationTo: 'media' },
+        { name: 'av1Small', label: 'AV1 720p (phones)', type: 'upload', relationTo: 'media' },
         { name: 'small', label: 'H.264 720p (phones)', type: 'upload', relationTo: 'media' },
         { name: 'uhd', label: 'H.264 2160p (films, large screens)', type: 'upload', relationTo: 'media' },
       ],
