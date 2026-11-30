@@ -388,6 +388,83 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 13, // Mint + Needle, reviewed Nov 30 2026. Lewes opened 2024 (Kevin). Employee situation stays out of Why Alpha (Kevin).
+    was: 'Look your best. Feel your best. Be your best.',
+    brand: {
+      intro: "Mint + Needle: Brandi Gregge's Delaware practice, opened in Middletown in 2019 and now also in Lewes, in a restored historic jail and firehouse.",
+      established: 2019,
+      insideTitle: 'Middletown, and the first jail in the first state', // mn1 21:38
+      practice: {
+        headline: "Delaware's finest needlework", // Kevin's direction; mn1 16:45 (most of what she does is with a needle)
+        body: prose([
+          // mn1 02:53, 15:12 to 15:54, 24:32, 25:37
+          "Mint + Needle treats aesthetics as a specialty of medicine, not an industry. Brandi trained slowly and on purpose, grounding everything in evidence-based practice before she offered it, and the team works the same way. In her words, they treat every person in their chair the way they'd want a family member treated. The goal is a space where people feel heard, safe and supported.",
+          // mn1 04:22, 16:45
+          "The name is half craft, half California: needle for what she does, mint for calm, refresh and home by the water. Her mother's mantra still runs the place: look your best, feel your best, be your best.",
+        ]),
+      },
+      quote: {
+        text: 'The future of Mint and Needle now with Alpha is growth.',
+        source: 'Brandi Gregge, founder interview (mn1) 00:36:42',
+      },
+      why: {
+        body: prose([
+          // mn1 29:46 to 35:06; Since Partnering
+          "Brandi looked at every option: employee ownership, private equity, consolidation and partnerships. She talked with us for about eighteen months, and before she signed, we asked her to meet the other partners and the rest of our team, so she came to PartnerCon. That settled it: \u201cThey weren't just talking. I was witnessing it firsthand.\u201d Mint + Needle is still Mint + Needle. Since partnering, it has added regenerative treatments, a new injector shared between both locations and an esthetician promoted from the front desk.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Brandi Gregge',
+      wasIncludes: 'took her time coming into aesthetics',
+      bio: [
+        // mn1 background (nothing on her parents beyond the mantra)
+        'Brandi grew up in California with very little, until her grandfather moved the family to Thousand Oaks. The University of Pennsylvania brought her east, and she stayed, working as a nurse practitioner in primary care in a Delaware hospital system. She began training in aesthetics in 2014, earned an MBA along the way, and opened Mint + Needle in Middletown in 2019.',
+        // mn1 42:32, 43:50
+        "She has always planned to outwork everyone, and says that now it's a collective: a whole team pushing in the same direction.",
+      ],
+    },
+  },
+  {
+    ptr: 14, // Privé, reviewed Nov 30 2026. Headline is Kevin's pick. Why Alpha headline from the brand film (014-prive_brand_film 01:20, speaker taken as Brandice; confirm).
+    was: 'Named for a time when nobody talked about it.',
+    brand: {
+      intro: 'Privé Med Spa in Lexington, Kentucky: opened in 2011 by PA Brandice Harrison and banker Becky McDonald, four months after they met.',
+      established: 2011,
+      insideTitle: 'Lexington, under the radar', // preva-brandice 07:48
+      practice: {
+        headline: 'Private since 2011', // Kevin's pick; preva-becky 18:10 to 18:31
+        body: prose([
+          // preva-becky 18:10 to 18:31; preva-brandice 00:39, 07:48, 13:00
+          "Privé is French for private, named in 2011 because nobody talked about Botox. Fourteen years later everybody does, and the goal hasn't changed: results that fly under the radar, so people look rested, like they've had nothing done. The team says no when no is the right answer, and sits down with every patient instead of herding them in and out.",
+          // preva-brandice 17:13; preva-becky 09:30
+          "Brandice owns the medicine and the brand, Becky the business, and they decide everything together. Brandice trains injectors nationally for Allergan Aesthetics and brings each new technique home, from energy devices to regenerative treatments. Becky says the team they have now is the best they've had in years.",
+        ]),
+      },
+      quote: {
+        text: "This is my baby. This is my life's work, and I'm really, really protective about that.",
+        source: 'Brandice Harrison, founder interview (preva-brandice) 00:24:23',
+      },
+      why: {
+        headline: "We're still Privé. We're just a better version of Privé.", // 014-prive_brand_film 01:20 (machine transcript spells it "pre-day")
+        body: prose([
+          // preva-brandice 24:56; preva-becky 21:11, 21:58, 29:23; Since Partnering
+          "Plenty of groups knocked on Privé's door. Brandice called friends already partnered with Alpha and asked for the good, the bad and the ugly, and after her first meeting with the team she felt a peace about it she can't quite explain. Becky wanted more for the team, from benefits to room to grow, and for herself, “a support system for my role, which I have not had in fourteen years.” What settled it for her: “it wasn't smoke and mirrors.” Since partnering, Privé has added a new esthetician and new injectors.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Brandice Harrison',
+      wasIncludes: 'prayed for direction',
+      bio: [
+        // preva-brandice 02:51 to 03:42
+        'A PA since 2001, Brandice started in surgery and emergency medicine in a small Eastern Kentucky town where nobody knew what a PA was. Feeling called to something else, she took a job at a small Lexington med spa answering phones and scrubbing floors, because it made her happy, until the owner needed another injector and asked if she wanted to learn.',
+        // preva-brandice 05:28, 13:00, 24:23; preva-becky 01:55
+        "In 2011, when that practice changed hands, a mutual friend introduced her to Becky. It was now or never, so they jumped. She runs the clinical side with her husband, the practice's medical director, and calls Privé her life's work.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -538,6 +615,36 @@ async function inbloomPlaces(p: Payload) {
   }
 }
 
+/** Mint + Needle, Nov 30: Lewes story (opened 2024, Kevin) and the founder's 2024 milestone. */
+async function mintPlaces(p: Payload) {
+  const l = (await p.find({ collection: 'locations', where: { city: { equals: 'Lewes' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (l && plain(l.story).startsWith('A historic building in Lewes')) {
+    // mn1 20:39 to 22:26
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(['Opened in 2024 in a historic building that served as the first jail and firehouse in the first city in the first state, fully renovated with a modern Nantucket-meets-Lewes charm and the original jail bars kept in place. Unlike a lot of beach towns, most of Lewes lives here year-round.']) } as never })
+    p.logger.info('copy: Mint + Needle Lewes story')
+  }
+  const f = (await p.find({ collection: 'founders', where: { name: { equals: 'Brandi Gregge' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  const ms = (f?.milestones || []) as { year?: number; line?: string }[]
+  if (f && ms.length && !ms.some((m) => m.year === 2024)) {
+    const next = [...ms.map(({ year, line }) => ({ year, line })), { year: 2024, line: 'Opens Mint + Needle in Lewes.' }].sort((a, b) => (a.year || 0) - (b.year || 0))
+    await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { milestones: next } as never })
+    p.logger.info('copy: Mint + Needle founder milestones')
+  }
+}
+
+/** Privé, Nov 30: Becky's bio (the PASSES loop handles one founder per brand). */
+async function privePlaces(p: Payload) {
+  const f = (await p.find({ collection: 'founders', where: { name: { equals: 'Becky McDonald' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!f || !plain(f.bio).includes('restructuring operations at banks')) return
+  await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { bio: prose([
+    // preva-becky 01:55 and background
+    'Becky was a senior vice president of operations at a bank, restructuring banks under government consent orders, when she decided she wanted something of her own to grow. She met Brandice in July 2011, resigned in August, and they opened Privé on November 1.',
+    // preva-becky 05:35, 06:14, 13:39
+    'She runs the business side and Brandice the brand, and in the beginning, she says, they just hoped they could make payroll. She calls Brandice the best of the best at what she does.',
+  ]) } as never })
+  p.logger.info('copy: Privé Becky bio')
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -557,6 +664,8 @@ export async function applyCopyPasses(p: Payload) {
   await dontagePlaces(p)
   await camiPass(p)
   await inbloomPlaces(p)
+  await mintPlaces(p)
+  await privePlaces(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue
