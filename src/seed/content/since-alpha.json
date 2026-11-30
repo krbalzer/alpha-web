@@ -528,10 +528,6 @@
     }
   },
   "cami": {
-    "quote": {
-      "text": "They're not looking for augmentation necessarily. They're looking to pull back the layers that age has kind of given them.",
-      "source": "Med Spa Marketing Group Chat / MSM 073 / 7:50"
-    },
     "gap": {
       "after": 1,
       "label": "11 months later"
@@ -540,7 +536,7 @@
       {
         "date": "Nov 2024",
         "title": "Joins Alpha as PTR 010",
-        "detail": "Two North Carolina locations, Greensboro and Huntersville, join the network. Alpha takes on the back office, training and marketing."
+        "detail": "Two North Carolina locations, Greensboro and Huntersville, join the network. We take on the back office, training and marketing."
       },
       {
         "date": "May 2025",
@@ -552,7 +548,7 @@
       {
         "date": "Apr 2026",
         "title": "The rebrand launches",
-        "detail": "Carolina Age Management Institute becomes cami: a new wordmark, an espresso palette, real patients shot on Lake Norman, a 24-poster hallway campaign and a new site. Behind the scenes on MSM 073.",
+        "detail": "Carolina Age Management Institute becomes Cami: a new wordmark, an espresso palette, real patients shot on Lake Norman, a 24-poster hallway campaign and a new site. Behind the scenes on MSM 073.",
         "rebrand": true,
         "img": "/since-alpha/cami-launch.webp",
         "alt": "Guests checking in at the cami launch party"
@@ -572,8 +568,8 @@
     ],
     "rebrand": {
       "eyebrow": "Rebrand + website / Alpha Marketing / Apr 2026",
-      "headline": "From an institute\nto a feeling.",
-      "body": "A new wordmark, an espresso palette, real patients shot on Lake Norman, a hallway campaign and a new site, all made in-house. The name and the team stayed.",
+      "headline": "A rebrand built on nostalgia",
+      "body": "We kept the Cami name and changed nearly everything else: a new wordmark, an espresso palette on a paper texture, real patients shot on Lake Norman, a 24-poster hallway campaign and a site built like a 90s magazine, with concern photography and a face map that answers in place. The team stayed.",
       "msm": {
         "show": "msm",
         "n": 73
@@ -1432,11 +1428,15 @@
     }
   },
   "dontage": {
+    "quote": {
+      "text": "Alpha lets me be my own individual. They let me be me, and they actually encourage that.",
+      "source": "Waseem Garbia / Dontage founder"
+    },
     "milestones": [
       {
         "date": "May 2024",
         "title": "Joins Alpha as PTR 009",
-        "detail": "Dontage keeps its team and its Fairfax practice."
+        "detail": "Dontage keeps its name, its founder and its team. We take on the back office, training and marketing."
       },
       {
         "date": "Oct 2024",

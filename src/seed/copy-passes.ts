@@ -270,6 +270,43 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 9, // Dontage, reviewed Nov 30 2026. Founded 2018 (his words, dontage 06:11; Webflow said 2012). Garbia spelling confirmed by Kevin.
+    was: "Don't age, with a little French accent.",
+    brand: {
+      intro: 'Dontage in Fairfax, Virginia: PA-led aesthetics since 2018, built on enhancing each face rather than changing it.',
+      established: 2018,
+      practice: {
+        headline: 'Work nobody can spot, on every kind of face', // dontage 09:03, 12:41, 13:44
+        body: prose([
+          // dontage 09:03, 12:41, 13:44, 18:04
+          "Dontage works in one of the most diverse and transient parts of the country, and every culture that walks through the door reads beauty a little differently. So the work starts with each patient's own anatomy, and the goal is to enhance what's there rather than change it: outcomes the team can be proud of and nobody else can spot. Waseem calls it an art form and medicine at once.",
+          // dontage 06:11, 13:29, 20:50; Fairfax story
+          "The name is don't and age, said with a little French accent, to keep some culture in it and say exactly what the practice does. Dontage opened in Fairfax in 2018 without a patient to its name, has since moved into a larger space nearby, and trains other injectors along the way.",
+        ]),
+      },
+      quote: {
+        text: 'Having a team of like minded individuals to help elevate our industry is extremely important to me.',
+        source: 'Waseem Garbia, founder interview (dontage) 00:22:33',
+      },
+      why: {
+        body: prose([
+          // dontage 22:01 to 26:04; Since Partnering
+          "Waseem joined for the same reason he trains other injectors: he thinks the industry gets better when good people work together, and he calls the network his Justice League. What made it us was that nobody tried to make Dontage something else: “They're not trying to fit me in a box, they're not trying to tell me to do something their way or the highway, they're not making this cookie cutter, and they're not making it a med spa chain.” Since partnering, the practice has added regenerative treatments, DiamondGlow, a new esthetician and a Sciton laser.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Waseem Garbia',
+      wasIncludes: 'learned it the hard way, on the job',
+      bio: [
+        // dontage 01:54, 02:30, 20:50
+        "A PA since he was 22, Waseem spent years in outpatient surgery, critical cardiology and emergency medicine before his first Botox in 2002, working with a plastic surgeon. Training then was half a day on the job, before there were education centers, and he has been teaching other injectors ever since. In his words, “I'm not going to hide any of my knowledge.”",
+        // dontage 06:11
+        "He opened Dontage in 2018 after deciding it would be easier to build his own practice than to keep building someone else's, and moved from North Carolina to Northern Virginia to do it, near his parents and siblings.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -366,6 +403,43 @@ async function rnePlaces(p: Payload) {
   }
 }
 
+/** Dontage, Nov 30: Fairfax story, smoothed. Applies only over the old seeded text. */
+async function dontagePlaces(p: Payload) {
+  const l = (await p.find({ collection: 'locations', where: { slug: { equals: 'dontage-fairfax-va' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!l || !plain(l.story).startsWith('Dontage opened in 2018 and has since moved')) return
+  await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(['Dontage opened in Fairfax in 2018 and has since moved to a larger space nearby. Waseem came to Northern Virginia for family and stays for the mix of cultures that walks through the door.']) } as never })
+  p.logger.info('copy: Dontage Fairfax story')
+}
+
+/** Cami, Nov 30: no founder anywhere (legal), awards dropped. Replaces the Webflow boilerplate only while it's still there. */
+async function camiPass(p: Payload) {
+  const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 10 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (b && plain(b.practice?.body).startsWith('Cami Aesthetics provides state-of-the-art')) {
+    await p.update({ collection: 'brands', id: b.id, overrideAccess: true, data: {
+      short: 'Cami',
+      intro: 'Cami Aesthetics, formerly Carolina Age Management Institute: aesthetics, skin and wellness in Greensboro and Huntersville, North Carolina, with surgery on site in Huntersville.',
+      insideTitle: 'Greensboro to Lake Norman',
+      practice: {
+        ...(b.practice || {}),
+        headline: 'Back to the skin you remember', // MSM 073 07:50 to 08:16 (restorative meets nostalgia); ours
+        body: prose([
+          // MSM 073 07:50 to 08:16; MSM 044 11:23 to 12:50; reviews
+          "Cami is about restoring, not adding. Most people who come in aren't after something new. They want back what the years have layered on, so the work aims at the skin and shape they remember. Honesty comes first here: doing right by the patient matters more than the sale.",
+          // MSM 044 04:01 to 05:53, 10:07 to 10:43; MSM 073 09:30 to 10:20; Since Partnering Sep 2026
+          "It's a big team that feels like a family, much of it millennial and Gen Z: estheticians, injectors, a wellness side and, since 2026, surgery on site in Huntersville with Williams Center surgeons. Huntersville sits a mile from Lake Norman, which is where the brand was shot, with real Cami patients as the models.",
+        ]),
+      },
+    } as never })
+    p.logger.info('copy: PTR 10 updated')
+  }
+  const l = (await p.find({ collection: 'locations', where: { slug: { equals: 'cami-huntersville-nc' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (l && plain(l.story).trim() === '') {
+    // MSM 044 06:04 to 09:38, 14:50; Since Partnering Sep 2026
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(["Most of the building on Northcross Drive is Cami's, with a backlit waving wall at the entrance and a golf course behind it. Lake Norman is a mile down the road, and since 2026 Williams Center surgeons operate here."]) } as never })
+    p.logger.info('copy: Cami Huntersville story')
+  }
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -382,6 +456,8 @@ export async function applyCopyPasses(p: Payload) {
   await williamsPlaces(p)
   await atamPlaces(p)
   await rnePlaces(p)
+  await dontagePlaces(p)
+  await camiPass(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue

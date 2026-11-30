@@ -133,6 +133,16 @@ function whyBody(body: any, by: string) {
 
 /** The brand's Google rating, added up from every location's daily sync (weighted by review count), in the second stats column. Never typed by hand. */
 type StatCol = { k: string; n: string; l: string; rows: { k: string; v: string }[] }
+/** Empty or zero stats never show: zero rows drop, and a zero headline number gives way to the column's first real row. */
+const blank = (v: string) => !v.trim() || /^0+(\.0+)?\s*k?$/i.test(v.trim())
+function cleanStats(stats: StatCol[]) {
+  return stats.map((s) => {
+    const rows = s.rows.filter((r) => !blank(r.v))
+    if (!blank(s.n) || !rows.length) return { ...s, rows }
+    const [top, ...rest] = rows
+    return { ...s, n: top.v, l: top.k, rows: rest }
+  }).filter((s) => !blank(s.n) || s.rows.length)
+}
 function withGoogle(stats: StatCol[], locs: { google?: { rating?: number | null; count?: number | null } | null }[]) {
   if (!stats.length) return stats
   let sum = 0, n = 0
@@ -182,7 +192,7 @@ export const getBrand = cache(async (slug: string) => {
     filmCaption: b.film?.caption || '',
     /** no film yet (e.g. CAMI): the whole section stays off the page instead of a poster that plays nothing */
     hasFilm: !!(b.film?.video || b.film?.url),
-    stats: withGoogle((b.stats || []).map((s) => ({ k: s.kicker || '', n: s.value || '', l: s.label || '', rows: (s.rows || []).map((r) => ({ k: r.k || '', v: r.v || '' })) })), locs.docs),
+    stats: cleanStats(withGoogle((b.stats || []).map((s) => ({ k: s.kicker || '', n: s.value || '', l: s.label || '', rows: (s.rows || []).map((r) => ({ k: r.k || '', v: r.v || '' })) })), locs.docs)),
     quote: b.quote?.text || '',
     whyHeadline: b.why?.headline ? `\u201C${b.why.headline.replace(/^["\u201C]|["\u201D]$/g, '')}\u201D` : '', // verbatim, so always in quote marks
     whyHtml: whyBody(b.why?.body, fs.length > 1 ? `${fs.map((x) => x.name).join(' and ')}, founders` : f ? `${f.name}, founder` : ''),
