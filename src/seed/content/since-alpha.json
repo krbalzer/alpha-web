@@ -447,7 +447,8 @@
           "src": "lcm-scarlet.mp4",
           "w": 600,
           "h": 600,
-          "caption": "Scarlet RF / loop"
+          "caption": "Scarlet RF / loop",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/lcm-scarlet.av1.mp4"
         },
         {
           "kind": "image",
@@ -769,7 +770,8 @@
           "src": "atam-announcement.mp4",
           "poster": "atam-announcement.jpg",
           "caption": "Launch announcement",
-          "silent": true
+          "silent": true,
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/atam-announcement.av1.mp4"
         },
         {
           "kind": "image",
@@ -840,7 +842,8 @@
           "poster": "atam-frax.jpg",
           "w": 540,
           "h": 960,
-          "caption": "Treatment films / Fraxel"
+          "caption": "Treatment films / Fraxel",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/atam-frax.av1.mp4"
         },
         {
           "kind": "image",
@@ -860,7 +863,8 @@
           "poster": "atam-hero.jpg",
           "w": 1280,
           "h": 720,
-          "caption": "Site hero / loop"
+          "caption": "Site hero / loop",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/atam-hero.av1.mp4"
         },
         {
           "kind": "image",
@@ -990,7 +994,8 @@
           "poster": "rne-hero.jpg",
           "w": 540,
           "h": 960,
-          "caption": "Site hero"
+          "caption": "Site hero",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/rne-hero.av1.mp4"
         },
         {
           "kind": "image",
@@ -1012,7 +1017,8 @@
           "poster": "rne-michelle.jpg",
           "w": 720,
           "h": 720,
-          "caption": "Michelle's story"
+          "caption": "Michelle's story",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/rne-michelle.av1.mp4"
         },
         {
           "kind": "image",
@@ -1033,7 +1039,8 @@
           "poster": "rne-kathleen.jpg",
           "w": 720,
           "h": 720,
-          "caption": "Client story / Kathleen"
+          "caption": "Client story / Kathleen",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/rne-kathleen.av1.mp4"
         },
         {
           "kind": "image",
@@ -1088,7 +1095,8 @@
           "poster": "rne-blake.jpg",
           "w": 720,
           "h": 720,
-          "caption": "Client story / Blake"
+          "caption": "Client story / Blake",
+          "av1": "https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/rne-blake.av1.mp4"
         },
         {
           "kind": "image",
