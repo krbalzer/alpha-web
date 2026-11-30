@@ -114,10 +114,10 @@ export default function UniversityView(props: any) {
 <div className="wrap">
 <div className="sec_h">
 <div>
-<p className="eyebrow">Right now</p>
+<p className="eyebrow">Across the network</p>
 <h2 className="h3">The network,<br />training.</h2>
 </div>
-<p className="body">Every pin is a Lab. Every line is a Loop conversation, a question in one clinic answered by a provider in another.</p>
+<p className="body">Every pin is a Lab. Every line is the kind of exchange the Loops make: a question in one clinic, answered by a provider in another.</p>
 </div>
 
 <div className="map campus" role="img" aria-label="Map of Alpha Labs and Loop conversations across the network">
