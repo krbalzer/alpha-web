@@ -504,6 +504,41 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 16, // Preva, reviewed Nov 30 2026. Headline is Kevin's wording. Encinitas opened 2024 (Kevin). Why Alpha headline from the brand film (016-preva_brand_film 00:41).
+    was: 'Started in one room in Denver. Renamed for prevention. Built to go further.',
+    brand: {
+      intro: "Preva Aesthetics in Denver and Encinitas: Michelle Paty's practice for preventative aesthetics and natural results, opened in 2022.",
+      established: 2022,
+      insideTitle: 'From one room in Denver', // preva 03:23
+      practice: {
+        headline: 'Pilates studio energy with natural results', // preva 02:11 to 02:30 (Kevin's wording)
+        body: prose([
+          // preva 01:56 to 04:27, 05:16
+          "Michelle couldn't find a med spa in Denver where people looked normal and walking in didn't feel intimidating, so she built one with Pilates studio energy: community, healthy and vibrant people, and natural results first. She hired for energy, many from the fitness world. Her first director, Ali, was teaching classes at a Colorado studio when Michelle met her. The name says what it's for: Preva, for preventative aesthetics.",
+          // preva 01:03, 03:23, 07:08 to 08:05
+          'Training is the other half. Michelle started with four days of training and no mentor in the state, so every new Preva injector trains for at least two to three months before their first basic treatments, then keeps training in phases. Every opening draws more than 300 applications. Today Preva runs in Denver, where it began in one 100-square-foot room, and in Encinitas.',
+        ]),
+      },
+      why: {
+        headline: 'I knew that Preva was meant for more.', // 016-preva_brand_film 00:41 (machine transcript)
+        body: prose([
+          // preva 12:43 to 14:29, 17:09, 21:07; Since Partnering
+          "Michelle had a big vision for Preva and the demand to match: people are in her DMs every day asking it to expand. But she'd reached her limit as a solo entrepreneur. She looked for a partner led by a visionary, with standards as high as Preva's, and found it when she met John: “I was really captivated by his vision.” With the back office handled, her team can stay in what she calls their zones of genius. Since partnering, Preva has added a provider in Encinitas, a treatment room in Denver, SkinVive and Ariessence PURE PDGF.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Michelle Paty',
+      wasIncludes: 'is the founder and lead injector of Preva Aesthetics',
+      bio: [
+        // preva 00:25 to 01:27
+        'Michelle spent years as a nurse and nurse practitioner in the cardiac ICU, and was a Botox and filler client long before she was an injector. When she knew it was time for a change, she took a job at a chain med spa in 2019 that trained her for four days, then had her doing cheek and jawline filler with no mentor in the state.',
+        // preva 01:44, 04:35 to 06:38, 11:24
+        "She filled the gaps herself, seeking out trainings with injectors she admired, and opened Skin Den in Denver on January 1, 2022. Five months later, driving thirteen hours home from a training through a snowstorm with a branding audiobook playing, she renamed it Preva. Mentoring her own injectors, she says, is the most fulfilling part of everything she's done.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -705,6 +740,24 @@ async function lexrxPlaces(p: Payload) {
   }
 }
 
+/** Preva, Nov 30: place stories (preva; Encinitas 2024 from Kevin) and opening years. Each replaces the Webflow copy once, unless the story already carries its year. */
+const PREVA_PLACES = [
+  { slug: 'preva-denver-co', year: '2022', story: 'Where Preva began on January 1, 2022, as Skin Den, in a 100-square-foot room. Much of the team has been here since the beginning, which is what lets Michelle run it from a distance.' },
+  { slug: 'preva-encinitas-ca', year: '2024', story: "Opened in 2024, Preva's second location and its first outside Colorado. Michelle runs both from here." },
+]
+async function prevaPlaces(p: Payload) {
+  for (const w of PREVA_PLACES) {
+    const l = (await p.find({ collection: 'locations', where: { slug: { equals: w.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+    if (!l || plain(l.story).includes(w.year)) continue
+    const ms = (l.milestones || []) as { when?: string; line?: string }[]
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: {
+      story: prose([w.story]),
+      ...(!ms.length ? { milestones: [{ when: w.year, line: 'Opened.' }] } : {}),
+    } as never })
+    p.logger.info(`copy: ${w.slug} story`)
+  }
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -727,6 +780,7 @@ export async function applyCopyPasses(p: Payload) {
   await mintPlaces(p)
   await privePlaces(p)
   await lexrxPlaces(p)
+  await prevaPlaces(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue

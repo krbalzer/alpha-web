@@ -72,3 +72,6 @@
   .cr .jd_side{position:static}
   .cr .hero_stats div+div{padding-left:14px}
 }
+
+/* Role pages: brand-page nav tone, no crumb bar */
+.cr_role .b_top{background:var(--bone,#E3E0D8)}

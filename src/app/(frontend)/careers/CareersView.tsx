@@ -21,11 +21,7 @@ export default function CareersView({ roles }: { roles: Role[] }) {
   const count = (t: Team) => roles.filter((r) => r.team === t).length
   return (
     <div className="cr">
-      <Nav>
-        <div className="crumb"><div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 34, fontFamily: 'var(--mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)' }}>
-          <span>Alpha / Careers</span><span>{roles.length} open {roles.length === 1 ? 'role' : 'roles'} · Updated daily</span>
-        </div></div>
-      </Nav>
+      <Nav dark />
       <section className="hero">
         <div className="wrap">
           <div className="hero_g">

@@ -23,12 +23,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { role: r, more } = d
   const b = r.brand
   return (
-    <div className="cr">
-      <Nav>
-        <div className="crumb"><div className="wrap" style={{ display: 'flex', alignItems: 'center', height: 34, fontFamily: 'var(--mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted)', gap: 6, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-          <a href="/careers">Alpha / Careers</a><span>/ {b.name} / {r.title}</span>
-        </div></div>
-      </Nav>
+    <div className="cr cr_role">
+      <Nav />
       <article className="jd"><div className="wrap jd_g">
         <aside className="jd_side">
           <a className="jd_back mono" href="/careers">← All openings</a>
