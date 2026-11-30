@@ -465,6 +465,45 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 15, // LexRx, reviewed Nov 30 2026. Beacon Hill 2017, Charlestown 2019 (Kevin). Brand film (015-lexrx_brand_film) is cut from lexrx1/lexrx2; nothing new.
+    was: 'Drybar meets SoulCycle, in your neighborhood.',
+    brand: {
+      intro: "LexRx: Alexa Nicholls Costa's Boston practice in Beacon Hill, Charlestown and South Boston, plus Nantucket, with its own injector training program.",
+      established: 2015,
+      insideTitle: 'Charles Street to Nantucket', // lexrx1 09:59, 13:17
+      practice: {
+        headline: "Boston's neighborhood injectors", // lexrx1 05:31, 13:17; lexrx2 06:02
+        body: prose([
+          // lexrx1 09:05 to 09:27, 13:17; lexrx2 02:38 to 03:34, 06:02
+          "LexRx puts expert injectors where Boston lives, works and plays. Alexa pitched it as Drybar meets SoulCycle: a consistent menu done excellently every time, by injectors people wait to get in with. The team lives in the neighborhoods it treats, so the customers really are its neighbors, and you meet the same people on Instagram that you meet in the chair.",
+          // lexrx1 10:30 to 11:53, 20:30 to 21:20, 27:26; lexrx2 00:19
+          'Every LexRx injector is also an educator. Inject With Lex, the training program Alexa started in 2018, became the first injector training backed by a university when it partnered with Boston College, and LexRx supports the providers it trains with medical directorship and product purchasing: clinic, school and support under one roof. The first person Alexa hired is still on the team.',
+        ]),
+      },
+      quote: {
+        text: "I'm gonna do Botox the rest of my life.",
+        source: 'Alexa Nicholls Costa, founder interview (lexrx1) 00:02:03',
+      },
+      why: {
+        headline: "I don't wanna be the most exciting person in the room.", // lexrx1 27:26
+        body: prose([
+          // lexrx1 23:40 to 28:01; Since Partnering
+          "Alexa took calls from private equity and potential partners for years, and knew a partner would have to be the perfect fit for a team of high achievers. What set Alpha apart: it wasn't interested in changing who LexRx was, and it understood her triple threat of clinic, education and support for the providers she trains. She wants to work alongside clinics across the country “that embody excellence and will make myself and my team that much stronger.” Since partnering, LexRx has added SkinVive, biostimulators and Ariessence PDGF at every location.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Alexa Nicholls Costa',
+      wasIncludes: 'A Bostonian from the North Shore',
+      bio: [
+        // lexrx1 01:04 to 03:06
+        "A Bostonian born, raised and educated, Alexa grew up on the North Shore and studied pre-med health science at Boston University. A research job in plastic surgery at Mass General led her to nurse practitioner school, where she found she liked her patients awake, and told her mentor she'd do Botox the rest of her life. Her mentor said there was no way.",
+        // lexrx1 06:29 to 09:59
+        'She launched in 2015, straight out of school, treating friends and family house to house, then rented a room by the hour on Newbury Street for the address. The practice started as the Lex NPs until a Boston University alumni mentor told her the name kept getting misread, and LexRx, with its prescriptive authority, took its place just as she opened on Charles Street.',
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -645,6 +684,27 @@ async function privePlaces(p: Payload) {
   p.logger.info('copy: Privé Becky bio')
 }
 
+/** LexRx, Nov 30: place stories (lexrx1; Beacon Hill 2017 and Charlestown 2019 from Kevin) and opening years. Each applies only over the old text. */
+const LEXRX_PLACES = [
+  { slug: 'lexrx-beacon-hill-ma', was: 'The first LexRx clinic, on Charles Street', year: '2017', story: 'The first LexRx clinic, opened in 2017 on Charles Street, quintessential Boston, after a stretch renting a room by the hour on Newbury Street. For a while it was the only practice like it in the neighborhood.' },
+  { slug: 'lexrx-charlestown-ma', was: '', year: '2019', story: 'Opened in 2019 on Main Street, the same year as South Boston, as LexRx moved into more of the neighborhoods its clients live in.' },
+  { slug: 'lexrx-nantucket-ma', was: 'Opened in 2020, the same year', year: '', story: 'Alexa found the Nantucket space on a family vacation in 2020, the same year COVID closed the Boston clinics for four months. Plenty of LexRx’s Boston clients summer on the island.' },
+]
+async function lexrxPlaces(p: Payload) {
+  for (const w of LEXRX_PLACES) {
+    const l = (await p.find({ collection: 'locations', where: { slug: { equals: w.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+    const t = plain(l?.story).trim()
+    // Charlestown had only Webflow copy: replace it unless it already carries the year
+    if (!l || (w.was ? !t.startsWith(w.was) : t.includes(w.year))) continue
+    const ms = (l.milestones || []) as { when?: string; line?: string }[]
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: {
+      story: prose([w.story]),
+      ...(w.year && !ms.length ? { milestones: [{ when: w.year, line: 'Opened.' }] } : {}),
+    } as never })
+    p.logger.info(`copy: ${w.slug} story`)
+  }
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -666,6 +726,7 @@ export async function applyCopyPasses(p: Payload) {
   await inbloomPlaces(p)
   await mintPlaces(p)
   await privePlaces(p)
+  await lexrxPlaces(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue
