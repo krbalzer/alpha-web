@@ -307,6 +307,48 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 11, // Inbloom, reviewed Nov 30 2026. Their own spelling "Inbloom"; opened 2015 (inbloomhealthnh.com bio; Kevin). Why Alpha from the brand film (edited).
+    was: 'Inner and outer wellness, under one roof.',
+    brand: {
+      name: 'Inbloom Health + Medispa',
+      short: 'Inbloom',
+      intro: "Inbloom Health + Medispa in Londonderry, New Hampshire: Dr. Tanya Lawson's integrative practice, with wellness and aesthetics under one roof.",
+      established: 2015,
+      insideTitle: 'Londonderry, past the apple orchard', // MSM 047 17:11 to 17:28
+      practice: {
+        headline: 'Best of the 603, five years running', // inbloomhealthnh.com: Best of the 603, 2026 Gold Best Med-Spa, fifth year winning
+        body: prose([
+          // inbloom 01:57, 15:18, 15:58
+          "Inbloom treats the inside and the outside together, with wellness on one side and aesthetics on the other. The aesthetics grew out of the wellness: once patients felt better, they wanted to look better, and Dr. Lawson says they'd tell her, “Now I can look as good as I feel.”",
+          // inbloom 22:52, 23:26; MSM 047 05:47 to 06:07
+          "The team is young, calm and close. Dr. Lawson wants everyone on it to feel supported and to grow, and she runs Inbloom as a place of community instead of competition, for patients and staff alike. Even the colors and decor were chosen to feel positive and hopeful.",
+        ]),
+      },
+      quote: {
+        text: 'I wanna grow things. I wanna help people. I wanna empower people.',
+        source: 'Dr. Tanya Lawson, founder interview (inbloom) 00:11:37',
+      },
+      why: {
+        // 011-inbloom_brand_film 01:18, trimmed after "We are stronger together and"
+        headline: "I truly feel like this is gonna be the best thing that's ever happened to us.",
+        body: prose([
+          // 011-inbloom_brand_film 00:58 to 01:18; Since Partnering
+          "“In order to provide the best outcomes for patients, I wanted to be part of a group that valued the same things I do,” Dr. Lawson says, and she names them: “Commitment to excellence, positivity, getting our patients the best results by putting the best minds in the country together.” Her team, her name on the door and her Londonderry office stayed. Since partnering, Inbloom has added regenerative treatments and medical weight loss, a new esthetician, an injector and a Sciton BBL.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Dr. Tanya Lawson',
+      wasIncludes: 'A naturopathic doctor who built her first practices in rural Canada',
+      bio: [
+        // inbloom 01:57 to 03:13, 21:29 to 21:48
+        "Dr. Lawson graduated from the Canadian College of Naturopathic Medicine in 2006 and ran two integrative medical centers and a medical spa in rural Canada, where she bought her first device, an IPL, in 2007. In 2013 she moved to New Hampshire for a fresh start and spent her first year as a hospital consultant, which confirmed that private practice is where her heart is. The idea for Inbloom came to her then: people blossoming into the best version of themselves.",
+        // inbloom 06:37 to 10:19, 12:19 to 13:16
+        "Starting over meant starting from zero. Her credit score didn't follow her across the border, and the bank offered her a $500 credit card. She took locum work, rented a room in a group clinic, then opened Inbloom in one room with the restroom down the hall. Within three years, through COVID, it doubled to nearly 4,000 square feet. She built a community the same way, through the local moms' club and volunteer work.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -440,6 +482,23 @@ async function camiPass(p: Payload) {
   }
 }
 
+/** Inbloom, Nov 30: Londonderry story as a picture of the place (MSM 047, our voice), and the 2015 opening in the founder milestones. */
+async function inbloomPlaces(p: Payload) {
+  const l = (await p.find({ collection: 'locations', where: { city: { equals: 'Londonderry' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (l && plain(l.story).startsWith('InBloom began in one room')) {
+    // MSM 047 05:22 to 05:47, 11:29 to 13:45, 17:11
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(['Inbloom sits in a Londonderry business park of older buildings, with an apple orchard out back. Inside, a long hallway fills with window light, the lobby has chandeliers and pink couches, every treatment room has floral wallpaper, and the break room sits at the center of the building.']) } as never })
+    p.logger.info('copy: Inbloom Londonderry story')
+  }
+  const f = (await p.find({ collection: 'founders', where: { name: { equals: 'Dr. Tanya Lawson' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  const ms = (f?.milestones || []) as { year?: number; line?: string }[]
+  if (f && ms.length && !ms.some((m) => m.year === 2015)) {
+    const next = [...ms.map(({ year, line }) => ({ year, line })), { year: 2015, line: 'Opens Inbloom in Londonderry.' }].sort((a, b) => (a.year || 0) - (b.year || 0))
+    await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { milestones: next } as never })
+    p.logger.info('copy: Inbloom founder milestones')
+  }
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -458,6 +517,7 @@ export async function applyCopyPasses(p: Payload) {
   await rnePlaces(p)
   await dontagePlaces(p)
   await camiPass(p)
+  await inbloomPlaces(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue
