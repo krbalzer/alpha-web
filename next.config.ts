@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      { pathname: '/since-alpha/**' },
     ],
   },
   webpack: (webpackConfig) => {
