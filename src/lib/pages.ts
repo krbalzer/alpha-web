@@ -290,6 +290,11 @@ export const getLocation = cache(async (slug: string) => {
   const rv = pickReviews(placeFromDoc(cur.google))
   const tk = cur.origin === 'tuck-in' ? (await (await db()).find({ collection: 'tuck-ins', where: { and: [LIVE, { location: { equals: cur.id } }] }, limit: 1, depth: 1 })).docs[0] : undefined
   const ch = tk?.chapter?.headline ? tk.chapter : null
+  // the network query is depth 1, so hero videos arrive without their variants (AV1, phone renditions); load just those
+  const vidId = (x: unknown) => (x && typeof x === 'object' ? (x as Media).id : (x as number | null | undefined))
+  const vidIds = locs.map((l) => vidId(l.heroVideo)).filter((x): x is number => typeof x === 'number')
+  const vids = vidIds.length ? (await (await db()).find({ collection: 'media', where: { id: { in: vidIds } }, depth: 1, limit: vidIds.length, pagination: false })).docs : []
+  const heroOf = (l: { heroVideo?: unknown }) => vids.find((m) => m.id === vidId(l.heroVideo)) || l.heroVideo
   const ini = (n: string) => n.replace(/^Dr\.\s+/, '').replace(/,.*$/, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2)
   const joined = ch ? {
     eyebrow: `Joined ${full.name}` + (tk?.closed ? ` / ${new Date(tk.closed).getUTCFullYear()}` : ''), yr: tk?.closed ? String(new Date(tk.closed).getUTCFullYear()) : '',
@@ -307,7 +312,7 @@ export const getLocation = cache(async (slug: string) => {
       founders: f.map((x) => ({ name: x.name, role: f.length > 1 ? 'Co-founder' : 'Founder', cred: x.credentials || '', img: url(x.headshot as Media, 'card') || '', href: `/founders/${x.slug}` })),
       states: [...new Set(locs.map((l) => l.state))],
       locations: locs.map((l, i) => {
-        const key = `${full.ptr}|${l.city}`, noMedia = NO_MEDIA.has(key), v = noMedia ? { src: '', av1: '', av1Small: '', small: '' } : video(l.heroVideo)
+        const key = `${full.ptr}|${l.city}`, noMedia = NO_MEDIA.has(key), v = noMedia ? { src: '', av1: '', av1Small: '', small: '' } : video(heroOf(l))
         const a1 = l.address1 || '', a2 = l.address2 || `${l.city}, ${l.state} ${l.zip || ''}`.trim()
         const lead = l.lead?.name ? { name: l.lead.name, role: l.lead.title || `Lead provider, ${l.city}`, cred: l.lead.credentials || '', img: url(l.lead.photo as Media, 'card') || '',
           href: typeof l.lead.profile === 'object' && l.lead.profile ? `/founders/${l.lead.profile.slug}` : '#' } : null
