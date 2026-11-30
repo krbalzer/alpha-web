@@ -349,6 +349,45 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 12, // Flawless, reviewed Nov 30 2026. Est. 2012 (Kevin). Why Alpha from the brand film (012-flawless_film2). Bair stays out until the December tuck-in.
+    was: 'A med spa of the people, for the people.',
+    brand: {
+      intro: "Flawless Med Spa + Wellness: Heather Badal's Albuquerque practice in Midtown and on the West Side, built on one motto: you are already flawless.",
+      established: 2012,
+      insideTitle: 'Albuquerque, red or green', // fl (green chile: red, green or Christmas)
+      practice: {
+        headline: "Albuquerque's med spa of the people", // fl 18:41 (Kevin's pick)
+        body: prose([
+          // fl 08:01, 25:34, 26:05
+          "Flawless runs on the motto Heather wrote when she opened it: you are already flawless, and the team just helps you stay that way. Staff are bilingual, consents come in Spanish, and patients fly in on private jets and walk across the border. Everyone is welcome here.",
+          // fl 08:19, 10:31, 11:15, 19:26
+          "It sits in a strip mall and feels like a New York gallery, hung with abstract art so no one is told what beauty should look like. Heather calls aesthetics an art form and her nurse injectors true artists. The team was rebuilt after COVID and has stayed together since, and when you walk in, you'll hear people laughing.",
+        ]),
+      },
+      quote: {
+        text: "I feel like we're at the dawn of a new beginning.",
+        source: 'Heather Badal, brand film (012-flawless_film2) 00:00:43',
+      },
+      why: {
+        headline: "I've never met a group like Alpha.", // brand film 00:59
+        body: prose([
+          // brand film 00:46 to 01:14; Since Partnering
+          "Heather built Flawless as a family business with her husband, and partnership gave her what she couldn't build alone: “All these brilliant minds and industry pioneers coming together. Anything is possible.” She doesn't see boundaries now, she says, just “an abundance of opportunity.” Since partnering, Flawless has added a provider, SkinVive, Ariessence PURE PDGF and a new laser.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Heather Badal',
+      wasIncludes: 'left for Boston University and the wider world',
+      bio: [
+        // fl 02:46 to 05:08
+        "Born and raised in Albuquerque, Heather studied art history at Boston University, earned an MBA and spent about eleven years at Intel, where she built its first supplier diversity program. She and her husband ran a mobile lithotripsy company that took technology to rural hospitals across New Mexico and Colorado. When physicians started asking them about aesthetics, she was sure she could do it differently than anyone had, and opened Flawless at 42.",
+        // fl 22:37, 24:03
+        "She founded Flawless as a businesswoman, not a provider, and calls it her third child. One of the children she was raising when she opened it now helps run it. She used to think Flawless was her; now she says it's only a fraction of her.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
