@@ -47,6 +47,8 @@ export const Media: CollectionConfig = {
       fields: [
         { name: 'av1', label: 'AV1 1080p', type: 'upload', relationTo: 'media' },
         { name: 'av1Small', label: 'AV1 720p (phones)', type: 'upload', relationTo: 'media' },
+        { name: 'hevc', label: 'HEVC 1080p (Safari)', type: 'upload', relationTo: 'media' },
+        { name: 'hevcSmall', label: 'HEVC 720p (iPhones)', type: 'upload', relationTo: 'media' },
         { name: 'small', label: 'H.264 720p (phones)', type: 'upload', relationTo: 'media' },
         { name: 'uhd', label: 'H.264 2160p (films, large screens)', type: 'upload', relationTo: 'media' },
       ],

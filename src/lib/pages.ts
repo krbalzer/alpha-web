@@ -312,13 +312,13 @@ export const getLocation = cache(async (slug: string) => {
       founders: f.map((x) => ({ name: x.name, role: f.length > 1 ? 'Co-founder' : 'Founder', cred: x.credentials || '', img: url(x.headshot as Media, 'card') || '', href: `/founders/${x.slug}` })),
       states: [...new Set(locs.map((l) => l.state))],
       locations: locs.map((l, i) => {
-        const key = `${full.ptr}|${l.city}`, noMedia = NO_MEDIA.has(key), v = noMedia ? { src: '', av1: '', av1Small: '', small: '' } : video(heroOf(l))
+        const key = `${full.ptr}|${l.city}`, noMedia = NO_MEDIA.has(key), v = noMedia ? { src: '', av1: '', av1Small: '', hevc: '', hevcSmall: '', small: '' } : video(heroOf(l))
         const a1 = l.address1 || '', a2 = l.address2 || `${l.city}, ${l.state} ${l.zip || ''}`.trim()
         const lead = l.lead?.name ? { name: l.lead.name, role: l.lead.title || `Lead provider, ${l.city}`, cred: l.lead.credentials || '', img: url(l.lead.photo as Media, 'card') || '',
           href: typeof l.lead.profile === 'object' && l.lead.profile ? `/founders/${l.lead.profile.slug}` : '#' } : null
         return {
           city: l.city, st: l.state, href: `/locations/${l.slug}`, name: l.name || '', label: l.name || `${full.short || full.name} ${l.city}`,
-          img: noMedia ? '' : url(l.photo as Media, 'wide') || '', heroVideo: v.src, heroAv1: v.av1, heroAv1Small: v.av1Small, heroSmall: v.small, heroPoster: v.src ? posterUrl(l.heroPoster) : '',
+          img: noMedia ? '' : url(l.photo as Media, 'wide') || '', heroVideo: v.src, heroAv1: v.av1, heroAv1Small: v.av1Small, heroHevc: v.hevc, heroHevcSmall: v.hevcSmall, heroSmall: v.small, heroPoster: v.src ? posterUrl(l.heroPoster) : '',
           est, facts: '', providers: 0, mix: (l.roleMix || []).map((r) => [r.role, r.count]), lead, storyHtml: html(l.story),
           hours: (l.hours || []).map((h) => [h.days, h.time]), phone: l.phone || '', arrive: l.arrivalNote || '',
           gal: noMedia ? [] : (l.gallery || []).map((g) => ({ src: url(g.image as Media, 'wide') || '', kind: g.kind, caption: g.caption || '', alt: (g.image as Media | null)?.alt || '' })).filter((g) => g.src),

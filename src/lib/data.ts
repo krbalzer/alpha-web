@@ -26,7 +26,7 @@ export const posterUrl = (x: unknown) => (m(x)?.mimeType === 'image/avif' ? url(
 export const video = (x: unknown) => {
   const me = m(x)
   const v = (me as { variants?: Record<string, unknown> } | null)?.variants || {}
-  return { src: me?.url || '', av1: url(v.av1) || '', av1Small: url(v.av1Small) || '', small: url(v.small) || '', uhd: url(v.uhd) || '' }
+  return { src: me?.url || '', av1: url(v.av1) || '', av1Small: url(v.av1Small) || '', hevc: url(v.hevc) || '', hevcSmall: url(v.hevcSmall) || '', small: url(v.small) || '', uhd: url(v.uhd) || '' }
 }
 const srcSet = (x: unknown) => {
   const me = m(x)

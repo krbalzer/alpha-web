@@ -20,6 +20,7 @@ import * as migration_20261125_001721_partner_portal from './20261125_001721_par
 import * as migration_20261125_005459_portal_stages from './20261125_005459_portal_stages';
 import * as migration_20261128_143138_episode_fill from './20261128_143138_episode_fill';
 import * as migration_20261129_232002_phone_av1 from './20261129_232002_phone_av1';
+import * as migration_20261130_042303_safari_hevc from './20261130_042303_safari_hevc';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261129_232002_phone_av1.up,
     down: migration_20261129_232002_phone_av1.down,
-    name: '20261129_232002_phone_av1'
+    name: '20261129_232002_phone_av1',
+  },
+  {
+    up: migration_20261130_042303_safari_hevc.up,
+    down: migration_20261130_042303_safari_hevc.down,
+    name: '20261130_042303_safari_hevc'
   },
 ];

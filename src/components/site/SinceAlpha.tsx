@@ -39,7 +39,9 @@ export function SinceAlpha({ d }: { d: SinceAlphaData }) {
   const m = M[sel]
   const tn = d.thenNow
   const go = (i: number) => { setSel(i); if (M[i].rebrand && rebrand.current) rebrand.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
-  const years = d.since ? Math.max(1, Math.floor((Date.now() - new Date(d.since).getTime()) / 31557600000)) : 0
+  // d.since is "July 2023"; Safari can't parse that with new Date(), so read the month and year ourselves
+  const sinceAt = (() => { const m = /([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(d.since || ''); const i = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) / 3 : -1; return m && i >= 0 ? new Date(Number(m[2]), i, 1).getTime() : NaN })()
+  const years = Number.isFinite(sinceAt) ? Math.max(1, Math.floor((Date.now() - sinceAt) / 31557600000)) : 0
   const yearsWord = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][years] || String(years)
 
   return (

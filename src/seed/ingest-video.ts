@@ -13,11 +13,12 @@
  *   <PARTNER>/01_BRAND/film/NNN-*.mp4                                                → brands.film.video (+ film.poster if empty)
  *
  * Hero loops (silent, autoplay), bitrate-capped so busy footage (surf, foliage) can't balloon:
- *   AV1 1080p ≤2 Mbps, AV1 720p for phones ≤1 Mbps, H.264 1080p fallback ≤3 Mbps, H.264 720p for phones ≤1.5 Mbps,
+ *   AV1 1080p ≤2 Mbps, AV1 720p for phones ≤1 Mbps, HEVC 1080p ≤2 Mbps + 720p ≤1 Mbps (Safari on Macs and iPhones
+ *   without AV1 hardware), H.264 1080p fallback ≤3 Mbps, H.264 720p for phones ≤1.5 Mbps,
  *   poster = the master's first frame as AVIF, so the swap from poster to video is invisible.
  * Films (click to play): H.264 1080p default, 720p for phones, 2160p when the master is 4K. Loudness to -14 LUFS.
  * Encodes are cached in .video-cache/, so a re-run only uploads.
- * Loops that are already set but predate the phone AV1 get just that rendition added (no FORCE needed).
+ * Loops that are already set but predate a rendition (AV1 720p, HEVC) get just the missing ones added (no FORCE needed).
  */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -75,12 +76,17 @@ function cached(master: string, tag: string, ext: string, make: (out: string) =>
 const scale = (h: number) => `scale=-2:'min(${h},ih)':flags=lanczos`
 const mp4 = ['-pix_fmt', 'yuv420p', '-movflags', '+faststart']
 
+/** HEVC for Safari without AV1 hardware (M1/M2 Macs, most iPhones). hvc1 tag or Safari won't play it. */
+const hevc = (src: string, h: 1080 | 720) => cached(src, `hevc-${h}`, 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(h), '-c:v', 'libx265', '-preset', 'medium', '-crf', h === 1080 ? '26' : '28', '-x265-params', `vbv-maxrate=${h === 1080 ? 2000 : 1000}:vbv-bufsize=${h === 1080 ? 4000 : 2000}:keyint=48:log-level=error`, '-tag:v', 'hvc1', ...mp4, o]))
+
 /** AV1 720p for phones; its own function so a backfill encodes only this. */
 const av1Phone = (src: string) => cached(src, 'av1-720', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(720), '-c:v', 'libsvtav1', '-preset', '6', '-crf', '36', '-maxrate', '1M', '-bufsize', '2M', '-g', '48', ...mp4, o]))
 
 function loopRenditions(src: string) {
   return {
     av1Small: av1Phone(src),
+    hevc: hevc(src, 1080),
+    hevcSmall: hevc(src, 720),
     av1: cached(src, 'av1-1080', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(1080), '-c:v', 'libsvtav1', '-preset', '6', '-crf', '34', '-maxrate', '2M', '-bufsize', '4M', '-g', '48', ...mp4, o])),
     h264: cached(src, 'h264-1080', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(1080), '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-profile:v', 'high', '-maxrate', '3M', '-bufsize', '6M', '-g', '48', ...mp4, o])),
     small: cached(src, 'h264-720', 'mp4', (o) => ff(['-i', src, '-an', '-vf', scale(720), '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-profile:v', 'high', '-maxrate', '1.5M', '-bufsize', '3M', '-g', '48', ...mp4, o])),
@@ -118,7 +124,7 @@ async function upload(p: Payload, file: string, alt: string, data: Record<string
 function checkFfmpeg() {
   try {
     const enc = execFileSync(FF, ['-hide_banner', '-encoders']).toString()
-    const missing = ['libx264', 'libsvtav1'].filter((e) => !enc.includes(e))
+    const missing = ['libx264', 'libsvtav1', 'libx265'].filter((e) => !enc.includes(e))
     if (missing.length) throw new Error(`ffmpeg is missing ${missing.join(', ')}`)
   } catch (e) {
     console.error(`video: ${(e as Error).message || 'ffmpeg not found'}. Install it with: brew install ffmpeg`)
@@ -141,16 +147,25 @@ async function run(p: Payload) {
     const film = (target.film || {}) as { video?: unknown; poster?: unknown }
     const has = j.kind === 'film' ? film.video : target.heroVideo
     if (has && !force && j.kind !== 'film') {
-      // backfill: loops ingested before the phone AV1 existed get only that rendition
+      // backfill: loops ingested before a rendition existed get only the missing ones
       const hv = await p.findByID({ collection: 'media', id: Number(has), depth: 0 }).catch(() => null) as (Doc & { variants?: Record<string, unknown> }) | null
-      if (hv && !hv.variants?.av1Small) {
-        if (!apply) { p.logger.info(`video: ${label}: would add the AV1 720p phone rendition`); done++; continue }
+      const extras = [
+        { key: 'av1Small', label: 'AV1 720p', make: () => av1Phone(j.file) },
+        { key: 'hevc', label: 'HEVC 1080p', make: () => hevc(j.file, 1080) },
+        { key: 'hevcSmall', label: 'HEVC 720p', make: () => hevc(j.file, 720) },
+      ].filter((x) => hv && !hv.variants?.[x.key])
+      if (hv && extras.length) {
+        if (!apply) { p.logger.info(`video: ${label}: would add ${extras.map((x) => x.label).join(', ')}`); done++; continue }
         const name = j.kind === 'location' ? `${brand?.name} ${target.city}` : String(brand?.name)
-        p.logger.info(`video: ${label}: encoding AV1 720p from ${path.basename(j.file)}…`)
-        const file = av1Phone(j.file)
-        const av1Small = await upload(p, file, `${name} hero loop, AV1 720p`)
-        await p.update({ collection: 'media', id: hv.id, data: { variants: { ...(hv.variants || {}), av1Small } } as never })
-        p.logger.info(`video: ${label}: added AV1 720p ${mb(file)}`); done++; continue
+        const added: Record<string, number> = {}
+        for (const x of extras) {
+          p.logger.info(`video: ${label}: encoding ${x.label} from ${path.basename(j.file)}…`)
+          const file = x.make()
+          added[x.key] = await upload(p, file, `${name} hero loop, ${x.label}`)
+          p.logger.info(`video: ${label}: ${x.label} ${mb(file)}`)
+        }
+        await p.update({ collection: 'media', id: hv.id, data: { variants: { ...(hv.variants || {}), ...added } } as never })
+        done++; continue
       }
     }
     if (has && !force) { p.logger.info(`video: ${label}: already set, skipped`); skipped++; continue }
@@ -171,8 +186,10 @@ async function run(p: Payload) {
       const r = loopRenditions(j.file)
       const av1 = await upload(p, r.av1, `${name} hero loop, AV1`)
       const av1Small = await upload(p, r.av1Small, `${name} hero loop, AV1 720p`)
+      const hevcV = await upload(p, r.hevc, `${name} hero loop, HEVC`)
+      const hevcSmall = await upload(p, r.hevcSmall, `${name} hero loop, HEVC 720p`)
       const small = await upload(p, r.small, `${name} hero loop, 720p`)
-      const heroVideo = await upload(p, r.h264, `${name} hero loop`, { variants: { av1, av1Small, small } })
+      const heroVideo = await upload(p, r.h264, `${name} hero loop`, { variants: { av1, av1Small, hevc: hevcV, hevcSmall, small } })
       const data: Record<string, unknown> = { heroVideo }
       if (!target.heroPoster || force) data.heroPoster = await upload(p, await makePoster(j.file), `${name}`)
       await p.update({ collection: j.kind === 'brand' ? 'brands' : 'locations', id: target.id, data: data as never })
