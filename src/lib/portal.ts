@@ -4,7 +4,7 @@
  */
 export const STAGES = [
   { key: 'intro', t: 'Intro call', d: 'A first conversation about your practice and what you want next.' },
-  { key: 'nda', t: 'NDA', d: 'Mutual NDA, signed electronically. The portal opens the moment it is signed.' },
+  { key: 'nda', t: 'NDA', d: 'Mutual NDA, signed electronically. Once it is signed, your financials checklist opens here.' },
   { key: 'financials', t: 'Financials', d: 'Six reports, January 2023 to last month. Most come straight out of QuickBooks or your EMR, and every one has steps if you have never pulled it. Tyler reviews each file. When all six are approved, Preston starts your pro forma.' },
   { key: 'proforma', t: 'Pro forma call', d: 'Preston walks you through the model line by line: your P&L, the adjustments, and what the practice looks like inside Alpha. Changes happen live, on the call.' },
   { key: 'valuation', t: 'Valuation', d: 'Alpha leadership reviews the model. Nothing for you to do here. We will call you the moment there is news.' },
