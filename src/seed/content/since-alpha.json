@@ -717,8 +717,8 @@
   },
   "anne-therese-aesthetic-medicine": {
     "quote": {
-      "text": "Branding is all about consistency and it's all about the rules that get followed.",
-      "source": "Med Spa Marketing Group Chat / MSM 057 / 25:56"
+      "text": "We've always been growing, and we're not gonna stop now.",
+      "source": "Dr. Anne Therese Stubbs / Anne Therese Aesthetic Medicine founder"
     },
     "gap": {
       "after": 0,
@@ -728,7 +728,7 @@
       {
         "date": "Jan 2024",
         "title": "Joins Alpha as PTR 007",
-        "detail": "Anne Therese Aesthetic Medicine joins the network. Alpha takes on the back office, training and marketing."
+        "detail": "Dr. Anne Therese Stubbs keeps her name on the door and her team. We take on the back office, training and marketing."
       },
       {
         "date": "Mar 2025",
@@ -758,8 +758,8 @@
     ],
     "rebrand": {
       "eyebrow": "Rebrand + website / Alpha Marketing / Apr 2025",
-      "headline": "Four doors,\none brand.",
-      "body": "A circle mark, a palette taken from the Florida coast, studio portraits, a brand film and a site built to carry them, all made in-house, with a brand book to keep it consistent. The name, the founder and the team stayed.",
+      "headline": "A rebrand with a rule book",
+      "body": "We made a circle-A mark, a palette taken from the Florida coast, studio portraits, a brand film and a site built to carry them in-house, with a brand book to keep it consistent. The name, the founder and the team stayed.",
       "msm": {
         "show": "msm",
         "n": 57
@@ -928,18 +928,18 @@
   },
   "rn-esthetics": {
     "quote": {
-      "text": "The best med spas in the country have the best people. Period.",
-      "source": "Med Spa Marketing Group Chat / MSM 026 / 8:49"
+      "text": "Growth is something that is inevitable for our practice, and we're gonna do it in the right way.",
+      "source": "Michelle Doran / RN Esthetics founder"
     },
     "gap": {
       "after": 2,
-      "label": "18 months later"
+      "label": "19 months later"
     },
     "milestones": [
       {
         "date": "May 2024",
         "title": "Joins Alpha as PTR 008",
-        "detail": "RN Esthetics joins the network. Alpha takes on the back office, training and marketing."
+        "detail": "RN Esthetics keeps its name, its team and its three North Shore addresses. We take on the back office, training and marketing."
       },
       {
         "date": "Oct 2024",
@@ -950,11 +950,6 @@
         "date": "Nov 2024",
         "title": "Seaside tucks in",
         "detail": "Seaside Aesthetics joins RN Esthetics, bringing two providers and a new treatment."
-      },
-      {
-        "date": "May 2026",
-        "title": "Thirty interviews in two days",
-        "detail": "23 providers and seven longtime clients on camera, in one studio. What they said became the site."
       },
       {
         "date": "Jun 2026",
@@ -981,8 +976,8 @@
     "rebrand": {
       "noun": "rebuild",
       "eyebrow": "Shoot + website / Alpha Marketing / Jun 2026",
-      "headline": "Thirty interviews,\none website.",
-      "body": "No new logo. A two-day studio shoot with 23 providers and seven longtime clients, then a site built from what they said: provider profiles, client stories, a concern map and the four locations, illustrated. The name, the mark and the coastal palette stayed.",
+      "headline": "A brand built from its providers and their clients' stories",
+      "body": "We spent two days in a studio with 23 providers and seven longtime clients, then built the site from what they said: provider profiles, client stories, a concern map and the four locations, illustrated. The name, the mark and the coastal palette stayed.",
       "msm": {
         "show": "msm",
         "n": 77
@@ -1287,6 +1282,12 @@
         "detail": "Hair restoration moves to Latham, and the Saratoga space is freed for something new."
       },
       {
+        "date": "Jan 2025",
+        "title": "Rejuva gets its own site",
+        "detail": "rejuvacenters.com launches with studio portraits, 22 treatment pages and a before-and-after gallery.",
+        "rebrand": true
+      },
+      {
         "date": "Sep 2025",
         "title": "The Rejuva Center opens in Saratoga Springs",
         "detail": "After a full remodel, the old hair center reopens as a second Rejuva Center, with a new injector and esthetician."
@@ -1324,6 +1325,109 @@
           "label": "Lasers",
           "now": "+2"
         }
+      ]
+    },
+    "rebrand": {
+      "noun": "site",
+      "eyebrow": "Website / Alpha Marketing / Jan 2025",
+      "headline": "Rejuva, on a site of its own",
+      "body": "We built the Rejuva Center its own website, separate from the surgery practice: studio portraits, 22 treatment pages, 12 provider profiles and a before-and-after gallery, with three ways in, by concern, by area or by treatment.",
+      "site": "https://rejuvacenters.com",
+      "items": [
+        {
+          "kind": "video",
+          "src": "/since-alpha/twc-hero.mp4",
+          "av1": "/since-alpha/twc-hero.av1.mp4",
+          "poster": "/since-alpha/twc-hero.jpg",
+          "w": 1920,
+          "h": 1080,
+          "caption": "Site hero"
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-01.webp",
+          "w": 1080,
+          "h": 1350,
+          "caption": "Studio portraits"
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-02.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-03.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "video",
+          "src": "/since-alpha/twc-carousel.mp4",
+          "av1": "/since-alpha/twc-carousel.av1.mp4",
+          "poster": "/since-alpha/twc-carousel.jpg",
+          "w": 1080,
+          "h": 1350,
+          "caption": "Treatment carousel"
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-04.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-05.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-06.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-gallery.webp",
+          "w": 1080,
+          "h": 1350,
+          "caption": "Patient model gallery"
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-07.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-08.webp",
+          "w": 1080,
+          "h": 1350
+        },
+        {
+          "kind": "image",
+          "src": "/since-alpha/twc-portrait-09.webp",
+          "w": 1080,
+          "h": 1350
+        }
+      ],
+      "ledger": [
+        [
+          "22",
+          "treatment pages"
+        ],
+        [
+          "12",
+          "provider profiles"
+        ],
+        [
+          "2",
+          "locations"
+        ]
       ]
     }
   },

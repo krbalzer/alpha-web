@@ -195,6 +195,81 @@ const PASSES: Pass[] = [
       ],
     },
   },
+  {
+    ptr: 7, // Anne Therese Aesthetic Medicine, reviewed Nov 30 2026. Est. 2005 (left the ER in 2004, a year in a Columbus salon, then her own practice).
+    was: 'A medical practice that feels like a spa.',
+    brand: {
+      intro: 'Anne Therese Aesthetic Medicine: physician-led aesthetics in Lewis Center and Gahanna, Ohio, and Cape Coral and Bonita Springs, Florida, since 2005.',
+      established: 2005, // Kevin, Nov 28 2026; atam1 07:03 to 08:27
+      insideTitle: 'Columbus, and Columbus South', // atam1 13:23 "I always call that area Columbus South"
+      practice: {
+        headline: 'An Ohio pioneer in aesthetic medicine', // atam1 03:25, 14:16 to 14:27
+        body: prose([
+          // atam1 13:39, 14:16 to 14:27; atam2 00:33 to 01:34
+          "The practice had Ohio's first Fraxel and its first SmartLipo, and Columbus's first EMSculpt. It once ran Beauty Coach MD, a 38-foot motor coach with a nurse and an esthetician on board, which parked outside the Columbus headquarters of Victoria's Secret, Abercrombie & Fitch and other retail brands so employees could step out for a treatment and get back to work. Ohio patients who winter on the Gulf Coast followed it south, and the Florida side has grown by word of mouth.",
+          // atam1 03:25 to 03:46, 07:46 to 08:07, 10:14, 11:16 to 11:31, 16:42 to 17:10
+          "Anne Therese Aesthetic Medicine is a medical office first. The people who come here are patients, not clients, and the nurses who treat them train at Dr. Anne Therese Stubbs's side, over and over, until they know the anatomy cold. What it took from Columbus's big salons is the rest: how people are greeted at the front desk and how they feel while they're here. The look is Midwestern. Patients want to look great for their age, and they don't want anyone to know what they had done.",
+        ]),
+      },
+      quote: {
+        text: "I always think we've done a great job of training, but I think with all these experts nationwide, the sky's the limit.",
+        source: 'Dr. Anne Therese Stubbs, founder interview (atam1) 00:21:48',
+      },
+      why: {
+        body: prose([
+          // atam2 03:20 to 04:22; Since Partnering Nov 2025
+          "About eight private equity firms approached Dr. Anne in two years. She already knew John Wheeler from speaking for Galderma, and his energy was a big part of it. What settled it was that we were the only ones who looked ready to say, in her words, “You can have your clinical autonomy.” Her culture and her team stayed. What we added was training, HR and benefits, the things a small practice can't build on its own. Since then the practice has opened a fourth location, Bonita Springs, built from an empty suite.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Anne Therese Stubbs',
+      wasIncludes: 'Trained in emergency medicine and trauma',
+      bio: [
+        // atam1 04:18 to 05:13, 05:26, 07:03 to 08:27
+        "Dr. Stubbs spent ten years as an ER doctor, trauma, nights and holidays included, and was medical director of a very large ER when a course in Canada on Botox and fillers changed her plans. On day two someone mentioned a wavelength that takes brown spots off the skin, and she was hooked. She left emergency medicine in 2004 with no business background, spent a year practicing inside a Columbus mega salon, which she calls her business school, and opened her own practice in 2005.",
+      ],
+    },
+  },
+  {
+    ptr: 8, // RN Esthetics, reviewed Nov 30 2026. "Client", not "patient" (RN's own voice). Michelle leads Boston.
+    was: 'Nurses should be doing aesthetic medicine.',
+    brand: {
+      intro: "RN Esthetics: nurse-founded aesthetics in Lynnfield, Salem and Newburyport on Boston's North Shore, and in Boston, since 2012.",
+      insideTitle: 'The North Shore, and now Boston', // rne 22:05
+      practice: {
+        headline: "One of New England's first nurse-owned practices", // rne 07:08; founding (rne 04:19 to 09:40)
+        body: prose([
+          // rne 02:15, 12:06 to 12:27, 14:00
+          "RN Esthetics runs the way nurses work. Consultations aren't rushed: Michelle's often run an hour, long enough to really know a client. The team works in scrubs and as a team, and nobody is on commission, so a recommendation is only ever about what the client needs. Michelle calls the team the practice's secret sauce, because they're all great with people.",
+          // rne 04:19, 09:40, 10:43; Best of the North Shore every year since 2013 (Kevin, Nov 30 2026)
+          "It started in 2012 as a side gig: two rooms in a historic space in Lynnfield, with Michelle's mom at the front desk. A year later it was named Best of the North Shore, and it has won every year since. Salem followed in 2017 and Newburyport in 2019, and since partnering, Boston.",
+        ]),
+      },
+      quote: {
+        text: 'But once I met John and the Alpha team, I knew it was the right decision for me.',
+        source: 'Michelle Doran, founder interview (rne) 00:30:06',
+      },
+      why: {
+        // rne 33:18, trimmed before "and I didn't wanna wait on that"
+        headline: 'Partnership and collaboration is important to growth and to provide opportunity for our team members.',
+        body: prose([
+          // rne 30:06 to 33:18; rne2 00:55, 04:11
+          "Michelle had been getting offers for years. Her co-founder Linda was getting ready to retire, and Michelle wanted the business side, marketing, finance, HR and legal, off her plate so she could stay clinical. Her husband suggested waiting a few years, at least until the new Newburyport space was built out. She didn't want to wait: “Partnership and collaboration is important to growth and to provide opportunity for our team members, and I didn't wanna wait on that.” Before us she financed every new location herself, signing personal guarantees with small banks. Since partnering, Salem has grown inside its own building and Boston has become the fourth location.",
+        ]),
+      },
+    },
+    founder: {
+      name: 'Michelle Doran',
+      wasIncludes: 'practiced at day spas before there were medical spas',
+      bio: [
+        // rne (founder background)
+        "A nurse practitioner for more than twenty years, Michelle was steered toward the profession by her father, a tax consultant who noticed his NP clients were the happiest people he saw. She was a surgical nurse, then an NP in primary and palliative care. She trained in Botox and fillers on the side, worked at day spas and then for a Boston-area physician doing lasers and injectables, and saw that nobody on the North Shore had an NP-led practice.",
+        // rne 07:08, 20:00
+        "She and Linda, a master's-prepared nurse, started RN Esthetics in 2012 because, in her words, “We thought nurses should be doing aesthetic medicine.” What worries her now is how easy social media makes the work look, and she has built the practice on the opposite: ongoing training and treatments delivered as medicine.",
+      ],
+    },
+  },
 ]
 
 // lasercenter-denise1 02:22, 03:27, 08:19 to 08:36
@@ -240,6 +315,57 @@ async function williamsPlaces(p: Payload) {
   }
 }
 
+/** ATAM, Nov 30: place stories for all four addresses (MSM 013 for the Ohio pair, ours, no quotes) and the 2004/2005 founder milestones. Each applies only over the old text or an empty story. */
+const ATAM_PLACES = [
+  { slug: 'anne-therese-aesthetic-medicine-cape-coral-fl', was: 'Columbus South.', story: "Dr. Stubbs started coming to this stretch of the Gulf Coast on vacation and kept running into Ohio friends. Her patients followed her here, then sent their friends, and Cape Coral grew from there. The office on Cape Coral Parkway is bright and airy, with sliding barn doors on the treatment rooms, and was rebuilt after a flood put its floors under water. Patients here tend to want it all that day, and more men come in than in Columbus. When the team gets together, Ohio included, it's on Dr. Stubbs's boat, Boatox." },
+  { slug: 'anne-therese-aesthetic-medicine-bonita-springs-fl', was: '', story: 'Opened in November 2025, the fourth location and the first we built from an empty suite since partnering. It opened with an esthetician and two injectors, a short drive south of Cape Coral.' },
+  { slug: 'anne-therese-aesthetic-medicine-columbus-ohio', was: '', story: 'Lewis Center sits in a business park on Cotter Street and is warmer inside than it looks from the road: natural wood against industrial metal, chandeliers in the lobby and ribbon wrapped around the exposed pipes. The treatment rooms open onto a central nurse station.' },
+  { slug: 'anne-therese-aesthetic-medicine-gahanna-oh', was: '', story: 'Fifteen minutes from Lewis Center, the Gahanna office is in a house-like building on Beecher Road with trees all around it. Kim, who has worked with Dr. Stubbs since before the practice had its name, treats patients here.' },
+]
+async function atamPlaces(p: Payload) {
+  for (const w of ATAM_PLACES) {
+    const l = (await p.find({ collection: 'locations', where: { slug: { equals: w.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+    const t = plain(l?.story).trim()
+    if (!l || (w.was ? !t.startsWith(w.was) : t !== '')) continue
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose([w.story]) } as never })
+    p.logger.info(`copy: ${w.slug} story`)
+  }
+  const f = (await p.find({ collection: 'founders', where: { name: { equals: 'Anne Therese Stubbs' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  const ms = (f?.milestones || []) as { year?: number; line?: string }[]
+  if (f && ms.some((m) => m.year === 2004 && m.line === 'Leaves emergency medicine and founds the practice.')) {
+    await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { milestones: [
+      { year: 2004, line: 'Leaves emergency medicine.' },
+      { year: 2005, line: 'Opens the practice.' },
+      ...ms.filter((m) => m.year !== 2004).map(({ year, line }) => ({ year, line })),
+    ] } as never })
+    p.logger.info('copy: PTR 7 founder milestones')
+  }
+}
+
+/** RNE, Nov 30: Salem (our voice, real dates instead of the "[Year]" placeholder), Newburyport (2024 space), Boston (new story, if the location exists). */
+async function rnePlaces(p: Payload) {
+  const brand = (await p.find({ collection: 'brands', where: { ptr: { equals: 8 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (!brand) return
+  const locs = (await p.find({ collection: 'locations', where: { brand: { equals: brand.id } }, limit: 20, depth: 0, overrideAccess: true })).docs as unknown as Record<string, any>[]
+  for (const l of locs) {
+    const t = plain(l.story).trim()
+    let data: Record<string, unknown> | null = null
+    if (l.city === 'Salem' && t.startsWith('Opened in 2017. After partnering with Alpha')) data = {
+      story: prose(["Opened in 2017. Since partnering, Salem has added three treatment rooms in the same building and taken in the providers and clients of Seaside Aesthetics in Marblehead."]),
+      milestones: [{ when: '2017', line: 'Opens.' }, { when: 'Oct 2024', line: 'Three new treatment rooms.' }, { when: 'Nov 2024', line: 'Seaside Aesthetics joins.' }],
+    }
+    if (l.city === 'Newburyport' && t === 'A small satellite in 2019 that rounded out the North Shore, now in a larger space in town.') data = {
+      story: prose(['A small satellite in 2019 that rounded out the North Shore, and since June 2024 in a larger space in town.']),
+    }
+    if ((l.city === 'Boston' || l.city === 'Brighton') && t === '') data = {
+      story: prose(["RN Esthetics Boston, in Brighton, joined in August 2026 with two providers, and two more were hired the same month. It's the practice's first address off the North Shore, and Michelle leads it herself."]),
+    }
+    if (!data) continue
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: data as never })
+    p.logger.info(`copy: RNE ${l.city} story`)
+  }
+}
+
 /** Refined, Nov 25 follow-up: "Years in Leesburg" under Demand, for a database that already took the pass above. Skips once a person edits the stats. */
 async function refinedYears(p: Payload) {
   const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 3 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
@@ -254,6 +380,8 @@ export async function applyCopyPasses(p: Payload) {
   await refinedWhyV3(p)
   await lcmFounders(p)
   await williamsPlaces(p)
+  await atamPlaces(p)
+  await rnePlaces(p)
   for (const pass of PASSES) {
     const b = (await p.find({ collection: 'brands', where: { ptr: { equals: pass.ptr } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
     if (!b || b.practice?.headline !== pass.was) continue
