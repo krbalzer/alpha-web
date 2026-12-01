@@ -113,11 +113,12 @@ export class PortalEngine extends DCLogic {
     const msK = s.ms && MS[s.ms] ? s.ms : null;
     const onFin = CUR === fin;
     const words = (d.name || '').trim().split(/\s+/).filter(Boolean);
-    const ini = ((d.practice || '').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'A').toUpperCase();
+    const PF = d.profile || {}, pfSvc = PF.services || [];
+    const ini = (((PF.practice || '').trim() || d.practice || '').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'A').toUpperCase();
     const navT = [['dash', 'Overview']].concat(CUR >= fin ? [['stage', 'Financials']] : []).concat([['profile', 'Profile']]);
     return {
       isTest: !!d.test, vApp: true,
-      who: { ini, practice: d.practice, name: d.name || words.join(' ') },
+      who: { ini, practice: (PF.practice || '').trim() || d.practice, name: (PF.founder || '').trim() || d.name || words.join(' ') },
       msOn: !!msK, ms: msK ? MS[msK] : MS.m1, msClose: () => { try { localStorage.setItem(msKey, msK || ''); } catch (e) { /* private mode */ } set({ ms: null }); },
       msRays: Array.from({ length: 24 }, (_, i) => ({ r: (i * 15) + 'deg', d: ((i % 6) * 45) + 'ms' })),
       msPips: MSO.map((k, i) => ({ cls: msK && i <= MSO.indexOf(msK) ? 'is-on' : '' })),
@@ -142,11 +143,12 @@ export class PortalEngine extends DCLogic {
       cardS: onFin ? 'Stage 4, your pro forma call with Preston, unlocks when all six are approved.' : card ? card.s : '',
       attn: attnL, attnCount: attnL.filter((a) => a.dot !== 'dot is-ok').length + ' open',
       feed: d.feed || [],
-      profPct: '0%',
+      profPct: (d.profPct || 0) + '%',
+      profRows: (d.profChecks || []).map((c) => ({ t: c.t, s: c.ok ? 'Done' : 'To do', cls: c.ok ? '' : 'is-miss' })),
       groups, canSubmit: canSubmit && !s.sending, cantSubmit: !canSubmit && !submitted || !!s.sending, submitted, submit,
       submitHint: s.sending ? 'Sending...' : nFix ? 'Fix ' + nFix + (nFix === 1 ? ' file' : ' files') + ' first.' : nTodo ? nTodo + ' still to upload.' : 'Finishing uploads.',
       svc: SVC.map((c) => ({ t: c, cls: svcOn.indexOf(c) > -1 ? 'is-on' : '', go: () => set({ svc: svcOn.indexOf(c) > -1 ? svcOn.filter((x) => x !== c) : svcOn.concat([c]) }) })),
-      svcLine: svcOn.length ? svcOn.join(' ') : 'Services',
+      svcLine: pfSvc.length ? pfSvc.join(' ') : 'Services',
       locs: []
     };
   }

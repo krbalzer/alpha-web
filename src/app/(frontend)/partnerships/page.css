@@ -1,4 +1,4 @@
-.pg-portaladmin{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:"Söhne",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
+.pg-portaladmin{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
 .pg-portaladmin{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sf);-webkit-font-smoothing:antialiased}
 .pg-portaladmin *{box-sizing:border-box}
 .pg-portaladmin a{color:inherit}
@@ -668,6 +668,9 @@
 .pg-portaladmin .ar.is-ok .dl_bar i{background:var(--ok)}
 @media (max-width:900px){.pg-portaladmin .ar{grid-template-columns:minmax(0,1fr) auto}
 .pg-portaladmin .ar_s{display:none}}
+.pg-portaladmin .ar.ar_pf{grid-template-columns:minmax(0,1fr) 150px 0}
+.pg-portaladmin .ar_pf .ar_d{white-space:pre-line;color:var(--ink);font-size:13px;margin-top:4px}
+.pg-portaladmin .ar_pf .ar_s.is-miss{color:var(--fix)}
 .pg-portaladmin .fx{grid-column:1/-1;display:grid;gap:8px;margin-top:10px;max-width:560px}
 .pg-portaladmin .fx textarea{min-height:76px;font:inherit;font-size:13px;line-height:1.45;padding:10px 12px;border:1px solid var(--hair);border-radius:2px;background:#F6F4EF;color:var(--ink);resize:vertical}
 .pg-portaladmin .fx_b{display:flex;gap:6px}

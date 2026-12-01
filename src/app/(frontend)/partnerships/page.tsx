@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { has } from '@/access'
 import { db } from '@/lib/data'
 import { REPORTS, STAGES } from '@/lib/portal'
+import { cleanProfile, profileChecks, profilePct } from '@/lib/profile'
 import PortalAdminView from './PortalAdminView'
 
 export const dynamic = 'force-dynamic'
@@ -44,7 +45,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       if (f.status === 'fix') ev.push({ at: f.updatedAt, t: `Changes requested on ${title(f.report as string)}` })
     }
     ev.sort((a, b) => (a.at < b.at ? 1 : -1))
+    // their Alpha profile, read-only here; they write it in the portal
+    const pf = cleanProfile(l.profile), chk = profileChecks(pf)
+    const row = (t: string, d: string, ok: boolean) => ({ cls: 'ar ar_pf', t, d: d.trim() || 'Not written yet', s: ok ? 'Done' : 'To do' })
+    const prof = {
+      t: 'Alpha profile',
+      k: profilePct(pf) + '% complete' + (pf.savedAt ? ' / saved ' + when(pf.savedAt) : ''),
+      rows: [
+        row(pf.practice || l.practice || 'Practice', [pf.opened && 'Opened ' + pf.opened, pf.services.join(', ')].filter(Boolean).join(' / '), chk[0].ok),
+        row('Founder', [pf.founder, pf.credentials].filter(Boolean).join(', '), chk[1].ok),
+        row('Why they started', pf.why, !!pf.why.trim()),
+        row('What patients say', pf.proud, !!pf.proud.trim()),
+        row('Why Alpha, why now', pf.whyAlpha, chk[3].ok),
+        row('Locations', pf.locations.filter((x) => x.name.trim()).map((x) => x.name + (x.address ? ', ' + x.address : '')).join('\n'), chk[4].ok),
+      ],
+    }
     return {
+      prof,
       id: l.id, practice: l.practice || l.name || l.email, name: l.name || '', email: l.email, phone: l.phone || '', guide: l.guide || '',
       stageIx: Math.max(0, STAGES.findIndex((s) => s.key === l.stage)), token: l.portalToken || '', test: !!l.test,
       days, daysL: days === 0 ? 'Active today' : `${days}d since last activity`,

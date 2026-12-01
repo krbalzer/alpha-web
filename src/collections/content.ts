@@ -104,6 +104,7 @@ export const Leads: CollectionConfig = {
     { name: 'topic', type: 'text' },
     { name: 'message', type: 'textarea' },
     { name: 'answers', type: 'json', admin: { description: 'Qualifier answers.' } },
+    { name: 'profile', type: 'json', admin: { description: 'Their Alpha profile, written by the owner in the portal (saved as they type). Becomes their brand page at launch.' } },
     { name: 'page', type: 'text' },
     { type: 'collapsible', label: 'Partner portal', admin: { initCollapsed: false }, fields: [
       { type: 'row', fields: [

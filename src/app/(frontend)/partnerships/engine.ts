@@ -74,7 +74,7 @@ export class PortalAdminEngine extends DCLogic {
     const feed = lead ? lead.feed : [];
     return {
       me: { ini: ini(d.me.name), name: d.me.name },
-      panels: [],
+      panels: lead && lead.prof ? [lead.prof] : [],
       navItems: [['pipe', 'Pipeline', ''], ['queue', 'Review', queue.length ? String(queue.length) : ''], ['lead', 'Lead', '']].map((t) => ({ label: t[1], badge: t[2], cls: view === t[0] ? 'is-on' : '', go: go(t[0]) })),
       vPipe: view === 'pipe', vQueue: view === 'queue', vLead: view === 'lead' && !!lead, goPipe: go('pipe'),
       sums: [['', L.length, 'Active leads', ''], ['rev', L.filter((x) => x.flag === 'rev').length, 'Ready for review', ' is-gold'], ['lead', L.filter((x) => !x.flag && x.stageIx >= fin).length, 'Waiting on lead', ''], ['stall', L.filter((x) => x.flag === 'stall').length, 'Stalled 30+ days', ' is-warn'], ['late', L.filter((x) => x.stageIx >= 5).length, 'Offer and beyond', '']]

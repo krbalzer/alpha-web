@@ -4,6 +4,7 @@ import React from 'react'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { PortalEngine } from './engine'
+import { ProfileEditor } from './ProfileEditor'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -94,7 +95,7 @@ export default function PortalView(props: any) {
 <p className="prof_line">This becomes your brand page when you join the network. Nothing publishes until you and Alpha approve it.</p>
 <div className="pmini">
 <div className="pmini_hero"><span className="pmini_pill">Draft</span><b>{v.who.practice}</b><span className="pmini_meta">{v.who.name} / {v.svcLine}</span></div>
-<div className="pmini_rows"><span>Practice story</span><em className="is-miss">To do</em><span>Founder photo</span><em className="is-miss">To do</em><span>Location photos</span><em className="is-miss">To do</em><span>Why Alpha</span><em className="is-miss">To do</em></div>
+<div className="pmini_rows">{(v.profRows || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><span>{r.t}</span><em className={r.cls}>{r.s}</em></React.Fragment>))}</div>
 </div>
 <button className="btn" style={{"marginTop": "22px"} as React.CSSProperties} onClick={v.goProfile}>Continue profile</button>
 </div>
@@ -147,22 +148,7 @@ export default function PortalView(props: any) {
 <div><h1 className="display dh_t">Your profile</h1><p className="dh_name">Becomes your brand page at launch</p></div>
 <p className="lede dh_d" style={{"marginTop": "8px"} as React.CSSProperties}>Write it in your words. We'll pull quotes from your interview, tighten the copy with you, and nothing goes live until you approve it.</p>
 </div></section>
-<section className="dsec flush"><div className="wrap pf_grid">
-<div className="pf">
-<div className="pf_s"><p className="pf_h"><span>01</span>Practice</p><div className="fields"><div className="field"><label htmlFor="p1">Practice name</label><input id="p1" type="text" defaultValue={v.who.practice} /></div><div className="field"><label htmlFor="p2">Opened</label><input id="p2" type="text" defaultValue="" /></div><div className="field" style={{"gridColumn": "1 / -1"} as React.CSSProperties}><label>Services</label><div className="chips">{(v.svc || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}><button className={c.cls} onClick={c.go}>{c.t}</button></React.Fragment>))}</div></div></div></div>
-<div className="pf_s"><p className="pf_h"><span>02</span>Founder</p><div className="pf_founder"><button className="drop"><b>Headshot</b><span>Drop a photo or browse. At least 2400px on the long edge.</span></button><div className="fields" style={{"gridTemplateColumns": "1fr"} as React.CSSProperties}><div className="field"><label htmlFor="p3">Name</label><input id="p3" type="text" defaultValue={v.who.name} /></div><div className="field"><label htmlFor="p4">Credentials</label><input id="p4" type="text" defaultValue="" /></div></div></div></div>
-<div className="pf_s"><p className="pf_h"><span>03</span>In your words</p><div className="fields" style={{"gridTemplateColumns": "1fr"} as React.CSSProperties}><div className="field"><label htmlFor="p5">Why did you start the practice?</label><textarea id="p5"></textarea></div><div className="field"><label htmlFor="p6">What do patients say about you that you're proudest of?</label><textarea id="p6"></textarea></div><div className="field"><label htmlFor="p7">Why Alpha, and why now?</label><textarea id="p7"></textarea></div></div></div>
-<div className="pf_s"><p className="pf_h"><span>04</span>Locations</p><div className="pf_locs"><button className="pf_add">+ Add a location</button></div></div>
-</div>
-<aside className="pf_prev">
-<p className="eyebrow">Preview</p>
-<div className="pmini ppmini_lg">
-<div className="pmini_hero"><span className="pmini_pill">Draft</span><b>{v.who.practice}</b><span className="pmini_meta">{v.who.name} / {v.svcLine}</span></div>
-<div className="pmini_body"><span className="pmini_k">The practice</span><p>Your story goes here, in your words.</p></div>
-</div>
-<p className="st_note">A preview for now. Profile editing saves once your guide opens it up.</p>
-</aside>
-</div></section>
+<ProfileEditor token={props.d.token} profile={props.d.profile} fallback={props.d} />
 </>) : null}
 
 <footer className="pfoot"><div className="wrap pfoot_in"><span>Confidential. Shared under NDA between {v.who.practice} and Alpha Aesthetics Partners.</span><span><a href="/legal/privacy">Privacy</a> · <a href="/portal/forget" data-native="">Forget this device</a></span></div></footer>

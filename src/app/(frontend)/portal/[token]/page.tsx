@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { db } from '@/lib/data'
 import { GUIDES, REPORTS, STAGES } from '@/lib/portal'
+import { cleanProfile, profileChecks, profilePct } from '@/lib/profile'
 import PortalView from './PortalView'
 
 export const dynamic = 'force-dynamic'
@@ -36,6 +37,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   }
   ev.sort((a, b) => (a.at < b.at ? 1 : -1))
 
+  const profile = cleanProfile(lead.profile)
   const d = {
     token,
     test: !!lead.test,
@@ -45,6 +47,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
     stageIx: Math.max(0, STAGES.findIndex((s) => s.key === lead.stage)),
     note: lead.stageNote || '',
     sent: !!lead.finSentAt,
+    profile, profPct: profilePct(profile), profChecks: profileChecks(profile),
     feed: ev.slice(0, 6).map((e) => ({ w: when(e.at), t: e.t })),
     reports: REPORTS.map((r) => {
       const mine = files.filter((f) => f.report === r.key), last = mine[0]

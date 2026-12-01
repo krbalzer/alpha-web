@@ -1530,6 +1530,18 @@ export interface Lead {
     | number
     | boolean
     | null;
+  /**
+   * Their Alpha profile, written by the owner in the portal (saved as they type). Becomes their brand page at launch.
+   */
+  profile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   page?: string | null;
   /**
    * Where they are on the path. Changing it moves their tracker.
@@ -2398,6 +2410,7 @@ export interface LeadsSelect<T extends boolean = true> {
   topic?: T;
   message?: T;
   answers?: T;
+  profile?: T;
   page?: T;
   stage?: T;
   guide?: T;

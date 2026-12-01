@@ -1034,8 +1034,7 @@ def portal_markup(b):
     b = _sub1(b, r'<span class="pmini_meta">\[Address\] / Jordan Ellis, NP-C / Injectables Lasers Skincare</span>', '<span class="pmini_meta">{{ who.name }} / {{ svcLine }}</span>')
     b = _sub1(b, r'<span class="pmini_meta">\[Address\] / Jordan Ellis, MSN, NP-C / \{\{ svcLine \}\}</span>', '<span class="pmini_meta">{{ who.name }} / {{ svcLine }}</span>')
     b = _sub1(b, r'<div class="pmini_rows">.*?</div>',
-              '<div class="pmini_rows"><span>Practice story</span><em class="is-miss">To do</em><span>Founder photo</span><em class="is-miss">To do</em>'
-              '<span>Location photos</span><em class="is-miss">To do</em><span>Why Alpha</span><em class="is-miss">To do</em></div>')
+              '<div class="pmini_rows"><sc-for list="{{ profRows }}" as="r" hint-placeholder-count="5"><span>{{ r.t }}</span><em class="{{ r.cls }}">{{ r.s }}</em></sc-for></div>')
     b = _sub1(b, r'<div class="pmini_body"><span class="pmini_k">The practice</span><p>\[Started\. Two sentences in\.\]</p></div>',
               '<div class="pmini_body"><span class="pmini_k">The practice</span><p>Your story goes here, in your words.</p></div>')
     b = _sub1(b, r'value="Harbor Skin Co\."', 'value="{{ who.practice }}"')
@@ -1062,7 +1061,13 @@ def portal_markup(b):
 
 
 def portal_jsx(j):
-    # uncontrolled form fields (profile preview)
+    # the profile form is a real component (controlled fields, live preview, autosave): ProfileEditor.tsx
+    i = j.index('<section className="dsec flush"><div className="wrap pf_grid">')
+    k = j.index('</div></section>', j.index('<p className="st_note">', i)) + len('</div></section>')
+    return j[:i] + '<ProfileEditor token={props.d.token} profile={props.d.profile} fallback={props.d} />' + j[k:]
+
+
+def _portal_jsx_old(j):
     return j.replace('<input id="p1" type="text" value=', '<input id="p1" type="text" defaultValue=').replace(
         '<input id="p2" type="text" value=', '<input id="p2" type="text" defaultValue=').replace(
         '<input id="p3" type="text" value=', '<input id="p3" type="text" defaultValue=').replace(
@@ -1177,11 +1182,12 @@ PORTAL_RV = r'''  renderVals() {
     const msK = s.ms && MS[s.ms] ? s.ms : null;
     const onFin = CUR === fin;
     const words = (d.name || '').trim().split(/\s+/).filter(Boolean);
-    const ini = ((d.practice || '').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'A').toUpperCase();
+    const PF = d.profile || {}, pfSvc = PF.services || [];
+    const ini = (((PF.practice || '').trim() || d.practice || '').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'A').toUpperCase();
     const navT = [['dash', 'Overview']].concat(CUR >= fin ? [['stage', 'Financials']] : []).concat([['profile', 'Profile']]);
     return {
       isTest: !!d.test, vApp: true,
-      who: { ini, practice: d.practice, name: d.name || words.join(' ') },
+      who: { ini, practice: (PF.practice || '').trim() || d.practice, name: (PF.founder || '').trim() || d.name || words.join(' ') },
       msOn: !!msK, ms: msK ? MS[msK] : MS.m1, msClose: () => { try { localStorage.setItem(msKey, msK || ''); } catch (e) { /* private mode */ } set({ ms: null }); },
       msRays: Array.from({ length: 24 }, (_, i) => ({ r: (i * 15) + 'deg', d: ((i % 6) * 45) + 'ms' })),
       msPips: MSO.map((k, i) => ({ cls: msK && i <= MSO.indexOf(msK) ? 'is-on' : '' })),
@@ -1206,11 +1212,12 @@ PORTAL_RV = r'''  renderVals() {
       cardS: onFin ? 'Stage 4, your pro forma call with Preston, unlocks when all six are approved.' : card ? card.s : '',
       attn: attnL, attnCount: attnL.filter((a) => a.dot !== 'dot is-ok').length + ' open',
       feed: d.feed || [],
-      profPct: '0%',
+      profPct: (d.profPct || 0) + '%',
+      profRows: (d.profChecks || []).map((c) => ({ t: c.t, s: c.ok ? 'Done' : 'To do', cls: c.ok ? '' : 'is-miss' })),
       groups, canSubmit: canSubmit && !s.sending, cantSubmit: !canSubmit && !submitted || !!s.sending, submitted, submit,
       submitHint: s.sending ? 'Sending...' : nFix ? 'Fix ' + nFix + (nFix === 1 ? ' file' : ' files') + ' first.' : nTodo ? nTodo + ' still to upload.' : 'Finishing uploads.',
       svc: SVC.map((c) => ({ t: c, cls: svcOn.indexOf(c) > -1 ? 'is-on' : '', go: () => set({ svc: svcOn.indexOf(c) > -1 ? svcOn.filter((x) => x !== c) : svcOn.concat([c]) }) })),
-      svcLine: svcOn.length ? svcOn.join(' ') : 'Services',
+      svcLine: pfSvc.length ? pfSvc.join(' ') : 'Services',
       locs: []
     };
   }
@@ -1222,7 +1229,15 @@ def portal_engine(e):
     return e[:i] + PORTAL_RV + e[j:]
 
 
-PORTAL_CSS = '.pfoot_in a{color:inherit}\n'
+PORTAL_CSS = ('.pfoot_in a{color:inherit}\n'
+              '.pf_loc{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto}\n'
+              '.pf_loc input{width:100%;height:40px;background:transparent;border:0;border-bottom:1px solid rgba(232,228,218,.25);color:var(--paper);font:14px var(--sf);padding:0}\n'
+              '.pf_loc input:focus{outline:none;border-bottom-color:var(--gold)}\n'
+              '.pf_rm{background:none;border:0;color:var(--muted-d);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}\n'
+              '.pf_rm:hover{color:var(--paper)}\n'
+              '.drop.is-soon{cursor:default}\n.drop.is-soon:hover{border-color:rgba(232,228,218,.3);background:#141412}\n'
+              '.pf_story{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}\n'
+              '.pmini_rows em:not(.is-miss){color:var(--gold)}\n')
 
 
 
@@ -1323,7 +1338,7 @@ PADMIN_RV = r'''  renderVals() {
     const feed = lead ? lead.feed : [];
     return {
       me: { ini: ini(d.me.name), name: d.me.name },
-      panels: [],
+      panels: lead && lead.prof ? [lead.prof] : [],
       navItems: [['pipe', 'Pipeline', ''], ['queue', 'Review', queue.length ? String(queue.length) : ''], ['lead', 'Lead', '']].map((t) => ({ label: t[1], badge: t[2], cls: view === t[0] ? 'is-on' : '', go: go(t[0]) })),
       vPipe: view === 'pipe', vQueue: view === 'queue', vLead: view === 'lead' && !!lead, goPipe: go('pipe'),
       sums: [['', L.length, 'Active leads', ''], ['rev', L.filter((x) => x.flag === 'rev').length, 'Ready for review', ' is-gold'], ['lead', L.filter((x) => !x.flag && x.stageIx >= fin).length, 'Waiting on lead', ''], ['stall', L.filter((x) => x.flag === 'stall').length, 'Stalled 30+ days', ' is-warn'], ['late', L.filter((x) => x.stageIx >= 5).length, 'Offer and beyond', '']]
@@ -1358,7 +1373,8 @@ def padmin_engine(e):
     return e[:i] + PADMIN_RV + e[j:]
 
 
-PADMIN_CSS = ('.fx{grid-column:1/-1;display:grid;gap:8px;margin-top:10px;max-width:560px}\n'
+PADMIN_CSS = ('.ar.ar_pf{grid-template-columns:minmax(0,1fr) 150px 0}\n.ar_pf .ar_d{white-space:pre-line;color:var(--ink);font-size:13px;margin-top:4px}\n.ar_pf .ar_s.is-miss{color:var(--fix)}\n'
+              '.fx{grid-column:1/-1;display:grid;gap:8px;margin-top:10px;max-width:560px}\n'
               '.fx textarea{min-height:76px;font:inherit;font-size:13px;line-height:1.45;padding:10px 12px;border:1px solid var(--hair);border-radius:2px;background:#F6F4EF;color:var(--ink);resize:vertical}\n'
               '.fx_b{display:flex;gap:6px}\n'
               '.cl_file{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--ink)}\n'
@@ -1389,7 +1405,7 @@ PAGES = {
     'Episode': dict(dir='podcasts/[show]/[episode]', board='Episode', markup=episode_markup, engine=episode_engine, imports=QUEUE_IMPORT + "import { EpisodeBar } from '@/components/site/EpisodeBar'\n", css=EPBAR_CSS + '.qb_lg{height:44px;padding:0 18px}\n.btn.qb.is-q{background:var(--ink);border-color:var(--ink);color:var(--bone)}\n.btn.qb.is-now{opacity:.55;cursor:default}\n' + IMG_CSS + '.vid_poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}\n.vid .vid_btn{position:relative;z-index:1;border:0;cursor:pointer}\n.vid.is-on{aspect-ratio:16/9;background:#000}\n.vid_ifr{position:absolute;inset:0;width:100%;height:100%;border:0}\n' + '.tv_play{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px 0 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:transform .3s var(--ease)}\n.tv_play:hover{transform:scale(1.04)}\n' + '.spk,.person_av{position:relative;overflow:hidden}\n.spk img,.person_av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}\n'),
     # 'Speaker': ported when the Speakers collection has people in it
     'University': dict(dir='training', board='University', data=False, markup=university_markup, engine=university_engine, css=IMG_CSS + UNI_CSS),
-    'Portal': dict(dir='portal/[token]', board='Portal', markup=portal_markup, engine=portal_engine, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", jsx=portal_jsx, css=PORTAL_CSS),
+    'Portal': dict(dir='portal/[token]', board='Portal', markup=portal_markup, engine=portal_engine, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", jsx=portal_jsx, imports="import { ProfileEditor } from './ProfileEditor'\n", css=PORTAL_CSS),
     'PortalAdmin': dict(dir='partnerships', board='PortalAdmin', markup=padmin_markup, engine=padmin_engine, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", css=PADMIN_CSS),
     'Main': dict(dir='_home', board='Main', markup=main_markup, engine=main_engine, css=MAIN_CSS + REEL_CSS, imports=QUEUE_IMPORT + "import { HomeReel } from '@/components/site/HomeReel'\n"),
 }
