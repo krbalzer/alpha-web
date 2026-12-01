@@ -23,7 +23,7 @@
 .sg_svg text{font-family:var(--mono,"Diatype Mono",ui-monospace,Menlo,monospace);font-size:10px;letter-spacing:.06em;text-transform:uppercase;fill:#9B978E}
 .sg_road{fill:#1E1D1B}
 .sg_floor{fill:#232220}
-.sg_rm{fill:transparent;transition:fill .6s var(--ease,cubic-bezier(.22,.66,.16,1)) 1.1s}
+.sg_rm{fill:transparent;transition:fill .4s var(--ease,cubic-bezier(.22,.66,.16,1))}
 .sg_rm.is-on{fill:rgba(232,228,218,.3)}
 .sg_wall{fill:rgba(74,72,67,.9);stroke:rgba(232,228,218,.16);stroke-width:.75;stroke-linejoin:round}
 .sg_wall.in{fill:rgba(74,72,67,.55)}
@@ -31,15 +31,16 @@
 .sg_blk.top{fill:#3B3934}
 /* room labels only for the room in play */
 .sg_rl{font-size:8.5px!important;fill:var(--paper,#E8E4DA)!important;opacity:0;transition:opacity .3s}
-.sg_rl.is-on{opacity:1;transition:opacity .4s 1.1s}
+.sg_rl.is-on{opacity:1;transition:opacity .3s}
 .sg_wire{stroke:rgba(232,228,218,.14);stroke-width:1}
-.sg_node circle{fill:var(--map,#151513);stroke:#B5B1A8;stroke-width:1;transition:fill .4s .9s,stroke .4s .9s}
+.sg_node circle{fill:var(--map,#151513);stroke:#B5B1A8;stroke-width:1;transition:fill .3s,stroke .3s}
+.sg_node.is-on circle{transition:fill .4s 1.25s,stroke .4s 1.25s} /* lights when the line arrives, clears at once */
 .sg_node.is-on circle{fill:var(--paper,#E8E4DA);stroke:var(--paper,#E8E4DA)}
-.sg_node.is-on text{fill:var(--paper,#E8E4DA);transition:fill .4s .9s}
+.sg_node.is-on text{fill:var(--paper,#E8E4DA);transition:fill .4s 1.25s}
 .sg_field circle{fill:var(--paper,#E8E4DA)}
 .sg_field text{fill:var(--ink,#0E0E0D)!important;font-size:10px!important;letter-spacing:.08em}
-.sg_path{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sg_draw 1.1s var(--ease,cubic-bezier(.22,.66,.16,1)) forwards}
-.sg_hit{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center;animation:sg_hit .9s var(--ease,cubic-bezier(.22,.66,.16,1)) 1s forwards}
+.sg_path{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sg_draw 1.1s var(--ease,cubic-bezier(.22,.66,.16,1)) .35s forwards} /* room lights first, then the line leaves it */
+.sg_hit{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center;animation:sg_hit .9s var(--ease,cubic-bezier(.22,.66,.16,1)) 1.35s forwards}
 .sg_ping{fill:var(--paper,#E8E4DA);transform-box:fill-box;transform-origin:center;animation:sg_ping 1s var(--ease,cubic-bezier(.22,.66,.16,1))}
 .sg_now{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:flex-end;gap:24px;margin:0;padding:0 clamp(16px,4.5vw,64px);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d,#9B978E);z-index:1}
 @keyframes sg_draw{to{stroke-dashoffset:0}}

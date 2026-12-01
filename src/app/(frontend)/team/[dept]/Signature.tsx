@@ -129,7 +129,7 @@ function OpsNetwork() {
             {TEAM_KEYS.map((k) => { const [x2, y2] = P(TEAMS[k]); return <line key={k} className="sg_wire" x1={fx} y1={fy} x2={x2} y2={y2} /> })}
             {/* this request, redrawn each step */}
             <g key={on} className="sg_live">
-              {s.to.map((k, i) => <path key={k} className="sg_path" style={{ animationDelay: i * 0.25 + 's' }} pathLength={1} d={route(k)} />)}
+              {s.to.map((k, i) => <path key={k} className="sg_path" style={{ animationDelay: 0.35 + i * 0.25 + 's' }} pathLength={1} d={route(k)} />)}
               {s.to.length ? null : <><path className="sg_path" pathLength={1} d={line([FIELD, up, rc])} /><circle className="sg_hit" cx={fx} cy={fy} r={34} /></>}
               {s.to.map((k) => { const [x, y] = P(TEAMS[k]); return <circle key={k} className="sg_hit" cx={x} cy={y} r={22} /> })}
               <circle className="sg_ping" cx={px} cy={py} r={4.5} />
