@@ -47,6 +47,7 @@ export const Team: CollectionConfig = {
       { name: 'order', type: 'number', defaultValue: 99 },
       { name: 'leader', type: 'checkbox', admin: { description: 'Department lead, shown first.' } },
     ] },
+    { name: 'executive', label: 'Executive team', type: 'checkbox', defaultValue: false, admin: { description: 'Shows on the Leadership row of the network timeline, which starts at Signed LOI.' } },
     img('headshot'),
     { name: 'askAbout', label: 'Ask me about', type: 'text', admin: { description: 'Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".' } },
     { name: 'bio', type: 'richText' },

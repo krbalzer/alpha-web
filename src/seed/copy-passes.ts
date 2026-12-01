@@ -778,10 +778,10 @@ const DEPT_PASSES: { slug: string; was: (line: string) => boolean; line: string;
     line: 'The nervous system and connective tissue between your practice and Alpha.', // Jeff: "the nervous system connective tissue between your practice and Alpha"
     start: 43.75, end: 101,
     phases: [
-      'Not involved yet.',
-      'Not involved yet. You meet our COO and he meets your management team before close.',
-      'Your field operations team becomes your point of contact. Payroll, bills and vendor payments move to us.',
-      'Performance, team, compliance and training. Anything inside your four walls has someone behind it.',
+      'Not involved yet. Our COO reviews every deal before an LOI goes out.',
+      'You meet our COO, and he meets your management team, so everyone knows who they’ll be working with.',
+      'Ops becomes your point of contact. Payroll, bills and vendor payments move to us.',
+      'Readouts on the numbers that matter, a plan for what’s next, and one call for anything inside your four walls.',
     ],
   },
   {
@@ -811,14 +811,46 @@ const DEPT_PASSES: { slug: string; was: (line: string) => boolean; line: string;
 async function deptPasses(p: Payload) {
   for (const x of DEPT_PASSES) {
     const d = (await p.find({ collection: 'departments', where: { slug: { equals: x.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
-    if (!d || !x.was(d.line || '')) continue
+    if (!d) continue
+    // applies over the Webflow-era copy, and re-applies when these drafts change; any other CMS edit wins
+    const cur = (d.timeline?.phases || []).map((ph: { line?: string | null }) => ph.line || '').join('|')
+    if (!x.was(d.line || '') && !(d.line === x.line && cur !== x.phases.join('|'))) continue
     await p.update({ collection: 'departments', id: d.id, overrideAccess: true, data: { line: x.line, timeline: { start: x.start, end: x.end, phases: x.phases.map((line) => ({ line })) } } as never })
     p.logger.info(`copy: department ${x.slug} updated`)
   }
 }
 
+/**
+ * Leadership row on the network timeline (Dec 1 2026, Kevin): the executive team shows from Signed LOI.
+ * They're involved earlier, but the page shows them from the LOI. Flags the four executives once, if nobody is flagged yet.
+ */
+const EXECUTIVES = ['John Wheeler', 'Jeff Peel', 'Henry Neely', 'Karin Durham', 'Karin Bond Durham']
+const LEAD_PHASES = [
+  'Not involved yet.',
+  'You meet the leadership team. The people behind every decision know your practice before you close.',
+  'Leadership stays close through integration.',
+  'Your partnership has a direct line to the top.',
+]
+async function leadershipPass(p: Payload) {
+  const flagged = await p.find({ collection: 'team', where: { executive: { equals: true } }, limit: 1, depth: 0, overrideAccess: true })
+  if (!flagged.docs.length) {
+    const ex = await p.find({ collection: 'team', where: { name: { in: EXECUTIVES } }, limit: 10, depth: 0, overrideAccess: true })
+    for (const m of ex.docs) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { executive: true } as never })
+    if (ex.docs.length) p.logger.info(`copy: ${ex.docs.length} executives flagged`)
+  }
+  const d = (await p.find({ collection: 'departments', where: { slug: { equals: 'leadership' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (!d) return
+  const cur = (d.timeline?.phases || []).map((ph: { line?: string | null }) => ph.line || '').join('|')
+  const seeded = (d.timeline?.start ?? 0) === 0 && !cur
+  const ours = d.timeline?.start === 33.3 && cur !== LEAD_PHASES.join('|') && (!cur || cur.startsWith('Not involved yet.|You meet the leadership team'))
+  if (!seeded && !ours) return
+  await p.update({ collection: 'departments', id: d.id, overrideAccess: true, data: { timeline: { start: 33.3, end: 101, phases: LEAD_PHASES.map((line) => ({ line })) } } as never })
+  p.logger.info('copy: leadership timeline updated')
+}
+
 export async function applyCopyPasses(p: Payload) {
   await deptPasses(p)
+  await leadershipPass(p)
   await refinedYears(p)
   await refinedWhyV3(p)
   await lcmFounders(p)

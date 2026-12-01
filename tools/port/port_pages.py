@@ -141,7 +141,7 @@ def team_engine(e):
 # network timeline faces: CMS headshots per department (lib/pages.ts facesOf), initials when there is no photo
 TL_FACE = '<i>{{ f }}</i></sc-for></span><span class="tl_name mono">'
 TL_FACE_NEW = '<i class="{{ f.cls }}"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.t }}</i></sc-for></span><span class="tl_name mono">'
-TL_FACE_CSS = '.tl_faces i{position:relative;overflow:hidden}\n.tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}\n'
+TL_FACE_CSS = '.tlb.lead{border-style:dashed}\n.tl_faces i{position:relative;overflow:hidden}\n.tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}\n'
 
 
 def dept_markup(b):
@@ -185,8 +185,9 @@ def dept_jsx(j):
 def dept_engine(e):
     e = qualifier_engine(e)
     e = rep(e, "faces: ['', '', '', ''], go: () => set({ focus: x.slug }) }));", 'faces: x.faces || [], go: () => set({ focus: x.slug }) }));')
+    e = rep(e, "cls: 'tlb' + (x.r > 100 ? ' ongoing' : '')", "cls: 'tlb' + (x.slug === 'leadership' ? ' lead' : '') + (x.r > 100 ? ' ongoing' : '')")
     e = rep(e, "const sel = D.partners[s.sel == null ? 1 : s.sel]", "const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k']")
-    e = rep(e, "d: Object.assign({}, d, {", "hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,\n      focusHref: '/team/' + focus,\n      d: Object.assign({}, d, {")
+    e = rep(e, "d: Object.assign({}, d, {", "hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,\n      focusHref: focus === 'leadership' ? '/team' : '/team/' + focus,\n      d: Object.assign({}, d, {")
     e = rep(e, "youLabel: x.you ? 'You approve' : 'Handled for you'", "youLabel: x.you ? d.scopeYou : 'Handled for you'")
     e = rep(e, "hasScope: d.scope.length > 0,", "hasScope: d.scope.length > 0 || !!d.dial, hasDial: !!d.dial, noDial: !d.dial, hasQuote: !!d.quote,\n      dialBtns: DIAL.map((t, i) => ({ t, cls: 'dial_o' + (mode === i ? ' is-on' : ''), on: mode === i ? 'true' : 'false', go: () => set({ mode: i }) })),\n      dialGroups: d.dial ? [{ h: 'Every partner gets', k: 'Always', rows: d.dial.fixed.map((x) => ({ a: x.a, d: x.d, who: '', cls: 'dg_w is-fix' })) }, { h: 'Shaped to you', k: DIAL[mode], rows: d.dial.shaped.map((x) => ({ a: x.a, d: x.d, who: WHO[x.who[mode]], cls: 'dg_w is-' + x.who[mode] })) }] : [],")
     e = rep(e, "    return {\n      hasPlate:", "    const DIAL = ['Hands-on', 'Shared', 'Hands-off'], WHO = { you: 'You lead', both: 'Together', us: 'We lead' }, mode = s.mode ?? 1;\n    return {\n      hasPlate:")
@@ -217,6 +218,7 @@ def profile_markup(b):
 
 def profile_engine(e):
     e = rep(e, "faces: x.slug === p.dept ? D.team.map((t) => t.init) : ['', '', '', ''],", 'faces: x.faces || [],')
+    e = rep(e, "cls: 'tlb' + (x.r > 100 ? ' ongoing' : '')", "cls: 'tlb' + (x.slug === 'leadership' ? ' lead' : '') + (x.r > 100 ? ' ongoing' : '')")
     e = rep(e, "this.setState({ i: 0, g: 0 });", "this.setState({ g: 0 });")
     e = rep(e, "const N = D.team.length, i = s.i || 0,", "const N = D.team.length, i = s.i == null ? (D.start || 0) : s.i,")
     e = rep(e, "set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null }); };",

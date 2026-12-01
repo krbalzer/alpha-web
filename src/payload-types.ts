@@ -1075,6 +1075,10 @@ export interface Team {
    * Department lead, shown first.
    */
   leader?: boolean | null;
+  /**
+   * Shows on the Leadership row of the network timeline, which starts at Signed LOI.
+   */
+  executive?: boolean | null;
   headshot?: (number | null) | Media;
   /**
    * Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".
@@ -2124,6 +2128,7 @@ export interface TeamSelect<T extends boolean = true> {
   department?: T;
   order?: T;
   leader?: T;
+  executive?: T;
   headshot?: T;
   askAbout?: T;
   bio?: T;

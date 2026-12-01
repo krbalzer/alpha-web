@@ -36,7 +36,7 @@ export class ProfileEngine extends DCLogic {
       attrLine: ai >= 0 ? p.attrs[ai].d : 'Tap a word to see who said it.',
       marks: D.marks, tlH: D.depts.length * ROW - 10, tlCls: 'tl' + (s.tlOn ? ' is-on' : ''),
       bars: D.depts.map((x, k) => ({ name: x.name, l: x.l, w: Math.min(x.r, 101) - x.l, top: k * ROW, delay: 120 + k * 120,
-        cls: 'tlb' + (x.r > 100 ? ' ongoing' : '') + (x.slug === p.dept ? ' home' : '') + (x.slug === focus ? ' is-on' : ''), on: x.slug === focus ? 'true' : 'false',
+        cls: 'tlb' + (x.slug === 'leadership' ? ' lead' : '') + (x.r > 100 ? ' ongoing' : '') + (x.slug === p.dept ? ' home' : '') + (x.slug === focus ? ' is-on' : ''), on: x.slug === focus ? 'true' : 'false',
         faces: x.faces || [], go: () => set({ focus: x.slug }) })),
       setTl: (el) => { if (!el || this.io || typeof IntersectionObserver === 'undefined') return; this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { set({ tlOn: true }); this.io.disconnect(); } }, { threshold: .2 }); this.io.observe(el); },
       phases: fd.ph.map((t, k) => ({ k: keys[k], t, cls: 'ph4' + (t.indexOf('Not involved') === 0 ? '' : ' live') })),

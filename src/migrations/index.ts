@@ -22,6 +22,7 @@ import * as migration_20261128_143138_episode_fill from './20261128_143138_episo
 import * as migration_20261129_232002_phone_av1 from './20261129_232002_phone_av1';
 import * as migration_20261130_042303_safari_hevc from './20261130_042303_safari_hevc';
 import * as migration_20261130_180000_portal_profile from './20261130_180000_portal_profile';
+import * as migration_20261201_180000_team_executive from './20261201_180000_team_executive';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261130_180000_portal_profile.up,
     down: migration_20261130_180000_portal_profile.down,
-    name: '20261130_180000_portal_profile'
+    name: '20261130_180000_portal_profile',
+  },
+  {
+    up: migration_20261201_180000_team_executive.up,
+    down: migration_20261201_180000_team_executive.down,
+    name: '20261201_180000_team_executive'
   },
 ];

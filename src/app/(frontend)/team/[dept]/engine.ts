@@ -24,7 +24,7 @@ export class DeptEngine extends DCLogic {
     const focus = s.focus || d.slug, fd = D.depts.find((x) => x.slug === focus);
     const ROW = 56, on = !!s.tlOn;
     const bars = D.depts.map((x, i) => ({ name: x.name, l: x.l, w: Math.min(x.r, 101) - x.l, top: i * ROW, delay: 120 + i * 120,
-      cls: 'tlb' + (x.r > 100 ? ' ongoing' : '') + (x.slug === d.slug ? ' home' : '') + (x.slug === focus ? ' is-on' : ''), on: x.slug === focus ? 'true' : 'false',
+      cls: 'tlb' + (x.slug === 'leadership' ? ' lead' : '') + (x.r > 100 ? ' ongoing' : '') + (x.slug === d.slug ? ' home' : '') + (x.slug === focus ? ' is-on' : ''), on: x.slug === focus ? 'true' : 'false',
       faces: x.faces || [], go: () => set({ focus: x.slug }) }));
     const keys = ['Start → LOI', 'LOI → Closed', 'Closed → Integrated', 'Ongoing'];
     const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k'], after = s.ba !== 'before';
@@ -36,7 +36,7 @@ export class DeptEngine extends DCLogic {
       hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0 || !!d.dial, hasDial: !!d.dial, noDial: !d.dial, hasQuote: !!d.quote,
       dialBtns: DIAL.map((t, i) => ({ t, cls: 'dial_o' + (mode === i ? ' is-on' : ''), on: mode === i ? 'true' : 'false', go: () => set({ mode: i }) })),
       dialGroups: d.dial ? [{ h: 'Every partner gets', k: 'Always', rows: d.dial.fixed.map((x) => ({ a: x.a, d: x.d, who: '', cls: 'dg_w is-fix' })) }, { h: 'Shaped to you', k: DIAL[mode], rows: d.dial.shaped.map((x) => ({ a: x.a, d: x.d, who: WHO[x.who[mode]], cls: 'dg_w is-' + x.who[mode] })) }] : [], hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,
-      focusHref: '/team/' + focus,
+      focusHref: focus === 'leadership' ? '/team' : '/team/' + focus,
       d: Object.assign({}, d, { scope: d.scope.map((x) => ({ a: x.a, d: x.d, you: 'dot ' + (x.you ? 'on' : 'off'), youLabel: x.you ? d.scopeYou : 'Handled for you' })) }), team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })), marks: D.marks, bars, tlH: D.depts.length * ROW - 10,
       setTl: (el) => { if (!el || this.io || typeof IntersectionObserver === 'undefined') return; this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { set({ tlOn: true }); this.io.disconnect(); } }, { threshold: .2 }); this.io.observe(el); },
       tlCls: 'tl' + (on ? ' is-on' : ''),

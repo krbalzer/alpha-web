@@ -441,6 +441,7 @@
 .pg-profile .mn_w span{transform:none!important}}
 .pg-profile .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pg-profile .tp_i,.pg-profile .tm_img,.pg-profile .o2_img,.pg-profile .face,.pg-profile .ph_cut{position:relative;overflow:hidden}
+.pg-profile .tlb.lead{border-style:dashed}
 .pg-profile .tl_faces i{position:relative;overflow:hidden}
 .pg-profile .tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pg-profile .tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}

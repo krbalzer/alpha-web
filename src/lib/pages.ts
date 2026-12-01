@@ -35,7 +35,7 @@ const getTeamAll = cache(async () => {
   const people = (t.docs as TeamDoc[]).map((m) => {
     const dept = deptOf(m)
     return {
-      id: m.id, slug: m.slug, name: m.name, title: m.title, dept: dept?.slug || '', leader: !!m.leader,
+      id: m.id, slug: m.slug, name: m.name, title: m.title, dept: dept?.slug || '', leader: !!m.leader, executive: !!(m as { executive?: boolean | null }).executive,
       href: dept ? `/team/${dept.slug}/${m.slug}` : '/team', img: url(m.headshot as Media, 'card') || '', init: initialsOf(m.name),
       ask: (m as { askAbout?: string | null }).askAbout || '', raw: m,
     }
@@ -46,15 +46,17 @@ const getTeamAll = cache(async () => {
 })
 
 /** Faces on a timeline bar: the department's live team from the CMS, leads first, four shown, then +N. */
-type Person = { dept: string; img: string; init: string }
+type Person = { dept: string; img: string; init: string; title: string; executive: boolean }
+const EXEC_ORDER = ['CEO', 'COO', 'CFO', 'CHRO']
 const facesOf = (people: Person[], slug: string) => {
-  const mine = people.filter((m) => m.dept === slug)
+  const rank = (m: Person) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
+  const mine = slug === 'leadership' ? people.filter((m) => m.executive).sort((a, b) => rank(a) - rank(b)) : people.filter((m) => m.dept === slug)
   const f = mine.slice(0, 4).map((m) => ({ img: m.img, t: m.img ? '' : m.init, cls: '' }))
   return mine.length > 4 ? f.concat([{ img: '', t: '+' + (mine.length - 4), cls: 'more' }]) : f
 }
 
-/** Timeline bars: every department but Leadership. */
-const bars = (depts: Department[], people: Person[]) => depts.filter((x) => x.slug !== 'leadership').map((x) => ({
+/** Timeline bars: Leadership first (the executive team, from Signed LOI), then every department. */
+const bars = (depts: Department[], people: Person[]) => depts.filter((x) => x.slug === 'leadership').concat(depts.filter((x) => x.slug !== 'leadership')).map((x) => ({
   slug: x.slug, name: x.name, l: x.timeline?.start ?? 0, r: x.timeline?.end ?? 101, line: x.line || '', faces: facesOf(people, x.slug),
   ph: (x.timeline?.phases || []).map((p) => p.line || 'Not involved yet.').concat(['', '', '', '']).slice(0, 4),
 }))
@@ -122,7 +124,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     }
   })
   const everyone = people.map((m) => ({ first: m.name.split(' ')[0], last: m.name.split(' ').slice(1).join(' '), init: m.init, title: m.title, dept: m.dept || 'lead', img: m.img, href: m.href, slug: m.slug }))
-  return { marks: MARKS, depts: bars(depts, people).concat(deptSlug === 'leadership' ? [{ slug: 'leadership', name: 'Leadership', l: 0, r: 101, line: dep.line || '', faces: facesOf(people, 'leadership'), ph: ['', '', '', ''] }] : []), team, everyone, start: i, deptHref: `/team/${deptSlug}` }
+  return { marks: MARKS, depts: bars(depts, people), team, everyone, start: i, deptHref: `/team/${deptSlug}` }
 })
 
 export const getTeamParams = async () => {
