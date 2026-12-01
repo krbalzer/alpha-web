@@ -18,11 +18,10 @@ export async function slack(channel: Channel, text: string, blocks?: Block[]): P
   }
 }
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://partnerwithalpha.com'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** New Let's Talk lead → #alpha-site. Contact details and answers only; never financials. */
-export function leadCard(l: { id: number | string; kind: string; name?: string; practice?: string; email: string; phone?: string; topic?: string; message?: string; answers?: Record<string, string> }) {
+export function leadCard(origin: string, l: { id: number | string; kind: string; name?: string; practice?: string; email: string; phone?: string; topic?: string; message?: string; answers?: Record<string, string> }) {
   const who = [l.name, l.practice].filter(Boolean).join(' / ') || l.email
   const facts = Object.entries(l.answers || {}).map(([k, v]) => `*${esc(k)}:* ${esc(v)}`)
   if (l.topic) facts.unshift(`*Topic:* ${esc(l.topic)}`)
@@ -33,6 +32,6 @@ export function leadCard(l: { id: number | string; kind: string; name?: string; 
   if (facts.length) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: facts.join('\n') } })
   if (l.message) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '>' + esc(l.message.slice(0, 600)).replace(/\n/g, '\n>') } })
   // A plain link, not a button: buttons need an interactivity endpoint, links don't
-  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `<${SITE}/admin/collections/leads/${l.id}|Open lead →>` }] })
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `<${origin}/admin/collections/leads/${l.id}|Open lead →>` }] })
   return { text: `New lead: ${who}`, blocks }
 }
