@@ -11,7 +11,7 @@ export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
-  if (slug === 'new-partnerships') return <PortalPath />
+  if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
   return null
 }
 
@@ -387,6 +387,53 @@ function PortalPath() {
               ) : null}
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- New Partnerships: who we partner with, and how we treat a deal ----------
+ * DRAFT for Tyler and Andrew (Open Questions #41). The fit list is Kevin's direction, not a published screen.
+ * Deal lines follow the portal's own copy (lib/portal.ts: pro forma, valuation, offer).
+ * Quotes: Becky McDonald, Privé interview, verbatim with the leading word trimmed (pk 00:29:23 "But…", pk 00:30:27 "So…"). */
+
+const FIT = [
+  { t: 'A practice people trust.', d: 'Patients come back and send their friends. The reputation was built one appointment at a time.' },
+  { t: 'A team worth keeping.', d: 'The people are the practice. We look for teams that want to stay, and grow with what comes next.' },
+  { t: 'Patients before volume.', d: 'Natural results, honest consults, and a willingness to say no when no is right.' },
+  { t: 'Somewhere to go next.', d: 'A second location, new providers, a bigger room. A founder who still has plans.' },
+]
+const HOW = [
+  { k: 'We get to know you first', t: 'Before any numbers, we learn how your practice runs and what you want from the next chapter. Some practices aren’t a fit, and we’ll say so early.' },
+  { k: 'The numbers, explained', t: 'Your pro forma is built with you, line by line, and leadership reviews it with care. We walk you through the offer on a call, and if it doesn’t work, we talk about it.' },
+  { k: 'The relationship comes first', t: 'You’ll talk to partners who’ve been through it. Every deal we close becomes someone we work with for years, so we treat it that way.' },
+]
+
+function PartnerFit() {
+  return (
+    <section className="sg sg_fit">
+      <div className="wrap">
+        <div className="sg_fith">
+          <p className="eyebrow">Who we partner with</p>
+          <h2 className="display h2">Finding the right fit, for both of us.</h2>
+          <p className="sg_lede">New Partnerships is the first part of Alpha you meet, and they treat it that way. The goal isn’t more practices. It’s the right ones.</p>
+        </div>
+        <ol className="sg_fitl">
+          {FIT.map((f, i) => (
+            <li key={f.t}><span className="mono">{String(i + 1).padStart(2, '0')}</span><b>{f.t}</b><p>{f.d}</p></li>
+          ))}
+        </ol>
+        <div className="sg_how">
+          <div className="sg_howl">
+            <h3 className="h3">How we handle a deal.</h3>
+            {HOW.map((h) => <div key={h.k} className="sg_howr"><span className="mono">{h.k}</span><p>{h.t}</p></div>)}
+          </div>
+          <figure className="sg_fq">
+            <blockquote>“It turned out that it wasn’t smoke and mirrors.”</blockquote>
+            <blockquote>“I like it that they’re straight shooters.”</blockquote>
+            <figcaption className="mono">Becky McDonald / Co-founder, Privé</figcaption>
+          </figure>
         </div>
       </div>
     </section>

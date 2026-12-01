@@ -184,13 +184,6 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       'Not involved. Integrations has it from here.',
       'Not involved.',
     ],
-    plate: [
-      { stop: 'Guessing what your practice is worth', get: 'A pro forma built with you, line by line' },
-      { stop: 'Pulling reports you’ve never pulled', get: 'Steps for every report, and a person who reviews each one' },
-      { stop: 'Chasing updates by email', get: 'A private portal that shows exactly where you are' },
-      { stop: 'Taking our word for it', get: 'Calls with partners who’ve been through it' },
-      { stop: 'An offer dropped in your inbox', get: 'An offer walked through on a call' },
-    ],
     scopeH: 'The whole path, first call to close.',
     scopeP: 'One guide from your first call. Every step lives in your portal, and nothing moves forward without you.',
     scopeYou: 'You sign off',

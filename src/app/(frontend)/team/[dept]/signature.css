@@ -108,7 +108,7 @@
   .sg_mem i:nth-child(n+5){display:none}
 }
 /* the section after a signature (Integrations has no plate, so "What Integrations runs" follows directly) */
-.sg + section{padding-top:clamp(90px,10vw,150px)}
+.sg + section:not(.sg){padding-top:clamp(90px,10vw,150px)}
 
 /* IT: the 72-hour switchover. A departures board; the clock runs as you scroll */
 .sg_it{height:320vh;overflow:visible}
@@ -223,3 +223,23 @@
   .sg_ptcard{padding:12px}
   .sg_ptcard b{font-size:17px;margin:4px 0 6px}
 }
+
+/* New Partnerships: who we partner with. Paper, editorial, numbered */
+.sg_fit{background:var(--paper,#E8E4DA);color:var(--ink,#0E0E0D);padding:clamp(100px,11vw,170px) 0}
+.sg_fit .eyebrow{color:var(--muted,#5C5952)}
+.sg_fit .sg_lede{color:var(--muted,#5C5952);margin-top:16px}
+.sg_fith{max-width:40rem}
+.sg_fitl{list-style:none;margin:clamp(48px,6vw,90px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.6vw,40px)}
+.sg_fitl li{border-top:2px solid var(--ink,#0E0E0D);padding-top:16px}
+.sg_fitl span{font-size:10px;letter-spacing:.08em;color:var(--muted,#5C5952)}
+.sg_fitl b{display:block;margin:14px 0 10px;font-family:var(--h3);font-weight:700;font-size:clamp(20px,1.8vw,26px);line-height:1.12;letter-spacing:-.01em}
+.sg_fitl p{margin:0;font-size:14.5px;line-height:1.5;color:#2E2C28}
+.sg_how{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,100px);margin-top:clamp(70px,8vw,130px);align-items:start}
+.sg_howr{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:18px 0;border-top:1px solid var(--line,rgba(14,14,13,.16))}
+.sg_howr span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.sg_howr p{margin:0;font-size:15px;line-height:1.55;color:#2E2C28}
+.sg_fq{margin:0;padding-top:8px}
+.sg_fq blockquote{margin:0 0 18px;font-family:var(--h3);font-weight:700;font-size:clamp(24px,2.5vw,36px);line-height:1.15;letter-spacing:-.01em}
+.sg_fq figcaption{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5C5952)}
+@media (max-width:960px){.sg_fitl{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.sg_fitl{grid-template-columns:1fr}.sg_how{grid-template-columns:1fr}.sg_howr{grid-template-columns:1fr;gap:6px}}
