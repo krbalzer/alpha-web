@@ -9,6 +9,8 @@ export type DeptExtra = {
   plateH?: [string, string]; plateP?: string; plateCols?: [string, string]
   scopeH?: string; scopeP?: string; scopeYou?: string
   tlLede?: string
+  /** One-liner under the H1. Used while the CMS still shows the Webflow-era line that starts with `was` (or nothing). */
+  line?: string; was?: string
   /** Timeline stage lines (Start -> LOI, LOI -> Closed, Closed -> Integrated, Ongoing). Used until the CMS has its own. */
   phases?: string[]; span?: [number, number]
   /** Bespoke departments: what every partner gets, and what shifts with the hands-on / shared / hands-off dial. Replaces scope. */
@@ -53,6 +55,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // Ops pages: drafted from the Dec 1 2026 call with Jeff Peel (COO). Lines marked "Jeff" are his words, filler removed.
   operations: {
+    line: 'The nervous system and connective tissue between your practice and Alpha.', was: 'Ensuring seamless and efficient processes',
     span: [43.75, 101],
     phases: [
       'Not involved yet. Our COO reviews every deal before an LOI goes out.',
@@ -106,6 +109,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
   },
   it: {
+    line: 'We simplify and solve tech so it’s a better team and patient experience.', was: '',
     span: [40, 101],
     phases: [
       'Not involved yet.',
@@ -136,6 +140,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
   },
   integrations: {
+    line: 'Integrating new partners, new initiatives and new strategies across the network.', was: 'Ensuring the seamless transition',
     span: [33.3, 101],
     phases: [
       'Not involved yet.',
@@ -166,6 +171,46 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       'You meet the leadership team. The people behind every decision know your practice before you close.',
       'Leadership stays close through integration.',
       'Your partnership has a direct line to the top.',
+    ],
+  },
+  // New Partnerships: from the portal (lib/portal.ts), Preston and Tyler (Nov 2026). Timing line pending sign-off (#40).
+  'new-partnerships': {
+    line: 'Your guide from the first call to close.', was: 'Building and nurturing strong relationships',
+    span: [0, 43.75],
+    tlLede: 'From your first call until the day you close.',
+    phases: [
+      'Your guide from the first call. Intro call, NDA, your six financials and a pro forma call with Preston, all tracked in your portal.',
+      'We walk you through the offer, then diligence: quality of earnings, legal and insurance, with our advisors and yours.',
+      'Not involved. Integrations has it from here.',
+      'Not involved.',
+    ],
+    plate: [
+      { stop: 'Guessing what your practice is worth', get: 'A pro forma built with you, line by line' },
+      { stop: 'Pulling reports you’ve never pulled', get: 'Steps for every report, and a person who reviews each one' },
+      { stop: 'Chasing updates by email', get: 'A private portal that shows exactly where you are' },
+      { stop: 'Taking our word for it', get: 'Calls with partners who’ve been through it' },
+      { stop: 'An offer dropped in your inbox', get: 'An offer walked through on a call' },
+    ],
+    scopeH: 'The whole path, first call to close.',
+    scopeP: 'One guide from your first call. Every step lives in your portal, and nothing moves forward without you.',
+    scopeYou: 'You sign off',
+    scope: [
+      { a: 'Intro call', d: 'A first conversation about your practice and what you want next.', you: false },
+      { a: 'NDA', d: 'Mutual, signed electronically. Your financials checklist opens the moment it’s done.', you: true },
+      { a: 'Financials', d: 'Six reports. Most come straight out of QuickBooks or your EMR.', you: false },
+      { a: 'Pro forma call', d: 'Preston walks you through the model and changes it live, on the call.', you: false },
+      { a: 'Partner calls', d: 'Talk to partners who’ve been through it. Ask them anything.', you: false },
+      { a: 'Offer and LOI', d: 'We go through the offer together. If it works, you sign the letter of intent in your portal.', you: true },
+      { a: 'Diligence and close', d: 'Quality of earnings, legal and insurance, tracked step by step until signing day.', you: true },
+    ],
+    faq: [
+      { q: 'How long does it take?', a: 'Most partnerships take about 15 weeks. The fastest took 70 days.' },
+      { q: 'When do I get my portal?', a: 'Right after your intro call. It’s private, and it shows where you are, what’s next and who’s guiding you.' },
+      { q: 'What do I need to send?', a: 'Six financial reports. Most come straight out of QuickBooks or your EMR, and every one has steps if you’ve never pulled it.' },
+      { q: 'Who sees my financials?', a: 'Only the team working on your partnership. Everything happens under a mutual NDA, inside your private portal.' },
+      { q: 'Can I talk to a partner first?', a: 'Yes. We’ll connect you with a partner who’s been through it, and you can ask them anything.' },
+      { q: 'What if the offer doesn’t work for me?', a: 'We walk you through it on a call. If it doesn’t work, we talk about the number.' },
+      { q: 'Do I need my own advisors?', a: 'For diligence, yes. Quality of earnings, legal and insurance run with our advisors and yours.' },
     ],
   },
 }

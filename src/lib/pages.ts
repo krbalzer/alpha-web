@@ -56,6 +56,12 @@ const facesOf = (people: Person[], slug: string) => {
   return mine.length > 4 ? f.concat([{ img: '', t: '+' + (mine.length - 4), cls: 'more' }]) : f
 }
 
+/** One-liner: the CMS once someone has written it, otherwise lib/content/departments.ts */
+const lineOf = (x: { slug: string; line?: string | null }) => {
+  const e = DEPT_EXTRA[x.slug], cms = (x.line || '').trim()
+  return e?.line && (!cms || (e.was && cms.startsWith(e.was))) ? e.line : cms
+}
+
 /** Stage lines and span: the CMS when it has them, otherwise lib/content/departments.ts */
 const phasesOf = (x: Department) => {
   const cms = (x.timeline?.phases || []).map((p) => p.line || '').filter(Boolean)
@@ -69,14 +75,14 @@ const span = (x: Department) => {
 
 /** Timeline bars: Leadership first (the executive team, from Signed LOI), then every department. */
 const bars = (depts: Department[], people: Person[]) => depts.filter((x) => x.slug === 'leadership').concat(depts.filter((x) => x.slug !== 'leadership')).map((x) => ({
-  slug: x.slug, name: x.name, ...span(x), line: x.line || '', faces: facesOf(people, x.slug),
+  slug: x.slug, name: x.name, ...span(x), line: lineOf(x), faces: facesOf(people, x.slug),
   ph: phasesOf(x),
 }))
 
 export const getTeamIndex = cache(async () => {
   const { depts, people } = await getTeamAll()
   const lead = depts.find((d) => d.slug === 'leadership')
-  const D = depts.map((d) => ({ k: d.slug, t: d.name, line: d.line || '', link: d.slug !== 'leadership', href: `/team/${d.slug}` }))
+  const D = depts.map((d) => ({ k: d.slug, t: d.name, line: lineOf(d), link: d.slug !== 'leadership', href: `/team/${d.slug}` }))
   const row = (k: string, m: (typeof people)[number]) => [k, m.name, m.title, m.ask, m.href, m.img]
   const T = [
     ...people.filter((m) => m.dept === 'leadership' || m.leader).map((m) => row(lead?.slug || 'leadership', m)),
@@ -93,7 +99,7 @@ export const getDept = cache(async (slug: string) => {
   const team = people.filter((m) => m.dept === slug).map((m) => ({ name: m.name, role: m.title, init: m.init, ask: m.ask, img: m.img, href: m.href }))
   return {
     marks: MARKS, depts: bars(depts, people),
-    d: { slug, name: dep.name, h1a: dep.name, h1b: x.h1b || '', h1c: x.h1c || '', line: dep.line || '', intro: html(dep.intro),
+    d: { slug, name: dep.name, h1a: dep.name, h1b: x.h1b || '', h1c: x.h1c || '', line: lineOf(dep), intro: html(dep.intro),
       stats: x.stats || [], plate: x.plate || [], scope: x.scope || [], ninety: x.ninety || [],
       plateH1: (x.plateH || ['What comes off', 'your plate'])[0], plateH2: (x.plateH || ['What comes off', 'your plate'])[1], plateP: x.plateP || '',
       plateA: (x.plateCols || ['You stop', 'You get'])[0], plateB: (x.plateCols || ['You stop', 'You get'])[1],

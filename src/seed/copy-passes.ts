@@ -773,26 +773,9 @@ async function refinedYears(p: Payload) {
  * Lines: Jeff's words, filler removed. Timeline in percent of the journey (LOI 33.3, Closed 43.75, Integrated 76.1, Ongoing 89).
  * Applies only while the department still shows its Webflow-era line, so a later CMS edit wins.
  */
-const DEPT_PASSES: { slug: string; was: (line: string) => boolean; line: string; start: number; end: number; phases: string[] }[] = [
-  {
-    slug: 'operations', was: (l) => l.startsWith('Ensuring seamless and efficient processes'),
-    line: 'The nervous system and connective tissue between your practice and Alpha.', // Jeff: "the nervous system connective tissue between your practice and Alpha"
-    start: 43.75, end: 101,
-    phases: DEPT_EXTRA['operations'].phases!,
-  },
-  {
-    slug: 'it', was: (l) => !l.trim(),
-    line: 'We simplify and solve tech so it’s a better team and patient experience.', // Jeff: "simplify and solve tech so that it's a better team and patient experience"
-    start: 40, end: 101,
-    phases: DEPT_EXTRA['it'].phases!,
-  },
-  {
-    slug: 'integrations', was: (l) => l.startsWith('Ensuring the seamless transition'),
-    line: 'Integrating new partners, new initiatives and new strategies across the network.', // Jeff, verbatim
-    start: 33.3, end: 101,
-    phases: DEPT_EXTRA['integrations'].phases!,
-  },
-]
+const DEPT_PASSES = Object.entries(DEPT_EXTRA)
+  .filter(([slug, x]) => slug !== 'leadership' && x.line && x.phases && x.span)
+  .map(([slug, x]) => ({ slug, was: (l: string) => !l.trim() || (!!x.was && l.startsWith(x.was)), line: x.line!, start: x.span![0], end: x.span![1], phases: x.phases! }))
 
 async function deptPasses(p: Payload) {
   for (const x of DEPT_PASSES) {
