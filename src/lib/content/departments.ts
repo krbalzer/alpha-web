@@ -129,5 +129,11 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { a: 'Close readiness', d: 'Every Alpha team lined up before you close.', you: false },
       { a: 'Network rollouts', d: 'New initiatives and strategies, rolled out across every partner.', you: false },
     ],
+    faq: [
+      { q: 'When does Integrations get involved?', a: 'At the signed LOI. We build your onboarding plan before you close, so the work starts the day you do.' },
+      { q: 'Who owns my onboarding?', a: 'We do. Every task in the plan has an owner, and we run it until your brand is fully part of Alpha.' },
+      { q: 'What happens in my first 72 hours?', a: 'Your systems switch over. IT runs the switch, and we keep the rest of the plan on track around it.' },
+      { q: 'What happens once I’m integrated?', a: 'Day-to-day performance moves to Operations. You’ll still hear from us when new initiatives and strategies roll out across the network.' },
+    ],
   },
 }

@@ -8,6 +8,7 @@ import './signature.css'
  */
 export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
+  if (slug === 'integrations') return <IntegrationChannel />
   return null
 }
 
@@ -155,6 +156,91 @@ function OpsNetwork() {
                 <p>{x.r}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Integrations: the partner's integration channel ----------
+ * What working with Integrations is like after close: a shared Slack channel where they run the plan in the open.
+ * Example only: Harbor Skin Co. and Jordan Ellis are made up (same placeholder practice as the portal board).
+ * PLACEHOLDER timeline and steps until the Integrations lead confirms their post-close phases (Open Questions #38). */
+
+type Msg = { at: number; who: string; role: string; ini: string; alpha: boolean; when: string; t: string; list?: [string, boolean][]; react?: string }
+const PHASES = [{ t: 'Close', x: 0 }, { t: 'Week 1', x: 25 }, { t: 'Month 1', x: 50 }, { t: 'Month 3', x: 75 }, { t: 'Integrated', x: 100 }]
+const MSGS: Msg[] = [
+  { at: 0, who: 'Integrations', role: 'Alpha', ini: 'IN', alpha: true, when: 'Close day', t: 'Welcome to Alpha, Jordan. This channel is for everything integration. The full plan is pinned. Here’s this week:', list: [['Systems switch over (IT)', false], ['Payroll and bills move over (Ops)', false], ['Team intro (HR)', false]] },
+  { at: 12, who: 'IT', role: 'Alpha', ini: 'IT', alpha: true, when: 'Close day', t: 'Switchover is tonight. Your team will have new logins by morning.' },
+  { at: 22, who: 'Jordan Ellis', role: 'Owner', ini: 'JE', alpha: false, when: 'Day 2', t: 'Front desk is in and booking. Smoothest Monday in a while.', react: '✓ 4' },
+  { at: 34, who: 'Integrations', role: 'Alpha', ini: 'IN', alpha: true, when: 'Week 1', t: 'Week one, done:', list: [['Systems switch over (IT)', true], ['Payroll and bills move over (Ops)', true], ['Team intro (HR)', true]] },
+  { at: 52, who: 'Integrations', role: 'Alpha', ini: 'IN', alpha: true, when: 'Month 1', t: 'Next up: training kickoff with Alpha University, and your brand and site audit with Marketing. Both are on the calendar.' },
+  { at: 66, who: 'Mia Ruiz', role: 'Practice manager', ini: 'MR', alpha: false, when: 'Month 1', t: 'Can we move the training to a Tuesday? We’re fully booked Thursdays.' },
+  { at: 74, who: 'Integrations', role: 'Alpha', ini: 'IN', alpha: true, when: 'Month 1', t: 'Done. Moved to Tuesday, invites updated.', react: '✓ 2' },
+  { at: 92, who: 'Integrations', role: 'Alpha', ini: 'IN', alpha: true, when: 'Integrated', t: 'That’s the plan, finished. You’re fully integrated. Ops has the day to day from here, and we’ll be back in this channel when something new rolls out across the network.', react: '✓ 6' },
+]
+const MEMBERS: [string, boolean][] = [['JE', false], ['MR', false], ['IN', true], ['IT', true], ['HR', true], ['OP', true]]
+
+function IntegrationChannel() {
+  const sec = useRef<HTMLElement | null>(null)
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    const el = sec.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(100); return }
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const r = el.getBoundingClientRect(), run = r.height - window.innerHeight
+      setP(Math.max(0, Math.min(100, (-r.top / Math.max(run, 1)) * 110 - 2)))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [])
+  const shown = MSGS.filter((m) => p >= m.at)
+  const next = MSGS.find((m) => p < m.at)
+  const typing = next && next.alpha && next.at - p < 6 ? next.who : ''
+  const phase = PHASES.filter((x) => p >= x.x - 1).pop() || PHASES[0]
+
+  return (
+    <section className="sg sg_ic" ref={sec}>
+      <div className="sg_icpin">
+        <div className="wrap sg_icin">
+          <div className="sg_iccopy">
+            <p className="eyebrow">Working with Integrations</p>
+            <h2 className="display h2 sg_h">One channel. Every next step.</h2>
+            <p className="sg_lede">After you close, Integrations runs your onboarding in a shared Slack channel. The plan, the to-dos and every Alpha team you need, in one place, until you’re fully part of the network.</p>
+            <p className="mono sg_icnote">Example channel. Harbor Skin Co. is made up.</p>
+          </div>
+          <div className="sg_win" role="img" aria-label="Example of a partner's integration channel in Slack">
+            <div className="sg_wtop">
+              <b className="mono"># harbor-skin-integration</b>
+              <span className="sg_mem">{MEMBERS.map(([i, a]) => <i key={i} className={a ? 'is-alpha' : ''}>{i}</i>)}</span>
+            </div>
+            <div className="sg_wbar">
+              <div className="sg_track"><i style={{ width: p + '%' }} /></div>
+              <div className="sg_ph">{PHASES.map((x) => <span key={x.t} className={'mono' + (p >= x.x - 1 ? ' is-on' : '')} style={{ left: x.x + '%' }}>{x.t}</span>)}</div>
+            </div>
+            <div className="sg_feed">
+              <div className="sg_stack">
+                {shown.map((m, i) => (
+                  <div key={i} className={'sg_msg' + (i === shown.length - 1 ? ' is-new' : '')}>
+                    <i className={'sg_av' + (m.alpha ? ' is-alpha' : '')}>{m.ini}</i>
+                    <div>
+                      <p className="sg_mh"><b>{m.who}</b><span className="mono">{m.role} · {m.when}</span></p>
+                      <p className="sg_mt">{m.t}</p>
+                      {m.list ? <ul className="sg_list">{m.list.map(([x, ok]) => <li key={x} className={ok ? 'is-ok' : ''}><span>{ok ? '✓' : ''}</span>{x}</li>)}</ul> : null}
+                      {m.react ? <span className="mono sg_react">{m.react}</span> : null}
+                    </div>
+                  </div>
+                ))}
+                {typing ? <p className="mono sg_typing">{typing} is typing<span>...</span></p> : null}
+              </div>
+            </div>
+            <p className="mono sg_wfoot"><span>{phase.t}</span><span>Message #harbor-skin-integration</span></p>
           </div>
         </div>
       </div>
