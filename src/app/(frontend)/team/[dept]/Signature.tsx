@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
 
 /**
@@ -10,6 +11,7 @@ export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
+  if (slug === 'new-partnerships') return <PortalPath />
   return null
 }
 
@@ -305,6 +307,85 @@ function Switchover() {
               )
             })}
             <div className="sg_df mono"><span>{live} / {SYS.length} live</span><span>Outside IT firms report to us</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- New Partnerships: your path, in your portal ----------
+ * The real thing a prospect gets: the portal tracker playing through the path to partnership.
+ * Stage names, stage copy, the six reports and both milestone lines come from lib/portal.ts and the portal board.
+ * Example practice (Harbor Skin Co.) is made up. The 15 weeks / 70 days line is Preston's; needs sign-off (Open Questions #40). */
+
+const BEATS: { at: number; cur: number; k: string; note: string; ms?: [string, string] }[] = [
+  { at: 0, cur: 0, k: 'Intro call', note: 'Great talking today. Your portal is live, and it’s yours from here. Next is a mutual NDA.' },
+  { at: 10, cur: 1, k: 'NDA', note: 'NDA signed. Your financials checklist is open.' },
+  { at: 20, cur: 2, k: 'Financials', note: 'Six reports. Every one has steps if you’ve never pulled it, and a person reviews each file.' },
+  { at: 40, cur: 3, k: 'Milestone 1', note: '', ms: ['Your financials are in.', 'All six approved. Preston starts your pro forma next.'] },
+  { at: 47, cur: 3, k: 'Pro forma call', note: 'Bring your questions. We walk the model line by line and change it live, on the call.' },
+  { at: 56, cur: 4, k: 'Valuation', note: 'While leadership reviews the model, I set up a call with a partner who’s been through all of this. Ask them anything.' },
+  { at: 67, cur: 5, k: 'Offer', note: 'I’ll call you and we’ll go through the offer together.' },
+  { at: 74, cur: 6, k: 'Milestone 2', note: '', ms: ['Letter of intent signed.', 'Diligence starts now.'] },
+  { at: 80, cur: 6, k: 'Diligence', note: 'Our advisors and yours. Every workstream is tracked right here.' },
+  { at: 90, cur: 7, k: 'Close', note: 'Integrations has been with you since the LOI. They take it from here.' },
+]
+
+function PortalPath() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const b = BEATS.filter((x) => p >= x.at).pop() || BEATS[0]
+  const st = STAGES[b.cur]
+  const fin = Math.max(0, Math.min(1, (p - 20) / 19)) // financials progress across the six reports
+  const rep = (i: number) => { const x = fin * 6 * 2 - i * 2; return x >= 2 ? 'ok' : x >= 1 ? 'rev' : 'todo' }
+  const LAB: Record<string, string> = { ok: 'Approved', rev: 'In review', todo: 'To do' }
+  const fill = Math.min(100, ((b.cur + (b.cur === 2 ? fin * 0.9 : 0.5)) / (STAGES.length - 1)) * 100)
+  const end = p >= 95
+
+  return (
+    <section className="sg sg_np" ref={sec}>
+      <div className="sg_nppin">
+        <div className="wrap sg_npin">
+          <div className="sg_npcopy">
+            <p className="eyebrow">Working with New Partnerships</p>
+            <h2 className="display h2 sg_h">Your path, in your portal.</h2>
+            <p className="sg_lede">From the intro call on, you have a private portal. Where you are, what’s next and who’s guiding you, with nothing to chase by email.</p>
+            <div className="sg_npnow"><span className="mono">Stage {String(b.cur + 1).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}</span><b>{b.ms ? b.ms[0] : st.t}</b></div>
+            <p className={'sg_npstat' + (end ? ' is-on' : '')}>Most partnerships take about 15 weeks. The fastest took 70 days.</p>
+            <p className="mono sg_icnote">Example portal. Harbor Skin Co. is made up.</p>
+          </div>
+          <div className="sg_br" role="img" aria-label={'Example partner portal at stage ' + (b.cur + 1) + ', ' + st.t}>
+            <div className="sg_brbar"><i /><i /><i /><span className="mono">partnerwithalpha.com/portal</span></div>
+            <div className="sg_pt">
+              <div className="sg_pthead"><span className="sg_ptav">HS</span><span><b>Harbor Skin Co.</b><em className="mono">Jordan Ellis</em></span><span className="mono sg_ptnav">Overview · {b.cur >= 2 ? 'Financials · ' : ''}Profile</span></div>
+              <div className="sg_trk">
+                <span className="sg_trkfill" style={{ width: fill + '%' }} />
+                {STAGES.map((s, i) => (
+                  <div key={s.key} className={'sg_trkst' + (i < b.cur ? ' is-done' : i === b.cur ? ' is-cur' : '')} style={{ left: (i / (STAGES.length - 1)) * 100 + '%' }}>
+                    <i /><span className="mono">{s.t}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="sg_ptbody">
+                <div className="sg_ptcard">
+                  <span className="mono">Stage {b.cur + 1}</span>
+                  <b>{st.t}</b>
+                  {b.cur === 2 ? (
+                    <ul className="sg_reps">{REPORTS.map((r, i) => { const v = rep(i); return <li key={r.key} className={'is-' + v}><span>{r.t}</span><em className="mono">{LAB[v]}</em></li> })}</ul>
+                  ) : <p>{st.d}</p>}
+                </div>
+                <div className="sg_ptguide">
+                  <span className="sg_ptgav">{b.cur === 3 ? 'PR' : 'TY'}</span>
+                  <div><b>{b.cur === 3 ? 'Preston' : 'Tyler'}</b><span className="mono">{b.cur === 3 ? 'Finance' : 'New Partnerships'} · your guide</span><p>{b.note}</p></div>
+                </div>
+              </div>
+              {b.ms ? (
+                <div className="sg_ms" key={b.k}>
+                  <div className="sg_msrays">{Array.from({ length: 24 }, (_, i) => <span key={i} style={{ transform: `rotate(${i * 15}deg)`, animationDelay: (i % 6) * 45 + 'ms' }} />)}</div>
+                  <span className="mono">{b.k}</span><b>{b.ms[0]}</b><p>{b.ms[1]}</p>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
