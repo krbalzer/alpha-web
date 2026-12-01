@@ -50,15 +50,27 @@ type Person = { dept: string; img: string; init: string; title: string; executiv
 const EXEC_ORDER = ['CEO', 'COO', 'CFO', 'CHRO']
 const facesOf = (people: Person[], slug: string) => {
   const rank = (m: Person) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
-  const mine = slug === 'leadership' ? people.filter((m) => m.executive).sort((a, b) => rank(a) - rank(b)) : people.filter((m) => m.dept === slug)
+  const ex = people.some((m) => m.executive) ? people.filter((m) => m.executive) : people.filter((m) => EXEC_ORDER.includes(m.title.trim().toUpperCase()))
+  const mine = slug === 'leadership' ? ex.sort((a, b) => rank(a) - rank(b)) : people.filter((m) => m.dept === slug)
   const f = mine.slice(0, 4).map((m) => ({ img: m.img, t: m.img ? '' : m.init, cls: '' }))
   return mine.length > 4 ? f.concat([{ img: '', t: '+' + (mine.length - 4), cls: 'more' }]) : f
 }
 
+/** Stage lines and span: the CMS when it has them, otherwise lib/content/departments.ts */
+const phasesOf = (x: Department) => {
+  const cms = (x.timeline?.phases || []).map((p) => p.line || '').filter(Boolean)
+  const ph = cms.length ? (x.timeline?.phases || []).map((p) => p.line || 'Not involved yet.') : DEPT_EXTRA[x.slug]?.phases || []
+  return ph.concat(['', '', '', '']).slice(0, 4)
+}
+const span = (x: Department) => {
+  const fb = DEPT_EXTRA[x.slug]?.span, cms = (x.timeline?.phases || []).some((p) => p.line)
+  return fb && !cms ? { l: fb[0], r: fb[1] } : { l: x.timeline?.start ?? 0, r: x.timeline?.end ?? 101 }
+}
+
 /** Timeline bars: Leadership first (the executive team, from Signed LOI), then every department. */
 const bars = (depts: Department[], people: Person[]) => depts.filter((x) => x.slug === 'leadership').concat(depts.filter((x) => x.slug !== 'leadership')).map((x) => ({
-  slug: x.slug, name: x.name, l: x.timeline?.start ?? 0, r: x.timeline?.end ?? 101, line: x.line || '', faces: facesOf(people, x.slug),
-  ph: (x.timeline?.phases || []).map((p) => p.line || 'Not involved yet.').concat(['', '', '', '']).slice(0, 4),
+  slug: x.slug, name: x.name, ...span(x), line: x.line || '', faces: facesOf(people, x.slug),
+  ph: phasesOf(x),
 }))
 
 export const getTeamIndex = cache(async () => {

@@ -107,3 +107,5 @@
   .sg_wfoot span:last-child{display:none}
   .sg_mem i:nth-child(n+5){display:none}
 }
+/* the section after a signature (Integrations has no plate, so "What Integrations runs" follows directly) */
+.sg + section{padding-top:clamp(90px,10vw,150px)}

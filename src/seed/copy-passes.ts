@@ -4,6 +4,7 @@
  * Quotes are verbatim from the founder interview transcripts; the source sits next to each one.
  */
 import type { Payload } from 'payload'
+import { DEPT_EXTRA } from '../lib/content/departments'
 
 type Node = Record<string, unknown>
 const text = (t: string): Node => ({ type: 'text', text: t, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
@@ -777,34 +778,19 @@ const DEPT_PASSES: { slug: string; was: (line: string) => boolean; line: string;
     slug: 'operations', was: (l) => l.startsWith('Ensuring seamless and efficient processes'),
     line: 'The nervous system and connective tissue between your practice and Alpha.', // Jeff: "the nervous system connective tissue between your practice and Alpha"
     start: 43.75, end: 101,
-    phases: [
-      'Not involved yet. Our COO reviews every deal before an LOI goes out.',
-      'You meet our COO, and he meets your management team, so everyone knows who they’ll be working with.',
-      'Ops becomes your point of contact. Payroll, bills and vendor payments move to us.',
-      'Readouts on the numbers that matter, a plan for what’s next, and one call for anything inside your four walls.',
-    ],
+    phases: DEPT_EXTRA['operations'].phases!,
   },
   {
     slug: 'it', was: (l) => !l.trim(),
     line: 'We simplify and solve tech so it’s a better team and patient experience.', // Jeff: "simplify and solve tech so that it's a better team and patient experience"
     start: 40, end: 101,
-    phases: [
-      'Not involved yet.',
-      'About 30 days before close, we plan your switchover with Integrations.',
-      'Your systems move over in your first 72 hours as a partner. Then your team learns them.',
-      'We own the stack: configuration, security, new tech and the outside IT firms.',
-    ],
+    phases: DEPT_EXTRA['it'].phases!,
   },
   {
     slug: 'integrations', was: (l) => l.startsWith('Ensuring the seamless transition'),
     line: 'Integrating new partners, new initiatives and new strategies across the network.', // Jeff, verbatim
     start: 33.3, end: 101,
-    phases: [
-      'Not involved yet.',
-      'From LOI, we build your onboarding plan and line up every Alpha team for close.',
-      'We run your onboarding task by task until your brand is fully part of Alpha.',
-      'New initiatives and strategies roll out across the network through us.',
-    ],
+    phases: DEPT_EXTRA['integrations'].phases!,
   },
 ]
 
@@ -825,12 +811,7 @@ async function deptPasses(p: Payload) {
  * They're involved earlier, but the page shows them from the LOI. Flags the four executives once, if nobody is flagged yet.
  */
 const EXECUTIVES = ['John Wheeler', 'Jeff Peel', 'Henry Neely', 'Karin Durham', 'Karin Bond Durham']
-const LEAD_PHASES = [
-  'Not involved yet.',
-  'You meet the leadership team. The people behind every decision know your practice before you close.',
-  'Leadership stays close through integration.',
-  'Your partnership has a direct line to the top.',
-]
+const LEAD_PHASES = DEPT_EXTRA.leadership.phases!
 async function leadershipPass(p: Payload) {
   const flagged = await p.find({ collection: 'team', where: { executive: { equals: true } }, limit: 1, depth: 0, overrideAccess: true })
   if (!flagged.docs.length) {
@@ -849,8 +830,8 @@ async function leadershipPass(p: Payload) {
 }
 
 export async function applyCopyPasses(p: Payload) {
-  await deptPasses(p)
-  await leadershipPass(p)
+  await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
+  await leadershipPass(p).catch((e) => p.logger.warn(`copy: leadership pass failed (${(e as Error).message})`))
   await refinedYears(p)
   await refinedWhyV3(p)
   await lcmFounders(p)

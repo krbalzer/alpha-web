@@ -9,6 +9,8 @@ export type DeptExtra = {
   plateH?: [string, string]; plateP?: string; plateCols?: [string, string]
   scopeH?: string; scopeP?: string; scopeYou?: string
   tlLede?: string
+  /** Timeline stage lines (Start -> LOI, LOI -> Closed, Closed -> Integrated, Ongoing). Used until the CMS has its own. */
+  phases?: string[]; span?: [number, number]
   /** Bespoke departments: what every partner gets, and what shifts with the hands-on / shared / hands-off dial. Replaces scope. */
   dial?: { fixed: { a: string; d: string }[]; shaped: { a: string; d: string; who: ('you' | 'both' | 'us')[] }[] }
   /** One verbatim partner line, with its source in a comment */
@@ -51,6 +53,13 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // Ops pages: drafted from the Dec 1 2026 call with Jeff Peel (COO). Lines marked "Jeff" are his words, filler removed.
   operations: {
+    span: [43.75, 101],
+    phases: [
+      'Not involved yet. Our COO reviews every deal before an LOI goes out.',
+      'You meet our COO, and he meets your management team, so everyone knows who they’ll be working with.',
+      'Ops becomes your point of contact. Payroll, bills and vendor payments move to us.',
+      'Readouts on the numbers that matter, a plan for what’s next, and one call for anything inside your four walls.',
+    ],
     plateH: ['What you can', 'hand off'], plateCols: ['On your own', 'With Operations'],
     plateP: 'As much or as little as you want. This is what’s on the table.',
     plate: [
@@ -97,6 +106,13 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
   },
   it: {
+    span: [40, 101],
+    phases: [
+      'Not involved yet.',
+      'About 30 days before close, we plan your switchover with Integrations.',
+      'Your systems move over in your first 72 hours as a partner. Then your team learns them.',
+      'We own the stack: configuration, security, new tech and the outside IT firms.',
+    ],
     tlLede: 'From about 30 days before close, for as long as you’re a partner.',
     plate: [
       { stop: 'Sourcing and buying tech', get: 'We source it and bring you into the choice' },
@@ -120,6 +136,13 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
   },
   integrations: {
+    span: [33.3, 101],
+    phases: [
+      'Not involved yet.',
+      'From LOI, we build your onboarding plan and line up every Alpha team for close.',
+      'Your onboarding runs in a shared Slack channel: the plan, the to-dos and every team you need, until you’re fully part of Alpha.',
+      'New initiatives and strategies roll out across the network through us.',
+    ],
     tlLede: 'From LOI through onboarding, and every network rollout after.',
     scopeH: 'Onboarding, done task by task.',
     scopeP: 'Integrations owns getting your brand onboarded to Alpha, start to finish. Performance after that sits with Operations.',
@@ -134,6 +157,15 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { q: 'Who owns my onboarding?', a: 'We do. Every task in the plan has an owner, and we run it until your brand is fully part of Alpha.' },
       { q: 'What happens in my first 72 hours?', a: 'Your systems switch over. IT runs the switch, and we keep the rest of the plan on track around it.' },
       { q: 'What happens once I’m integrated?', a: 'Day-to-day performance moves to Operations. You’ll still hear from us when new initiatives and strategies roll out across the network.' },
+    ],
+  },
+  leadership: {
+    span: [33.3, 101],
+    phases: [
+      'Not involved yet.',
+      'You meet the leadership team. The people behind every decision know your practice before you close.',
+      'Leadership stays close through integration.',
+      'Your partnership has a direct line to the top.',
     ],
   },
 }
