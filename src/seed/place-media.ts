@@ -11,6 +11,17 @@ const dir = path.resolve(process.cwd(), 'src/seed/media')
 type Doc = Record<string, unknown> & { id: number }
 
 const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) => Promise<unknown> }[] = [
+  // Alpha team headshots, Dec 2026 (Kevin's new studio set, resized to 1600px)
+  { file: 'team/preston-chakara.jpg', alt: 'Preston Chakara', apply: (p, id) => teamShot(p, 'preston-chakara', id) },
+  { file: 'team/tyler-stewart.jpg', alt: 'Tyler Stewart', apply: (p, id) => teamShot(p, 'tyler-stewart', id) },
+  { file: 'team/henry-neely.jpg', alt: 'Henry Neely', apply: (p, id) => teamShot(p, 'henry-neely', id) },
+  { file: 'team/andrew-goldfein.jpg', alt: 'Andrew Goldfein', apply: (p, id) => teamShot(p, 'andrew-goldfein', id) },
+  { file: 'team/jill-myrick.jpg', alt: 'Jill Myrick', apply: (p, id) => teamShot(p, 'jill-myrick', id) },
+  { file: 'team/rachel-morin.jpg', alt: 'Rachel Morin', apply: (p, id) => teamShot(p, 'rachel-morin', id) },
+  { file: 'team/katie-gaffney.jpg', alt: 'Katie Gaffney', apply: (p, id) => teamShot(p, 'katie-marto', id) },
+  { file: 'team/michelle-ruffin.jpg', alt: 'Michelle Ruffin', apply: (p, id) => teamShot(p, 'michelle-ruffin', id) },
+  { file: 'team/jeff-peel.jpg', alt: 'Jeff Peel', apply: (p, id) => teamShot(p, 'jeff-peel', id) },
+  { file: 'team/andrea-beck.jpg', alt: 'Andrea Beck', apply: (p, id) => teamShot(p, 'andrea-beck-2', id) },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
@@ -391,6 +402,11 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'atam/inside-bonita-exam-room.jpg', alt: 'An exam room at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Exam room / Bonita Springs') },
   { file: 'atam/inside-bonita-retail.jpg', alt: 'The skincare wall at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Skincare / Bonita Springs') },
 ]
+
+async function teamShot(p: Payload, slug: string, id: number) {
+  const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { headshot: id } })
+}
 
 async function founder(p: Payload, slug: string, data: Record<string, unknown>) {
   const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0]
