@@ -12,6 +12,7 @@ export function Signature({ slug }: { slug: string }) {
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
   if (slug === 'finance') return <MonthClose />
+  if (slug === 'hr') return <TeamSide />
   if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
   return null
 }
@@ -496,6 +497,54 @@ function MonthClose() {
               <div className="sg_kpi"><span className="mono">Expenses</span><div className="sg_bars"><i style={{ width: '52%' }} /><i className="is-now" style={{ width: '50%' }} /></div><em className="mono">Holding steady</em></div>
               <div className="sg_kpi"><span className="mono">Payroll</span><div className="sg_bars"><i style={{ width: '40%' }} /><i className="is-now" style={{ width: '41%' }} /></div><em className="mono">In line with revenue</em></div>
               <div className="sg_pgf mono"><span>✓ Every bill paid</span><span>✓ Books reconciled</span><span><i className="sg_lg" /> Last month <i className="sg_lg is-now" /> This month</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- HR: close, from your team's side ----------
+ * One of the practice's injectors (Mia, made up) and what lands on her phone around close.
+ * PLACEHOLDER messages: payday, benefits timing, who reaches out and when are for Karin to confirm (Open Questions #43). */
+
+const NOTES_HR: { at: number; when: string; time: string; app: string; ini: string; t: string; b: string }[] = [
+  { at: 0, when: 'The night before close', time: '8:14', app: 'Messages', ini: 'JE', t: 'Jordan', b: 'Team, big news. We’re partnering with Alpha. How we treat our patients doesn’t change. Breakfast at 8 and I’ll walk you through it.' },
+  { at: 18, when: 'Close day', time: '9:30', app: 'Alpha HR', ini: 'HR', t: 'Welcome to Alpha, Mia', b: 'I’m your HR contact through the move. Here’s what changes for you, and what doesn’t.' },
+  { at: 36, when: 'Week 1', time: '10:05', app: 'Alpha HR', ini: 'HR', t: 'Your pay is moving over', b: 'You’re on Alpha payroll from your next check. Your payday stays the same.' },
+  { at: 52, when: 'Week 1', time: '1:20', app: 'Benefits', ini: 'BN', t: 'Enrollment is open', b: 'Health, dental and 401(k). Pick what’s right for you, and ask us anything.' },
+  { at: 68, when: 'First payday', time: '7:02', app: 'Payroll', ini: 'PY', t: 'Payday', b: 'Your first Alpha paycheck is in.' },
+  { at: 84, when: 'Month 1', time: '4:45', app: 'Alpha University', ini: 'AU', t: 'You’re invited', b: 'Injector training with Alpha University. Pick a date that works.' },
+]
+
+function TeamSide() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const shown = NOTES_HR.filter((n) => p >= n.at)
+  const cur = shown[shown.length - 1] || NOTES_HR[0]
+  return (
+    <section className="sg sg_tm" ref={sec}>
+      <div className="sg_tmpin">
+        <div className="wrap sg_tmin">
+          <div className="sg_tmcopy">
+            <p className="eyebrow">Working with HR</p>
+            <h2 className="display h2 sg_h">What your team sees.</h2>
+            <p className="sg_lede">HR moves your people over to Alpha: pay, benefits, training, and a real person to ask. Here’s close from your team’s side.</p>
+            <div className="sg_tmnow"><span className="mono">Mia, injector</span><b>{cur.when}</b></div>
+            <p className="mono sg_icnote">Example. Mia and Harbor Skin Co. are made up.</p>
+          </div>
+          <div className="sg_phone" role="img" aria-label={'Example: ' + cur.when + ', ' + cur.t}>
+            <div className="sg_scr">
+              <div className="sg_lock"><span className="mono">{cur.when}</span><b>{cur.time}</b></div>
+              <div className="sg_nots">
+                {shown.slice().reverse().slice(0, 4).map((n, i) => (
+                  <div key={n.at} className={'sg_not' + (i === 0 ? ' is-new' : '')} style={{ opacity: 1 - i * 0.18 }}>
+                    <i className={n.app.startsWith('Alpha') || n.app === 'Benefits' || n.app === 'Payroll' ? 'is-alpha' : ''}>{n.ini}</i>
+                    <div><p className="sg_nh"><span className="mono">{n.app}</span><span className="mono">{n.time}</span></p><b>{n.t}</b><p>{n.b}</p></div>
+                  </div>
+                ))}
+              </div>
+              <span className="sg_home" />
             </div>
           </div>
         </div>
