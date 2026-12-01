@@ -8,8 +8,9 @@
 .sg_grad{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(180deg,var(--map,#151513) 0%,rgba(21,21,19,0) 16%,rgba(21,21,19,0) 84%,var(--map,#151513) 100%),
   linear-gradient(90deg,var(--map,#151513) 0%,rgba(21,21,19,.9) 26%,rgba(21,21,19,.35) 44%,rgba(21,21,19,0) 60%)}
-.sg_fg{position:relative;z-index:1;padding-top:clamp(140px,16vw,240px)}
-.sg_copy{max-width:30rem}
+.sg_fg{position:relative;z-index:1}
+.sg .sg_copy{padding-top:clamp(140px,16vw,240px)} /* on the copy, not .wrap: the page's .wrap padding rule wins over a class-only selector */
+.sg .sg_copy{max-width:30rem}
 .sg_h{margin:0 0 16px}
 .sg_lede{font-size:15px;line-height:1.55;color:var(--muted-d,#9B978E);max-width:26rem;margin:0}
 .sg_steps{margin-top:clamp(40px,6vw,80px)}
