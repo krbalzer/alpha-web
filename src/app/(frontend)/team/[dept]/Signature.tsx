@@ -32,8 +32,10 @@ const TEAM_KEYS = ['hr', 'fin', 'it', 'mkt', 'legal', 'uni']
 const TEAM_T: Record<string, string> = { hr: 'HR', fin: 'Finance', it: 'IT', mkt: 'Marketing', legal: 'Compliance', uni: 'University' }
 const TEAMS: Record<string, V3> = Object.fromEntries(TEAM_KEYS.map((k, i) => { const a = (i / TEAM_KEYS.length) * Math.PI * 2; return [k, [C[0] + Math.cos(a) * 21, C[1] + Math.sin(a) * 21, 12]] }))
 
-// Draft lines, from the Dec 1 2026 call with Jeff Peel: talent, IT, compliance, training, payroll
-const STEPS = [
+// Draft lines, from the Dec 1 2026 call with Jeff Peel: performance, talent, IT, compliance, training, payroll.
+// A step with no `to` starts at Ops and goes into the practice (Ops acting first).
+const STEPS: { room: string; to: string[]; t: string; r: string }[] = [
+  { room: 'desk', to: [], t: 'Rebooking dips for a month.', r: 'Ops sees it in the numbers and brings you a plan before it becomes a problem.' },
   { room: 'brk', to: ['hr'], t: 'A provider gives notice.', r: 'Ops loops in HR. The search starts while you stay with your patients.' },
   { room: 'desk', to: ['it'], t: 'The front desk system goes down.', r: 'IT picks it up. You never call a vendor.' },
   { room: 'back', to: ['legal'], t: 'A compliance question lands.', r: 'It goes to the people who handle it, and comes back worked through with you.' },
@@ -99,13 +101,15 @@ function OpsNetwork() {
 
   const s = STEPS[on]
   const r = ROOMS[s.room], rc: V3 = [r.x + r.w / 2, r.y + r.h / 2, 0]
-  const route = (k: string) => [rc, [rc[0], rc[1], 5] as V3, FIELD, TEAMS[k]].map((p, i) => (i ? 'L' : 'M') + P(p).map((n) => n.toFixed(1)).join(' ')).join(' ')
+  const up: V3 = [rc[0], rc[1], 5]
+  const line = (ps: V3[]) => ps.map((p, i) => (i ? 'L' : 'M') + P(p).map((n) => n.toFixed(1)).join(' ')).join(' ')
+  const route = (k: string) => [rc, up, FIELD, TEAMS[k]].map((p, i) => (i ? 'L' : 'M') + P(p).map((n) => n.toFixed(1)).join(' ')).join(' ')
   const [fx, fy] = P(FIELD)
   const [px, py] = P(rc)
 
   return (
     <section className="sg sg_ops">
-      <div className="sg_bg" ref={stage} aria-hidden="true">
+      <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label={s.t + ' ' + s.r}>
             <defs>
               <radialGradient id="sg_fade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 46}><stop offset="40%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
@@ -126,6 +130,7 @@ function OpsNetwork() {
             {/* this request, redrawn each step */}
             <g key={on} className="sg_live">
               {s.to.map((k, i) => <path key={k} className="sg_path" style={{ animationDelay: i * 0.25 + 's' }} pathLength={1} d={route(k)} />)}
+              {s.to.length ? null : <><path className="sg_path" pathLength={1} d={line([FIELD, up, rc])} /><circle className="sg_hit" cx={fx} cy={fy} r={34} /></>}
               {s.to.map((k) => { const [x, y] = P(TEAMS[k]); return <circle key={k} className="sg_hit" cx={x} cy={y} r={22} /> })}
               <circle className="sg_ping" cx={px} cy={py} r={4.5} />
             </g>
@@ -136,12 +141,12 @@ function OpsNetwork() {
           </svg>
         <div className="sg_grad" />
         <p className="mono sg_now"><span>{String(on + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}</span><span>{s.t}</span></p>
-      </div>
+      </div></div>
       <div className="wrap sg_fg">
         <div className="sg_copy">
           <p className="eyebrow">Working with Operations</p>
-          <h2 className="display h2 sg_h">You make one call.</h2>
-          <p className="sg_lede">Ops is your line into the rest of Alpha. Here’s what happens on the other end.</p>
+          <h2 className="display h2 sg_h">The nervous system of your practice.</h2>
+          <p className="sg_lede">Ops connects your practice to everything Alpha has. When something comes up, it reaches the right team. When the numbers move, we bring it to you first.</p>
           <div className="sg_steps">
             {STEPS.map((x, i) => (
               <div key={i} data-i={i} ref={(el) => { refs.current[i] = el }} className={'sg_step' + (i === on ? ' is-on' : '')}>
