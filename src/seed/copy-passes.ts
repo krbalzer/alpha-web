@@ -767,7 +767,58 @@ async function refinedYears(p: Payload) {
   await p.update({ collection: 'brands', id: b.id, overrideAccess: true, data: { stats: st } as never })
 }
 
+/**
+ * Ops department pages (Operations, IT, Integrations), from the Dec 1 2026 call with Jeff Peel (COO).
+ * Lines: Jeff's words, filler removed. Timeline in percent of the journey (LOI 33.3, Closed 43.75, Integrated 76.1, Ongoing 89).
+ * Applies only while the department still shows its Webflow-era line, so a later CMS edit wins.
+ */
+const DEPT_PASSES: { slug: string; was: (line: string) => boolean; line: string; start: number; end: number; phases: string[] }[] = [
+  {
+    slug: 'operations', was: (l) => l.startsWith('Ensuring seamless and efficient processes'),
+    line: 'The nervous system and connective tissue between your practice and Alpha.', // Jeff: "the nervous system connective tissue between your practice and Alpha"
+    start: 43.75, end: 101,
+    phases: [
+      'Not involved yet.',
+      'Not involved yet. You meet our COO and he meets your management team before close.',
+      'Your field operations team becomes your point of contact. Payroll, bills and vendor payments move to us.',
+      'Performance, team, compliance and training. Anything inside your four walls has someone behind it.',
+    ],
+  },
+  {
+    slug: 'it', was: (l) => !l.trim(),
+    line: 'We simplify and solve tech so it’s a better team and patient experience.', // Jeff: "simplify and solve tech so that it's a better team and patient experience"
+    start: 40, end: 101,
+    phases: [
+      'Not involved yet.',
+      'About 30 days before close, we plan your switchover with Integrations.',
+      'Your systems move over in your first 72 hours as a partner. Then your team learns them.',
+      'We own the stack: configuration, security, new tech and the outside IT firms.',
+    ],
+  },
+  {
+    slug: 'integrations', was: (l) => l.startsWith('Ensuring the seamless transition'),
+    line: 'Integrating new partners, new initiatives and new strategies across the network.', // Jeff, verbatim
+    start: 33.3, end: 101,
+    phases: [
+      'Not involved yet.',
+      'From LOI, we build your onboarding plan and line up every Alpha team for close.',
+      'We run your onboarding task by task until your brand is fully part of Alpha.',
+      'New initiatives and strategies roll out across the network through us.',
+    ],
+  },
+]
+
+async function deptPasses(p: Payload) {
+  for (const x of DEPT_PASSES) {
+    const d = (await p.find({ collection: 'departments', where: { slug: { equals: x.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (!d || !x.was(d.line || '')) continue
+    await p.update({ collection: 'departments', id: d.id, overrideAccess: true, data: { line: x.line, timeline: { start: x.start, end: x.end, phases: x.phases.map((line) => ({ line })) } } as never })
+    p.logger.info(`copy: department ${x.slug} updated`)
+  }
+}
+
 export async function applyCopyPasses(p: Payload) {
+  await deptPasses(p)
   await refinedYears(p)
   await refinedWhyV3(p)
   await lcmFounders(p)

@@ -149,6 +149,13 @@ def dept_markup(b):
     for sec, cond in (('WHAT COMES OFF YOUR PLATE', 'hasPlate'), ('WHAT WE RUN', 'hasScope'), ('FIRST 90 DAYS', 'hasNinety'), ('EVERY BRAND', 'hasGrid'), ('FAQ', 'hasFaq')):
         b = gate(b, sec, cond)
     b = rep(b, '<a class="btn" href="#work">See the work</a>', '<sc-if value="{{ hasGrid }}"><a class="btn" href="#work">See the work</a></sc-if>')
+    # section framing per department (Marketing's lines are the defaults, lib/content/departments.ts)
+    b = rep(b, 'What comes off<br>your plate</h2>', '{{ d.plateH1 }}<br>{{ d.plateH2 }}</h2><sc-if value="{{ d.plateP }}"><p class="body plate_p">{{ d.plateP }}</p></sc-if>')
+    b = rep(b, '<div class="plate_h mono"><span>You stop</span><span>You get</span></div>', '<div class="plate_h mono"><span>{{ d.plateA }}</span><span>{{ d.plateB }}</span></div>')
+    b = rep(b, 'Everything customer-facing. You keep the final say.', '{{ d.scopeH }}')
+    b = rep(b, 'Every line below has an owner. We run it, you approve what goes out under your name.', '{{ d.scopeP }}')
+    b = rep(b, '<span>You approve</span>', '<span>{{ d.scopeYou }}</span>')
+    b = rep(b, 'From the week you close, for as long as you&#39;re a partner. ', '{{ d.tlLede }} ')
     return qualifier_markup(b)
 
 
@@ -156,6 +163,7 @@ def dept_engine(e):
     e = qualifier_engine(e)
     e = rep(e, "const sel = D.partners[s.sel == null ? 1 : s.sel]", "const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k']")
     e = rep(e, "d: Object.assign({}, d, {", "hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,\n      focusHref: '/team/' + focus,\n      d: Object.assign({}, d, {")
+    e = rep(e, "youLabel: x.you ? 'You approve' : 'Handled for you'", "youLabel: x.you ? d.scopeYou : 'Handled for you'")
     e = rep(e, "team: D.team,", "team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })),")
     e = rep(e, "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line })),",
             "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug })),")
@@ -1392,7 +1400,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, css=IMG_CSS),
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, css=IMG_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'),
     'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, css=IMG_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),

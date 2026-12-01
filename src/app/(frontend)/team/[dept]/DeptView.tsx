@@ -34,7 +34,7 @@ export default function DeptView(props: any) {
 <div className="wrap">
 <div className="tlx_head">
 <div><p className="eyebrow" style={{"color": "#9B978E"} as React.CSSProperties}>The network</p><h2 className="display h2">When you&#39;ll work<br />with {v.d.name}</h2></div>
-<p className="lede" style={{"margin": "0"} as React.CSSProperties}>From the week you close, for as long as you&#39;re a partner. Here&#39;s where {v.d.name} sits alongside every other team. Tap any team to see its part.</p>
+<p className="lede" style={{"margin": "0"} as React.CSSProperties}>{v.d.tlLede} Here&#39;s where {v.d.name} sits alongside every other team. Tap any team to see its part.</p>
 </div>
 <div className={v.tlCls}>
 <div className="tl_rows" style={{"height": `${v.tlH}px`} as React.CSSProperties}>
@@ -55,9 +55,9 @@ export default function DeptView(props: any) {
 {/* ============ WHAT COMES OFF YOUR PLATE ============ */}{v.hasPlate ? (<>
 <section className="sec">
 <div className="wrap">
-<h2 className="display h2" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}>What comes off<br />your plate</h2>
+<h2 className="display h2" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}>{v.d.plateH1}<br />{v.d.plateH2}</h2>{v.d.plateP ? (<><p className="body plate_p">{v.d.plateP}</p></>) : null}
 <div className="plate">
-<div className="plate_h mono"><span>You stop</span><span>You get</span></div>
+<div className="plate_h mono"><span>{v.d.plateA}</span><span>{v.d.plateB}</span></div>
 {(v.d.plate || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><div className="plate_r"><s>{p.stop}</s><b>{p.get}</b></div></React.Fragment>))}
 </div>
 </div>
@@ -67,9 +67,9 @@ export default function DeptView(props: any) {
 {/* ============ WHAT WE RUN ============ */}{v.hasScope ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
-<div className="split_head"><div><p className="eyebrow">What {v.d.name} runs</p><h2 className="h3">Everything customer-facing. You keep the final say.</h2></div><p className="body" style={{"margin": "0", "maxWidth": "24rem"} as React.CSSProperties}>Every line below has an owner. We run it, you approve what goes out under your name.</p></div>
+<div className="split_head"><div><p className="eyebrow">What {v.d.name} runs</p><h2 className="h3">{v.d.scopeH}</h2></div><p className="body" style={{"margin": "0", "maxWidth": "24rem"} as React.CSSProperties}>{v.d.scopeP}</p></div>
 <div className="scope">
-<div className="scope_h mono"><span>Area</span><span>What that means</span><span>We run</span><span>You approve</span></div>
+<div className="scope_h mono"><span>Area</span><span>What that means</span><span>We run</span><span>{v.d.scopeYou}</span></div>
 {(v.d.scope || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="scope_r"><b>{s.a}</b><span>{s.d}</span><i className="dot on" aria-label="Alpha runs"></i><i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}
 </div>
 </div>

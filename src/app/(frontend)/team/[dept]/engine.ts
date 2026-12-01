@@ -34,7 +34,7 @@ export class DeptEngine extends DCLogic {
     return {
       hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,
       focusHref: '/team/' + focus,
-      d: Object.assign({}, d, { scope: d.scope.map((x) => ({ a: x.a, d: x.d, you: 'dot ' + (x.you ? 'on' : 'off'), youLabel: x.you ? 'You approve' : 'Handled for you' })) }), team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })), marks: D.marks, bars, tlH: D.depts.length * ROW - 10,
+      d: Object.assign({}, d, { scope: d.scope.map((x) => ({ a: x.a, d: x.d, you: 'dot ' + (x.you ? 'on' : 'off'), youLabel: x.you ? d.scopeYou : 'Handled for you' })) }), team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })), marks: D.marks, bars, tlH: D.depts.length * ROW - 10,
       setTl: (el) => { if (!el || this.io || typeof IntersectionObserver === 'undefined') return; this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { set({ tlOn: true }); this.io.disconnect(); } }, { threshold: .2 }); this.io.observe(el); },
       tlCls: 'tl' + (on ? ' is-on' : ''),
       phases: fd.ph.map((t, i) => ({ k: keys[i], t, cls: 'ph4' + (t.indexOf('Not involved') === 0 ? '' : ' live') })),
