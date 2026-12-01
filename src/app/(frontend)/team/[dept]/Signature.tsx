@@ -11,6 +11,7 @@ export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
+  if (slug === 'finance') return <MonthClose />
   if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
   return null
 }
@@ -434,6 +435,69 @@ function PartnerFit() {
             <blockquote>“I like it that they’re straight shooters.”</blockquote>
             <figcaption className="mono">Becky McDonald / Co-founder, Privé</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- Finance: the month, closing itself ----------
+ * A ledger that posts and settles as you scroll, then folds into one page for the owner.
+ * Every figure is SAMPLE data, labelled on the page. Who pays what, what partners receive and when the books close
+ * are for Henry to confirm (Open Questions #42). */
+
+const LEDGER: { d: number; t: string; a: string; s: string }[] = [
+  { d: 1, t: 'Rent', a: '12,400', s: 'Paid' },
+  { d: 3, t: 'Supplier order', a: '8,950', s: 'Paid' },
+  { d: 8, t: 'Software', a: '1,240', s: 'Paid' },
+  { d: 12, t: 'Equipment lease', a: '3,600', s: 'Paid' },
+  { d: 15, t: 'Payroll', a: '46,800', s: 'Run' },
+  { d: 19, t: 'Utilities', a: '780', s: 'Paid' },
+  { d: 24, t: 'Equipment service', a: '650', s: 'Paid' },
+  { d: 30, t: 'Payroll', a: '47,100', s: 'Run' },
+  { d: 30, t: 'Bank accounts', a: '', s: 'Reconciled' },
+]
+
+function MonthClose() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const day = Math.max(1, Math.min(30, Math.round((p / 80) * 30)))
+  const closed = p >= 84
+  const rows = LEDGER.filter((r) => r.d <= day)
+
+  return (
+    <section className="sg sg_fn" ref={sec}>
+      <div className="sg_fnpin">
+        <div className="wrap sg_fnin">
+          <div className="sg_fncopy">
+            <p className="eyebrow">Working with Finance</p>
+            <h2 className="display h2 sg_h">The month closes. You get one page.</h2>
+            <p className="sg_lede">Finance posts, pays and reconciles the month, then hands you the numbers that matter. You run the practice. The books are already done.</p>
+            <div className="sg_fnday"><span className="mono">{closed ? 'Month closed' : 'Day'}</span><b>{closed ? '✓' : String(day).padStart(2, '0')}<em>{closed ? '' : ' / 30'}</em></b></div>
+            <p className="mono sg_icnote">Sample month. Every figure is made up.</p>
+          </div>
+          <div className="sg_paper" role="img" aria-label={closed ? 'Example one-page monthly readout' : `Example ledger, day ${day} of the month`}>
+            <div className={'sg_led' + (closed ? ' is-out' : '')}>
+              <div className="sg_lh mono"><span>Harbor Skin Co.</span><span>Ledger / Example</span></div>
+              <div className="sg_lcol mono"><span>Day</span><span>Item</span><span>Amount</span><span /></div>
+              {rows.map((r, i) => (
+                <div key={i} className="sg_lr">
+                  <span className="mono">{String(r.d).padStart(2, '0')}</span>
+                  <b>{r.t}</b>
+                  <span className="mono">{r.a ? '$' + r.a : ''}</span>
+                  <em className={'sg_stamp is-' + r.s.toLowerCase()}>{r.s}</em>
+                </div>
+              ))}
+              {Array.from({ length: Math.max(0, LEDGER.length - rows.length) }, (_, i) => <div key={'e' + i} className="sg_lr is-empty" />)}
+            </div>
+            <div className={'sg_page' + (closed ? ' is-in' : '')}>
+              <div className="sg_lh mono"><span>Harbor Skin Co.</span><span>Your month / Example</span></div>
+              <b className="sg_pgt">One page, every month.</b>
+              <div className="sg_kpi"><span className="mono">Revenue</span><div className="sg_bars"><i style={{ width: '78%' }} /><i className="is-now" style={{ width: '86%' }} /></div><em className="mono">Up on last month</em></div>
+              <div className="sg_kpi"><span className="mono">Expenses</span><div className="sg_bars"><i style={{ width: '52%' }} /><i className="is-now" style={{ width: '50%' }} /></div><em className="mono">Holding steady</em></div>
+              <div className="sg_kpi"><span className="mono">Payroll</span><div className="sg_bars"><i style={{ width: '40%' }} /><i className="is-now" style={{ width: '41%' }} /></div><em className="mono">In line with revenue</em></div>
+              <div className="sg_pgf mono"><span>✓ Every bill paid</span><span>✓ Books reconciled</span><span><i className="sg_lg" /> Last month <i className="sg_lg is-now" /> This month</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
