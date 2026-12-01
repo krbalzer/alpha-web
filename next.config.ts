@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
       { pathname: '/since-alpha/**' },
     ],
   },
+  // vercel.app addresses stay out of search so they never compete with partnerwithalpha.com
+  async headers() {
+    return [{ source: '/:path*', has: [{ type: 'host', value: '(?<host>.*\\.vercel\\.app)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Analytics } from '@/components/site/Analytics'
 import { Footer } from '@/components/site/Footer'
 import { LinkCatcher } from '@/components/site/LinkCatcher'
 import { Menu } from '@/components/site/Menu'
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Menu />
           <Motion />
           <LinkCatcher />
+          <Analytics />
         </SiteProvider>
       </body>
     </html>

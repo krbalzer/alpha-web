@@ -1,4 +1,5 @@
 import { db } from '@/lib/data'
+import { leadCard, slack } from '@/lib/slack'
 
 const s = (v: unknown, n = 500) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const kind = body.kind === 'other' ? 'other' : 'partner'
   const answers = Object.fromEntries(Object.entries(body.answers || {}).slice(0, 10).map(([k, v]) => [s(k, 40), s(v, 80)]))
   const p = await db()
-  await p.create({
+  const lead = await p.create({
     collection: 'leads',
     overrideAccess: true,
     data: {
@@ -21,5 +22,7 @@ export async function POST(req: Request) {
       topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers, page: s(body.page, 200),
     },
   })
+  const c = leadCard({ id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers })
+  await slack('site', c.text, c.blocks)
   return Response.json({ ok: true })
 }
