@@ -156,7 +156,23 @@ def dept_markup(b):
     b = rep(b, 'Every line below has an owner. We run it, you approve what goes out under your name.', '{{ d.scopeP }}')
     b = rep(b, '<span>You approve</span>', '<span>{{ d.scopeYou }}</span>')
     b = rep(b, 'From the week you close, for as long as you&#39;re a partner. ', '{{ d.tlLede }} ')
+    # bespoke departments (Operations): what every partner gets, what's shaped to them, and a hands-on / hands-off dial
+    i = b.index('<div class="scope">'); k = b.index('</sc-for>\n</div>', i) + len('</sc-for>\n</div>')
+    b = b[:i] + ('<sc-if value="{{ hasDial }}">'
+                 '<div class="dial"><span class="mono dial_k">How involved do you want to be?</span><div class="dial_b" role="group" aria-label="How involved do you want to be">'
+                 '<sc-for list="{{ dialBtns }}" as="m" hint-placeholder-count="3"><button class="{{ m.cls }}" onClick="{{ m.go }}" aria-pressed="{{ m.on }}">{{ m.t }}</button></sc-for></div></div>'
+                 '<sc-for list="{{ dialGroups }}" as="g" hint-placeholder-count="2"><div class="dg"><p class="mono dg_h"><span>{{ g.h }}</span><span>{{ g.k }}</span></p>'
+                 '<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="5"><div class="dg_r"><b>{{ r.a }}</b><span>{{ r.d }}</span><em class="{{ r.cls }}">{{ r.who }}</em></div></sc-for></div></sc-for>'
+                 '<sc-if value="{{ hasQuote }}"><figure class="dq"><blockquote>{{ d.quote.q }}</blockquote><figcaption class="mono">{{ d.quote.who }}</figcaption></figure></sc-if>'
+                 '</sc-if><sc-if value="{{ noDial }}">' + b[i:k] + '</sc-if>') + b[k:]
     return qualifier_markup(b)
+
+
+def dept_jsx(j):
+    # signature module per department (Signature.tsx), right after the timeline
+    m = '{/* ============ WHAT COMES OFF YOUR PLATE ============ */}'
+    assert j.count(m) == 1
+    return j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
 
 
 def dept_engine(e):
@@ -164,6 +180,8 @@ def dept_engine(e):
     e = rep(e, "const sel = D.partners[s.sel == null ? 1 : s.sel]", "const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k']")
     e = rep(e, "d: Object.assign({}, d, {", "hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,\n      focusHref: '/team/' + focus,\n      d: Object.assign({}, d, {")
     e = rep(e, "youLabel: x.you ? 'You approve' : 'Handled for you'", "youLabel: x.you ? d.scopeYou : 'Handled for you'")
+    e = rep(e, "hasScope: d.scope.length > 0,", "hasScope: d.scope.length > 0 || !!d.dial, hasDial: !!d.dial, noDial: !d.dial, hasQuote: !!d.quote,\n      dialBtns: DIAL.map((t, i) => ({ t, cls: 'dial_o' + (mode === i ? ' is-on' : ''), on: mode === i ? 'true' : 'false', go: () => set({ mode: i }) })),\n      dialGroups: d.dial ? [{ h: 'Every partner gets', k: 'Always', rows: d.dial.fixed.map((x) => ({ a: x.a, d: x.d, who: '', cls: 'dg_w is-fix' })) }, { h: 'Shaped to you', k: DIAL[mode], rows: d.dial.shaped.map((x) => ({ a: x.a, d: x.d, who: WHO[x.who[mode]], cls: 'dg_w is-' + x.who[mode] })) }] : [],")
+    e = rep(e, "    return {\n      hasPlate:", "    const DIAL = ['Hands-on', 'Shared', 'Hands-off'], WHO = { you: 'You lead', both: 'Together', us: 'We lead' }, mode = s.mode ?? 1;\n    return {\n      hasPlate:")
     e = rep(e, "team: D.team,", "team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })),")
     e = rep(e, "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line })),",
             "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug })),")
@@ -1400,7 +1418,21 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, css=IMG_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'),
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=dept_jsx, imports="import { Signature } from './Signature'\n", css=IMG_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
+              + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
+              '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
+              '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
+              '.dial_o{height:32px;padding:0 16px;border:0;border-radius:999px;background:none;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:var(--ink);transition:background .3s var(--ease),color .3s var(--ease)}\n'
+              '.dial_o.is-on{background:var(--ink);color:#fff}\n'
+              '.dg{border-top:1px solid var(--ink);margin-bottom:36px}\n'
+              '.dg_h{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 0 10px;border-bottom:1px solid var(--line);margin:0}\n'
+              '.dg_r{display:grid;grid-template-columns:220px minmax(0,1fr) 110px;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}\n'
+              '.dg_r b{font-family:var(--h3);font-weight:700;font-size:16px}\n.dg_r span{font-size:14px;color:#2E2C28;line-height:1.45}\n'
+              '.dg_w{justify-self:end;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;transition:color .3s var(--ease)}\n'
+              '.dg_w.is-fix{color:var(--muted)}\n.dg_w.is-you{color:var(--ink)}\n.dg_w.is-both{color:#8A6A2E}\n.dg_w.is-us{color:var(--ink);text-decoration:underline;text-underline-offset:4px}\n'
+              '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
+              '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
+              '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
     'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, css=IMG_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),

@@ -31,8 +31,11 @@ export class DeptEngine extends DCLogic {
     const stat = { r: 'Relaunched', p: 'In production', k: 'Brand kept' };
     const qs = s.q ?? 0, ans = s.ans || {}, isDone = qs >= 5, isContact = qs === 4, qq = D.Q[Math.min(qs, 3)];
     const answered = isContact || !!ans[qq.key];
+    const DIAL = ['Hands-on', 'Shared', 'Hands-off'], WHO = { you: 'You lead', both: 'Together', us: 'We lead' }, mode = s.mode ?? 1;
     return {
-      hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,
+      hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0 || !!d.dial, hasDial: !!d.dial, noDial: !d.dial, hasQuote: !!d.quote,
+      dialBtns: DIAL.map((t, i) => ({ t, cls: 'dial_o' + (mode === i ? ' is-on' : ''), on: mode === i ? 'true' : 'false', go: () => set({ mode: i }) })),
+      dialGroups: d.dial ? [{ h: 'Every partner gets', k: 'Always', rows: d.dial.fixed.map((x) => ({ a: x.a, d: x.d, who: '', cls: 'dg_w is-fix' })) }, { h: 'Shaped to you', k: DIAL[mode], rows: d.dial.shaped.map((x) => ({ a: x.a, d: x.d, who: WHO[x.who[mode]], cls: 'dg_w is-' + x.who[mode] })) }] : [], hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,
       focusHref: '/team/' + focus,
       d: Object.assign({}, d, { scope: d.scope.map((x) => ({ a: x.a, d: x.d, you: 'dot ' + (x.you ? 'on' : 'off'), youLabel: x.you ? d.scopeYou : 'Handled for you' })) }), team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })), marks: D.marks, bars, tlH: D.depts.length * ROW - 10,
       setTl: (el) => { if (!el || this.io || typeof IntersectionObserver === 'undefined') return; this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { set({ tlOn: true }); this.io.disconnect(); } }, { threshold: .2 }); this.io.observe(el); },

@@ -9,6 +9,10 @@ export type DeptExtra = {
   plateH?: [string, string]; plateP?: string; plateCols?: [string, string]
   scopeH?: string; scopeP?: string; scopeYou?: string
   tlLede?: string
+  /** Bespoke departments: what every partner gets, and what shifts with the hands-on / shared / hands-off dial. Replaces scope. */
+  dial?: { fixed: { a: string; d: string }[]; shaped: { a: string; d: string; who: ('you' | 'both' | 'us')[] }[] }
+  /** One verbatim partner line, with its source in a comment */
+  quote?: { q: string; who: string }
   stats?: { n: string; l: string }[]
   plate?: { stop: string; get: string }[]
   scope?: { a: string; d: string; you: boolean }[]
@@ -47,29 +51,49 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // Ops pages: drafted from the Dec 1 2026 call with Jeff Peel (COO). Lines marked "Jeff" are his words, filler removed.
   operations: {
-    plateH: ['What we', 'can carry'], plateCols: ['You used to', 'Now'],
-    plateP: 'Every deal sets this differently. Some owners hand over almost everything, some keep a lot. You decide.',
+    plateH: ['What you can', 'hand off'], plateCols: ['On your own', 'With Operations'],
+    plateP: 'As much or as little as you want. This is what’s on the table.',
     plate: [
-      { stop: 'Running payroll', get: 'Payroll runs without you' },
-      { stop: 'Paying every bill', get: 'Bills get paid' },
-      { stop: 'Negotiating vendor contracts', get: 'You still pick your vendors. We negotiate and pay them' },
-      { stop: 'The big financial headaches', get: 'Someone else’s job now' },
+      { stop: 'Running the business on gut feel', get: 'Utilization, revenue per visit and rebook, in front of you' },
+      { stop: 'Being the answer to every question', get: 'A field team that knows your practice and pulls in the rest of Alpha' },
+      { stop: 'Planning growth on your own', get: 'A plan built from what’s working across the network' },
+      { stop: 'Working out compliance and legal alone', get: 'Policies and questions worked through with you' },
+      { stop: 'Training every hire from scratch', get: 'Alpha University for your providers and staff' },
+      { stop: 'Payroll, bills and vendor contracts', get: 'Handled. You still pick your vendors' },
     ],
-    scopeH: 'Everything inside your four walls has someone behind it.',
-    scopeP: 'Some of it we run. Some of it we make easier. Where the line sits is part of your deal.',
-    scopeYou: 'Your call',
-    scope: [
-      { a: 'Performance', d: 'Readouts in plain terms. Are the books full, are your providers happy, is revenue growing.', you: false },
-      { a: 'Team and talent', d: 'Support hiring and keeping the people who make the practice yours.', you: true },
-      { a: 'Communications', d: 'Who hears what from Alpha, and when.', you: true },
-      { a: 'Compliance and legal', d: 'Policies, contracts and regulatory questions, worked through with you.', you: false },
-      { a: 'Training and development', d: 'Alpha University for your providers and staff.', you: true },
-      { a: 'Back office', d: 'Payroll, bills and vendor payments.', you: false },
-    ],
+    scopeH: 'Your four walls, with a network behind them.',
+    scopeP: 'Some of this every partner gets. The rest we shape around how involved you want to be.',
+    dial: {
+      fixed: [
+        { a: 'Your field team', d: 'Your liaison into Alpha for anything inside your four walls.' },
+        { a: 'Readouts', d: 'Plain answers. Are the books full, are your providers happy, is revenue growing.' },
+        { a: 'The network', d: 'What’s working across every partner, brought to yours.' },
+        { a: 'Compliance and legal', d: 'Policies, contracts and regulatory questions, worked through with you.' },
+        { a: 'Alpha University', d: 'Training and development for your providers and staff.' },
+        { a: 'Back office', d: 'Payroll, bills, vendor contracts and payments.' },
+      ],
+      shaped: [
+        { a: 'Day to day', d: 'Running the practice week to week.', who: ['you', 'both', 'us'] },
+        { a: 'Growth', d: 'Where to go next: providers, treatments, equipment, locations.', who: ['you', 'both', 'us'] },
+        { a: 'Team and hiring', d: 'Finding and keeping the people who make the practice yours.', who: ['you', 'both', 'us'] },
+        { a: 'Communications', d: 'Who hears what, and when.', who: ['you', 'both', 'both'] },
+        { a: 'Vendors', d: 'Who you work with. We can negotiate and pay either way.', who: ['you', 'you', 'both'] },
+      ],
+    },
+    // Becky McDonald, Privé (pk 00:21:58); opening "And then for me personally," trimmed
+    quote: { q: '“What it means for me operationally is to have a support system for my role, which I have not had in fourteen years.”', who: 'Becky McDonald / Co-founder, Privé' },
     faq: [
       { q: 'How much will you take off my plate?', a: 'As much as you want to hand over. Some owners keep a lot, some hand over almost everything. It’s part of the deal you make, not a policy.' },
+      { q: 'Will I still be involved in the business?', a: 'As much as you want to be. Some owners stay in every decision, some step back. Your deal sets it.' },
+      { q: 'Who do I call when something comes up?', a: 'Your field operations team. They’re the liaison for anything inside your four walls, and they bring in whoever else at Alpha you need.' },
+      { q: 'When do I meet the operations team?', a: 'You meet our COO before close, and he meets your management team. Your field team takes over at close.' },
+      { q: 'Are you going to change what already works?', a: 'No. Partnerships are built around how your practice already runs. What changes is what’s behind it.' },
       { q: 'Do I get to keep the things that make us us?', a: 'The charity event, the vendor your team loves, the way you order supplies. Tell us early which ones matter. Those details keep a culture intact, and we’d rather protect them than find out about them later.' },
-      { q: 'How will I know how we’re doing?', a: 'Plain readouts. Most owners want three answers: are my books full, are my providers happy, is my revenue growing. We start there and go deeper when you want to.' },
+      { q: 'How will I know how we’re doing?', a: 'Plain readouts. Most owners want three answers: are my books full, are my providers happy, is my revenue growing. We start there, then get into utilization, revenue per visit and rebook when you want to.' },
+      { q: 'What if I want to add a provider, a laser or a location?', a: 'Bring it to your field team. We look at it with you, using what’s worked across the network, and help make it happen.' },
+      { q: 'What happens to my vendors?', a: 'You still choose who you work with. We negotiate the contracts and pay the bills.' },
+      { q: 'Who runs payroll and pays the bills?', a: 'We do, from close.' },
+      { q: 'Do you handle compliance?', a: 'With you. Policies, contracts and regulatory questions are part of what Operations covers.' },
     ],
   },
   it: {

@@ -78,6 +78,7 @@ export const getDept = cache(async (slug: string) => {
       scopeH: x.scopeH || 'Everything customer-facing. You keep the final say.',
       scopeP: x.scopeP || 'Every line below has an owner. We run it, you approve what goes out under your name.',
       scopeYou: x.scopeYou || 'You approve',
+      dial: x.dial || null, quote: x.quote || null,
       tlLede: x.tlLede || 'From the week you close, for as long as you’re a partner.',
       owns: (dep.owns || []).map((o) => o.item || '').filter(Boolean) },
     partners: x.partners || [], team, faq: x.faq || [],

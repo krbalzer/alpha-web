@@ -343,4 +343,24 @@
 .pg-dept .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pg-dept .tp_i,.pg-dept .tm_img,.pg-dept .o2_img,.pg-dept .face,.pg-dept .ph_cut{position:relative;overflow:hidden}
 .pg-dept .plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}
+.pg-dept .dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}
+.pg-dept .dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pg-dept .dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}
+.pg-dept .dial_o{height:32px;padding:0 16px;border:0;border-radius:999px;background:none;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:var(--ink);transition:background .3s var(--ease),color .3s var(--ease)}
+.pg-dept .dial_o.is-on{background:var(--ink);color:#fff}
+.pg-dept .dg{border-top:1px solid var(--ink);margin-bottom:36px}
+.pg-dept .dg_h{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 0 10px;border-bottom:1px solid var(--line);margin:0}
+.pg-dept .dg_r{display:grid;grid-template-columns:220px minmax(0,1fr) 110px;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.pg-dept .dg_r b{font-family:var(--h3);font-weight:700;font-size:16px}
+.pg-dept .dg_r span{font-size:14px;color:#2E2C28;line-height:1.45}
+.pg-dept .dg_w{justify-self:end;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;transition:color .3s var(--ease)}
+.pg-dept .dg_w.is-fix{color:var(--muted)}
+.pg-dept .dg_w.is-you{color:var(--ink)}
+.pg-dept .dg_w.is-both{color:#8A6A2E}
+.pg-dept .dg_w.is-us{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.pg-dept .dq{margin:56px 0 0;max-width:44rem}
+.pg-dept .dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}
+.pg-dept .dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.pg-dept .dg_r{grid-template-columns:1fr;gap:6px}
+.pg-dept .dg_w{justify-self:start}}
 
