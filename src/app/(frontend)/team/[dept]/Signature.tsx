@@ -9,6 +9,7 @@ import './signature.css'
 export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
+  if (slug === 'it') return <Switchover />
   return null
 }
 
@@ -183,23 +184,7 @@ const MSGS: Msg[] = [
 const MEMBERS: [string, boolean][] = [['JE', false], ['MR', false], ['IN', true], ['IT', true], ['HR', true], ['OP', true]]
 
 function IntegrationChannel() {
-  const sec = useRef<HTMLElement | null>(null)
-  const [p, setP] = useState(0)
-  useEffect(() => {
-    const el = sec.current
-    if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(100); return }
-    let raf = 0
-    const read = () => {
-      raf = 0
-      const r = el.getBoundingClientRect(), run = r.height - window.innerHeight
-      setP(Math.max(0, Math.min(100, (-r.top / Math.max(run, 1)) * 110 - 2)))
-    }
-    const on = () => { if (!raf) raf = requestAnimationFrame(read) }
-    read()
-    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
-    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
-  }, [])
+  const [sec, p] = useScrollProgress(110, 2)
   const shown = MSGS.filter((m) => p >= m.at)
   const next = MSGS.find((m) => p < m.at)
   const typing = next && next.alpha && next.at - p < 6 ? next.who : ''
@@ -241,6 +226,85 @@ function IntegrationChannel() {
               </div>
             </div>
             <p className="mono sg_wfoot"><span>{phase.t}</span><span>Message #harbor-skin-integration</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** 0-100 as a tall section scrolls past its pinned frame; `gain`/`lead` add a beat of hold at each end. */
+function useScrollProgress(gain = 110, lead = 2) {
+  const sec = useRef<HTMLElement | null>(null)
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    const el = sec.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(100); return }
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const r = el.getBoundingClientRect(), run = r.height - window.innerHeight
+      setP(Math.max(0, Math.min(100, (-r.top / Math.max(run, 1)) * gain - lead)))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [gain, lead])
+  return [sec, p] as const
+}
+
+/* ---------- IT: the 72-hour switchover ----------
+ * A departures board. About 30 days out the systems show Planned; then the clock runs Hour 0 to 72 and each one flips to Live.
+ * Facts from Jeff (Dec 1 2026): IT plans about 30 days before close, the switch happens in the first 72 hours,
+ * IT configures, engineers and deploys every system, security is part of it, outside IT firms report to IT.
+ * PLACEHOLDER systems and hours until IT confirms (Open Questions #39). */
+
+const SYS: { t: string; h: number }[] = [
+  { t: 'Accounts and email', h: 4 }, { t: 'Devices', h: 12 }, { t: 'Network and Wi-Fi', h: 20 },
+  { t: 'Security', h: 28 }, { t: 'Phones', h: 40 }, { t: 'Practice software', h: 56 },
+]
+const PRE = 18 // share of the scroll spent 30 days out, before the clock starts
+
+function Switchover() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const pre = p < PRE
+  const hour = pre ? 0 : Math.min(72, Math.round(((p - PRE) / (92 - PRE)) * 72))
+  const done = p >= 92
+  const st = (h: number) => (pre ? 'Planned' : hour >= h + 6 ? 'Live' : hour >= h ? 'Switching' : 'Planned')
+  const live = SYS.filter((s) => st(s.h) === 'Live').length
+  const cap = pre ? { k: 'About 30 days out', t: 'We plan your switchover with Integrations. Nothing changes for your team yet.' }
+    : done ? { k: 'Hour 72', t: 'Everything’s live. Your team learns the new systems. We own them from here.' }
+    : { k: 'Your first 72 hours', t: 'Your systems switch over one at a time, configured and deployed by us.' }
+
+  return (
+    <section className="sg sg_it" ref={sec}>
+      <div className="sg_itpin">
+        <div className="wrap sg_itin">
+          <div className="sg_itcopy">
+            <p className="eyebrow">Working with IT</p>
+            <h2 className="display h2 sg_h">Switched over in 72 hours.</h2>
+            <p className="sg_lede">IT configures, engineers and deploys every system across the network, security included. You don’t source anything or chase a vendor.</p>
+            <div className="sg_clock" aria-live="polite">
+              <span className="mono sg_ck">{pre ? 'T minus 30 days' : 'Hour'}</span>
+              <b className="sg_hr">{pre ? '−30' : String(hour).padStart(2, '0')}<em>{pre ? 'd' : ' / 72'}</em></b>
+              <p className="sg_cap"><span className="mono">{cap.k}</span>{cap.t}</p>
+            </div>
+          </div>
+          <div className="sg_dep" role="img" aria-label={`IT switchover board: ${live} of ${SYS.length} systems live`}>
+            <div className="sg_dh mono"><span>System</span><span>Owner</span><span>Status</span></div>
+            {SYS.map((s) => {
+              const v = st(s.h)
+              return (
+                <div key={s.t} className={'sg_dr is-' + v.toLowerCase()}>
+                  <b>{s.t}</b>
+                  <span className="mono">Alpha IT</span>
+                  <span className="sg_flap mono"><i key={v}>{v}</i></span>
+                </div>
+              )
+            })}
+            <div className="sg_df mono"><span>{live} / {SYS.length} live</span><span>Outside IT firms report to us</span></div>
           </div>
         </div>
       </div>

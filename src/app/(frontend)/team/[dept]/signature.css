@@ -109,3 +109,45 @@
 }
 /* the section after a signature (Integrations has no plate, so "What Integrations runs" follows directly) */
 .sg + section{padding-top:clamp(90px,10vw,150px)}
+
+/* IT: the 72-hour switchover. A departures board; the clock runs as you scroll */
+.sg_it{height:320vh;overflow:visible}
+.sg_itpin{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+.sg_itin{width:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,100px);align-items:center}
+.sg_clock{margin-top:clamp(28px,4vw,48px);border-top:1px solid rgba(232,228,218,.14);padding-top:18px}
+.sg_ck{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9B978E}
+.sg_hr{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(88px,11vw,168px);line-height:.85;letter-spacing:-.03em;margin:10px 0 18px;font-variant-numeric:tabular-nums;color:var(--paper,#E8E4DA)}
+.sg_hr em{font-style:normal;font-size:.22em;letter-spacing:0;color:#6E6A62;margin-left:.2em}
+.sg_cap{margin:0;font-size:15px;line-height:1.5;color:#B5B1A8;max-width:26rem}
+.sg_cap span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper,#E8E4DA);margin-bottom:6px}
+.sg_dep{border-top:2px solid var(--paper,#E8E4DA)}
+.sg_dh,.sg_dr,.sg_df{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) 130px;gap:16px;align-items:center}
+.sg_dh{padding:12px 0;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#6E6A62;border-bottom:1px solid rgba(232,228,218,.14)}
+.sg_dh span:last-child,.sg_dr .sg_flap{justify-self:end}
+.sg_dr{padding:18px 0;border-bottom:1px solid rgba(232,228,218,.1)}
+.sg_dr b{font-family:var(--h3);font-weight:700;font-size:clamp(17px,1.5vw,21px);color:#7A766E;transition:color .4s}
+.sg_dr > span.mono{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#6E6A62}
+.sg_flap{perspective:300px;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.sg_flap i{display:inline-block;min-width:96px;text-align:center;padding:6px 10px;font-style:normal;background:#22211E;color:#9B978E;border:1px solid rgba(232,228,218,.12);transform-origin:50% 0;animation:sg_flip .45s var(--ease,cubic-bezier(.22,.66,.16,1))}
+.sg_dr.is-switching b{color:#C9C5BC}
+.sg_dr.is-switching .sg_flap i{color:var(--paper,#E8E4DA);border-color:rgba(232,228,218,.5)}
+.sg_dr.is-live b{color:var(--paper,#E8E4DA)}
+.sg_dr.is-live .sg_flap i{background:var(--paper,#E8E4DA);color:var(--ink,#0E0E0D);border-color:var(--paper,#E8E4DA)}
+.sg_df{padding:14px 0 0;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#6E6A62}
+.sg_df span:first-child{color:var(--paper,#E8E4DA)}
+.sg_df span:last-child{grid-column:2 / span 2;justify-self:end}
+@keyframes sg_flip{0%{transform:rotateX(-90deg);opacity:.2}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sg_flap i{animation:none}}
+@media (max-width:860px){
+  .sg_it{height:280vh}
+  .sg_itin{grid-template-columns:1fr;gap:18px}
+  .sg_itcopy .sg_lede{display:none}
+  .sg_clock{margin-top:8px;padding-top:12px}
+  .sg_hr{font-size:72px;margin:6px 0 10px}
+  .sg_cap{font-size:13px}
+  .sg_dh,.sg_dr,.sg_df{grid-template-columns:minmax(0,1fr) 100px}
+  .sg_dh span:nth-child(2),.sg_dr > span:nth-child(2){display:none}
+  .sg_dr{padding:11px 0}
+  .sg_flap i{min-width:84px;padding:4px 8px}
+  .sg_df span:last-child{display:none}
+}
