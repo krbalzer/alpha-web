@@ -32,6 +32,6 @@ export function leadCard(origin: string, l: { id: number | string; kind: string;
   if (facts.length) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: facts.join('\n') } })
   if (l.message) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '>' + esc(l.message.slice(0, 600)).replace(/\n/g, '\n>') } })
   // A plain link, not a button: buttons need an interactivity endpoint, links don't
-  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `<${origin}/admin/collections/leads/${l.id}|Open lead →>` }] })
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: (l.kind === 'other' ? `<${origin}/admin/collections/leads/${l.id}|Open message →>` : `<${origin}/partnerships?lead=${l.id}|Open in Partnerships →>`) }] })
   return { text: `New lead: ${who}`, blocks }
 }
