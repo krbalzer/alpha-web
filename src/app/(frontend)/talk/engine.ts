@@ -2,6 +2,9 @@
 /* Generated from design/boards/Talk.dc.html by tools/port/port_pages.py. */
 import { DCLogic } from '@/lib/dc'
 
+// Page-open time for the spam guard (a person takes more than 3s to fill the form)
+const T0 = Date.now()
+
 export class TalkEngine extends DCLogic {
   
   send(kind, answers, ids, done) {
@@ -9,7 +12,7 @@ export class TalkEngine extends DCLogic {
     const email = v['f-email'] || v['o-e'];
     if (!email || !/.+@.+\..+/.test(email)) { this.setState({ err: 'Add an email so we can reply.' }); return; }
     this.setState({ busy: true, err: '' });
-    fetch('/talk/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, answers, fields: v, page: location.pathname }) })
+    fetch('/talk/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, answers, fields: v, page: location.pathname, hp: (document.getElementById('f-website') || {}).value || '', t: Date.now() - T0 }) })
       .then((r) => { if (!r.ok) throw new Error(); this.setState({ busy: false }); done(); })
       .catch(() => this.setState({ busy: false, err: 'That did not send. Please try again.' }));
   }
