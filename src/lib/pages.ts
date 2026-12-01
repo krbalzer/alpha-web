@@ -45,9 +45,17 @@ const getTeamAll = cache(async () => {
   return { depts, people }
 })
 
+/** Faces on a timeline bar: the department's live team from the CMS, leads first, four shown, then +N. */
+type Person = { dept: string; img: string; init: string }
+const facesOf = (people: Person[], slug: string) => {
+  const mine = people.filter((m) => m.dept === slug)
+  const f = mine.slice(0, 4).map((m) => ({ img: m.img, t: m.img ? '' : m.init, cls: '' }))
+  return mine.length > 4 ? f.concat([{ img: '', t: '+' + (mine.length - 4), cls: 'more' }]) : f
+}
+
 /** Timeline bars: every department but Leadership. */
-const bars = (depts: Department[]) => depts.filter((x) => x.slug !== 'leadership').map((x) => ({
-  slug: x.slug, name: x.name, l: x.timeline?.start ?? 0, r: x.timeline?.end ?? 101, line: x.line || '',
+const bars = (depts: Department[], people: Person[]) => depts.filter((x) => x.slug !== 'leadership').map((x) => ({
+  slug: x.slug, name: x.name, l: x.timeline?.start ?? 0, r: x.timeline?.end ?? 101, line: x.line || '', faces: facesOf(people, x.slug),
   ph: (x.timeline?.phases || []).map((p) => p.line || 'Not involved yet.').concat(['', '', '', '']).slice(0, 4),
 }))
 
@@ -70,7 +78,7 @@ export const getDept = cache(async (slug: string) => {
   const x = DEPT_EXTRA[slug] || {}
   const team = people.filter((m) => m.dept === slug).map((m) => ({ name: m.name, role: m.title, init: m.init, ask: m.ask, img: m.img, href: m.href }))
   return {
-    marks: MARKS, depts: bars(depts),
+    marks: MARKS, depts: bars(depts, people),
     d: { slug, name: dep.name, h1a: dep.name, h1b: x.h1b || '', h1c: x.h1c || '', line: dep.line || '', intro: html(dep.intro),
       stats: x.stats || [], plate: x.plate || [], scope: x.scope || [], ninety: x.ninety || [],
       plateH1: (x.plateH || ['What comes off', 'your plate'])[0], plateH2: (x.plateH || ['What comes off', 'your plate'])[1], plateP: x.plateP || '',
@@ -114,7 +122,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     }
   })
   const everyone = people.map((m) => ({ first: m.name.split(' ')[0], last: m.name.split(' ').slice(1).join(' '), init: m.init, title: m.title, dept: m.dept || 'lead', img: m.img, href: m.href, slug: m.slug }))
-  return { marks: MARKS, depts: bars(depts).concat(deptSlug === 'leadership' ? [{ slug: 'leadership', name: 'Leadership', l: 0, r: 101, line: dep.line || '', ph: ['', '', '', ''] }] : []), team, everyone, start: i, deptHref: `/team/${deptSlug}` }
+  return { marks: MARKS, depts: bars(depts, people).concat(deptSlug === 'leadership' ? [{ slug: 'leadership', name: 'Leadership', l: 0, r: 101, line: dep.line || '', faces: facesOf(people, 'leadership'), ph: ['', '', '', ''] }] : []), team, everyone, start: i, deptHref: `/team/${deptSlug}` }
 })
 
 export const getTeamParams = async () => {

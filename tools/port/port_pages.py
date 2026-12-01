@@ -138,6 +138,12 @@ def team_engine(e):
     return e
 
 
+# network timeline faces: CMS headshots per department (lib/pages.ts facesOf), initials when there is no photo
+TL_FACE = '<i>{{ f }}</i></sc-for></span><span class="tl_name mono">'
+TL_FACE_NEW = '<i class="{{ f.cls }}"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.t }}</i></sc-for></span><span class="tl_name mono">'
+TL_FACE_CSS = '.tl_faces i{position:relative;overflow:hidden}\n.tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}\n'
+
+
 def dept_markup(b):
     b = rep(b, '<sc-for list="{{ team }}" as="p" hint-placeholder-count="4"><span class="face">{{ p.init }}</span></sc-for>',
             '<sc-for list="{{ team }}" as="p" hint-placeholder-count="4"><span class="face">' + ph_img('p.img', '{{ p.iOnly }}') + '</span></sc-for>')
@@ -149,6 +155,7 @@ def dept_markup(b):
     for sec, cond in (('WHAT COMES OFF YOUR PLATE', 'hasPlate'), ('WHAT WE RUN', 'hasScope'), ('FIRST 90 DAYS', 'hasNinety'), ('EVERY BRAND', 'hasGrid'), ('FAQ', 'hasFaq')):
         b = gate(b, sec, cond)
     b = rep(b, '<a class="btn" href="#work">See the work</a>', '<sc-if value="{{ hasGrid }}"><a class="btn" href="#work">See the work</a></sc-if>')
+    b = rep(b, TL_FACE, TL_FACE_NEW)
     # section framing per department (Marketing's lines are the defaults, lib/content/departments.ts)
     b = rep(b, 'What comes off<br>your plate</h2>', '{{ d.plateH1 }}<br>{{ d.plateH2 }}</h2><sc-if value="{{ d.plateP }}"><p class="body plate_p">{{ d.plateP }}</p></sc-if>')
     b = rep(b, '<div class="plate_h mono"><span>You stop</span><span>You get</span></div>', '<div class="plate_h mono"><span>{{ d.plateA }}</span><span>{{ d.plateB }}</span></div>')
@@ -177,6 +184,7 @@ def dept_jsx(j):
 
 def dept_engine(e):
     e = qualifier_engine(e)
+    e = rep(e, "faces: ['', '', '', ''], go: () => set({ focus: x.slug }) }));", 'faces: x.faces || [], go: () => set({ focus: x.slug }) }));')
     e = rep(e, "const sel = D.partners[s.sel == null ? 1 : s.sel]", "const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k']")
     e = rep(e, "d: Object.assign({}, d, {", "hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0, hasNinety: d.ninety.length > 0, hasGrid: D.partners.length > 0, hasFaq: D.faq.length > 0,\n      focusHref: '/team/' + focus,\n      d: Object.assign({}, d, {")
     e = rep(e, "youLabel: x.you ? 'You approve' : 'Handled for you'", "youLabel: x.you ? d.scopeYou : 'Handled for you'")
@@ -189,6 +197,7 @@ def dept_engine(e):
 
 
 def profile_markup(b):
+    b = rep(b, TL_FACE, TL_FACE_NEW)
     b = rep(b, '<a class="mono ph_dept" href="/team">', '<a class="mono ph_dept" href="{{ deptHref }}">')
     b = rep(b, '<div class="ph_cut" style="background: {{ p.tone }}"><span class="ph_init">{{ p.init }}</span></div>',
             '<div class="ph_cut" style="background: {{ p.tone }}">' + ph_img('p.img', '<sc-if value="{{ p.noImg }}"><span class="ph_init">{{ p.init }}</span></sc-if>') + '</div>')
@@ -207,6 +216,7 @@ def profile_markup(b):
 
 
 def profile_engine(e):
+    e = rep(e, "faces: x.slug === p.dept ? D.team.map((t) => t.init) : ['', '', '', ''],", 'faces: x.faces || [],')
     e = rep(e, "this.setState({ i: 0, g: 0 });", "this.setState({ g: 0 });")
     e = rep(e, "const N = D.team.length, i = s.i || 0,", "const N = D.team.length, i = s.i == null ? (D.start || 0) : s.i,")
     e = rep(e, "set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null }); };",
@@ -1418,7 +1428,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=dept_jsx, imports="import { Signature } from './Signature'\n", css=IMG_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=dept_jsx, imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
@@ -1433,7 +1443,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, css=IMG_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, css=IMG_CSS + TL_FACE_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),

@@ -25,7 +25,7 @@ export class DeptEngine extends DCLogic {
     const ROW = 56, on = !!s.tlOn;
     const bars = D.depts.map((x, i) => ({ name: x.name, l: x.l, w: Math.min(x.r, 101) - x.l, top: i * ROW, delay: 120 + i * 120,
       cls: 'tlb' + (x.r > 100 ? ' ongoing' : '') + (x.slug === d.slug ? ' home' : '') + (x.slug === focus ? ' is-on' : ''), on: x.slug === focus ? 'true' : 'false',
-      faces: ['', '', '', ''], go: () => set({ focus: x.slug }) }));
+      faces: x.faces || [], go: () => set({ focus: x.slug }) }));
     const keys = ['Start → LOI', 'LOI → Closed', 'Closed → Integrated', 'Ongoing'];
     const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k'], after = s.ba !== 'before';
     const stat = { r: 'Relaunched', p: 'In production', k: 'Brand kept' };

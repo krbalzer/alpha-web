@@ -1,4 +1,4 @@
-.pg-profile{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:"Söhne",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
+.pg-profile{--bone:#DEDAD1;--bone-2:#D3CFC5;--ink:#0E0E0D;--paper:#E8E4DA;--muted:#5C5952;--muted-d:#9B978E;--line:rgba(14,14,13,.16);--line-d:rgba(232,228,218,.14);--map:#151513;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--disp:"NHD","Helvetica Neue",Arial,sans-serif;--h3:"NHD","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.66,.16,1);--cw:clamp(280px,27vw,400px)}
 .pg-profile{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sf);-webkit-font-smoothing:antialiased}
 .pg-profile *{box-sizing:border-box}
 .pg-profile a{color:inherit}
@@ -130,7 +130,7 @@
 .pg-profile .stat{padding:28px 0}
 .pg-profile .stat+.stat{border-left:0;border-top:1px solid var(--line)}
 .pg-profile .crumb .wrap{grid-template-columns:auto 1fr}
-.pg-profile .crumb .wrap > span:last-child{display:none}
+.pg-profile .crumb .wrap span:last-child{display:none}
 .pg-profile .closer_tags span:nth-child(n+3){display:none}}
 @media (prefers-reduced-motion:reduce){.pg-profile .hero_media{animation:none}
 .pg-profile .track{transition:none}}
@@ -441,4 +441,7 @@
 .pg-profile .mn_w span{transform:none!important}}
 .pg-profile .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pg-profile .tp_i,.pg-profile .tm_img,.pg-profile .o2_img,.pg-profile .face,.pg-profile .ph_cut{position:relative;overflow:hidden}
+.pg-profile .tl_faces i{position:relative;overflow:hidden}
+.pg-profile .tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg-profile .tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}
 
