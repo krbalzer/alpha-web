@@ -498,7 +498,7 @@
 
 /* ===== Signature as the page hero (Finance first): H1, the team, one proof number ===== */
 .dh_dark{position:relative;z-index:5}
-.dh_dark .b_top{background:transparent}
+.dh_dark .b_top,.pg-dept .b_top.dark_top{background:var(--map,#151513)} /* same as the scene, so nav and hero read as one */
 .sg.is-hero{margin-top:-92px} /* the scene runs up under the nav, so the first frame is the whole screen */
 .sg.is-hero .sg_flfg{padding-top:calc(92px + clamp(24px,6vh,90px))}
 .sg_h1{font-size:clamp(56px,6.6vw,120px);line-height:.88;letter-spacing:-.025em}
@@ -514,7 +514,7 @@
 .sg_hproof b{display:block;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2vw,30px);line-height:1;color:var(--paper,#E8E4DA)}
 .sg_hproof span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d,#9B978E)}
 .sg.is-hero .sg_now{display:none} /* the foot takes that corner */
-.team_run{margin-top:clamp(56px,6vw,96px)}
+.pg-dept .wrap.team_run{padding-top:clamp(90px,10vw,150px)}
 @media (max-width:860px){
   .sg_h1{font-size:44px}
   .sg.is-hero .sg_flfg{padding-top:calc(92px + 8px)}
@@ -523,3 +523,9 @@
   body.has-mpp .sg_hfoot{display:none}
 }
 .sg.is-hero .sg_flnow,.sg.is-hero .sg_flend,.sg.is-hero .sg_lede{max-width:27rem} /* only the H1 runs wide */
+
+/* the H1 outranks the page's .h2 sizing */
+.pg-dept .sg .sg_h.sg_h1{font-size:clamp(56px,6vw,112px);line-height:.86;letter-spacing:-.01em;margin:0 0 clamp(18px,2vw,28px)}
+.pg-dept .sg.is-hero .sg_flcopy{max-width:min(54rem,64vw)}
+.pg-dept .dh .dh_t{font-size:clamp(64px,7.6vw,140px)}
+@media (max-width:860px){.pg-dept .sg .sg_h.sg_h1{font-size:52px}.pg-dept .dh .dh_t{font-size:56px}}
