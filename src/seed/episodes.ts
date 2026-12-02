@@ -66,7 +66,7 @@ const SHOW_COLORS: Record<string, { bg: string; fg: string }> = {
 const SHOW_ART: Record<string, string> = {
   'holding-time-back': 'htb-art-3.jpg',
   'dear-tiffany': 'dt-art-2.jpg',
-  'the-great-friends-podcast': 'gf-art-3.jpg',
+  'the-great-friends-podcast': 'gf-art-4.jpg',
 }
 
 async function syncArt(p: Payload) {
