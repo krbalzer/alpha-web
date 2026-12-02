@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import { L_SHAPE, camera, solids, useTurn, useView, type Face, type V3 } from '../team/[dept]/building'
+import { L_SHAPE, ROADS, camera, solids, useTurn, useView, type Face, type V3 } from '../team/[dept]/building'
 import '../team/[dept]/signature.css'
 import './network.css'
 
@@ -11,6 +11,7 @@ import './network.css'
  * Copy is the About page's own three pillars and each department's line, verbatim. */
 
 export type NetDept = { slug: string; name: string; line: string; href: string }
+export type NetFoot = { faces: { img: string; t: string; name: string }[]; label: string; href: string; proof: { n: string; l: string } | null }
 
 function useScrollProgress(gain = 110, lead = 2) {
   const sec = useRef<HTMLElement | null>(null)
@@ -50,7 +51,7 @@ function lots(n: number) {
 // p thresholds: lead, network, back office, six floors, owners
 const AT = [0, 8, 20, 30, 38, 46, 54, 62, 70, 80]
 
-export function Network({ count, depts, h1, lede }: { count: number; depts: NetDept[]; h1: string; lede: string }) {
+export function Network({ count, depts, h1, lede, foot }: { count: number; depts: NetDept[]; h1: string; lede: string; foot?: NetFoot }) {
   const [sec, p] = useScrollProgress(112, 3)
   const [ang, stage] = useTurn(-0.55, 0.00005)
   const vw0 = useView({ ox: 960, oy: 410, s: 12 }, { ox: 600, oy: 430, s: 7.4 })
@@ -112,7 +113,9 @@ export function Network({ count, depts, h1, lede }: { count: number; depts: NetD
       }
     }
   })
-  const faces = solids(cam, { neighbors: false, extra })
+  // the opening is a street like every department scene; the town falls away as the camera pulls back
+  const town = 1 - ease((p - 5) / 9)
+  const faces = solids(cam, { neighbors: town > 0.02, extra })
 
   const ownT = ease((p - 80) / 10)
   const roofs: V3[] = [[12, 11, 4.2], ...L.map((b) => [b.x + b.w / 2, b.y + b.d / 2, b.h] as V3)]
@@ -140,9 +143,10 @@ export function Network({ count, depts, h1, lede }: { count: number; depts: NetD
                 points={cam.pts([[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([a, b]) => [a, b, top - i * H - H / 2] as V3))} />
             ) : null)}
           </g>
+          {town > 0.02 ? <g style={{ opacity: town }}>{ROADS.map((r, i) => <polygon key={'rd' + i} className="sg_road" points={cam.pts(r)} />)}</g> : null}
           <polygon className="sg_grade" points={cam.pts([[X0, Y0, 0], [X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]])} style={{ opacity: slabOn }} />
           <polygon className="sg_floor sg_abus" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
-          {faces.map((f) => <polygon key={f.k} className={f.cls + (f.cls.startsWith('sg_wall') ? ' sg_abus' : '')} points={f.pts} />)}
+          {faces.map((f) => <polygon key={f.k} className={f.cls + (f.cls.startsWith('sg_wall') ? ' sg_abus' : '')} points={f.pts} style={f.cls.startsWith('sg_blk') && !f.cls.includes('sg_abp') ? { opacity: town } : undefined} />)}
           {dept ? roofs.map((r, i) => {
             const a = cam.P([r[0], r[1], 0]), b = cam.P([r[0], r[1], top - (floors - 1) * H - H / 2])
             return <line key={step + '-' + i} className="sg_abtie" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} style={{ animationDelay: `${i * 25}ms` }} />
@@ -161,6 +165,15 @@ export function Network({ count, depts, h1, lede }: { count: number; depts: NetD
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_abfade)" />
         </svg>
         <div className="sg_grad" />
+        {foot ? (
+          <div className="sg_hfoot">
+            <div className="sg_hfaces" aria-label={foot.label}>
+              {foot.faces.slice(0, 6).map((f, i) => <span key={i} className="sg_hface" title={f.name}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : f.t}</span>)}
+              <a className="mono sg_hmeet" href={foot.href}>{foot.label}</a>
+            </div>
+            {foot.proof ? <p className="sg_hproof"><b>{foot.proof.n}</b><span className="mono">{foot.proof.l}</span></p> : null}
+          </div>
+        ) : null}
         <p className="mono sg_now"><span>{String(Math.min(step, n - 1) + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span><span>{owners ? 'Owners of the whole' : dept ? dept.name : step >= 2 ? 'One back office' : step >= 1 ? 'The network' : 'Your practice'}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">

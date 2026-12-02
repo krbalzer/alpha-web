@@ -221,9 +221,15 @@ const ORIGIN: Record<string, string> = { 'de-novo': 'De novo', 'tuck-in': 'Joine
 /** About's wide shot: how many partner practices to raise, and the back office floors (the six departments the About copy names, in that order). */
 const BACK_OFFICE = ['operations', 'finance', 'hr', 'it', 'marketing', 'integrations']
 export const getAboutNet = cache(async () => {
-  const [{ brands }, { depts }] = await Promise.all([getNetworkAll(), getTeamAll()])
+  const [{ brands, locations }, { depts, people }] = await Promise.all([getNetworkAll(), getTeamAll()])
   const D = BACK_OFFICE.map((k) => depts.find((d) => d.slug === k)).filter((d): d is NonNullable<typeof d> => !!d)
-  return { count: brands.length, depts: D.map((d) => ({ slug: d.slug, name: d.name, line: lineOf(d), href: `/team/${d.slug}` })) }
+  const states = new Set(locations.map((l) => (l.state || '').trim()).filter(Boolean)).size
+  return {
+    count: brands.length, depts: D.map((d) => ({ slug: d.slug, name: d.name, line: lineOf(d), href: `/team/${d.slug}` })),
+    // the corner the department pages give their team: here, the executive team and the size of the network
+    foot: { faces: execs(people).map((m) => ({ img: m.img, t: m.img ? '' : m.init, name: m.name })), label: 'Meet the leadership', href: '/team/leadership',
+      proof: { n: String(brands.length), l: states ? `Partner practices, in ${states} states` : 'Partner practices' } },
+  }
 })
 
 export const getNetworkAll = cache(async () => {

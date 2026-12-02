@@ -351,7 +351,7 @@ def about_jsx(j):
     j = j.replace('<Nav></Nav>', '<div className="dh_dark"><Nav dark></Nav></div>', 1)
     a, b = j.find('<section className="ab_h">'), j.find('<section className="who dark">')
     if 0 <= a < b:
-        j = j[:a] + '{props.net ? <Network count={props.net.count} depts={props.net.depts} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}\n\n' + j[b:]
+        j = j[:a] + '{props.net ? <Network count={props.net.count} depts={props.net.depts} foot={props.net.foot} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}\n\n' + j[b:]
     return j
 
 
