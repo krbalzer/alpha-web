@@ -590,7 +590,7 @@ function Flashlights({ hero }: { hero?: SigHero } = {}) {
   const prx = vw.s * 5.4, pry = prx * Math.cos(0.95)
   const rm = (k: string) => cur.mode === 'one' ? (k === 'desk' ? ' is-on' : '') : cur.mode === 'focus' ? (k === cur.room ? ' is-focus' : ' is-low') : ' is-all'
   return (
-    <section className={'sg sg_fl' + (hero ? ' is-hero' : '')} ref={sec}>
+    <section className={'sg sg_fl' + (hero ? ' is-hero' + (p < 4 ? ' is-lead' : '') : '')} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>

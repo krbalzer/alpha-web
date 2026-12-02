@@ -529,3 +529,12 @@
 .pg-dept .sg.is-hero .sg_flcopy{max-width:min(54rem,64vw)}
 .pg-dept .dh .dh_t{font-size:clamp(64px,7.6vw,140px)}
 @media (max-width:860px){.pg-dept .sg .sg_h.sg_h1{font-size:52px}.pg-dept .dh .dh_t{font-size:56px}}
+
+/* Hero, first frame only: the big H1 and the intro. As soon as the story starts, the H1 settles to section size
+ * and the intro gives way to the card, so nothing gets pushed down the screen. */
+.pg-dept .sg.is-hero .sg_h.sg_h1{transition:font-size .6s var(--ease,cubic-bezier(.22,.66,.16,1)),margin .6s var(--ease,cubic-bezier(.22,.66,.16,1))}
+.pg-dept .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:clamp(30px,2.95vw,42px);margin-bottom:16px}
+.sg.is-hero:not(.is-lead) .sg_lede{display:none}
+.sg.is-hero.is-lead .sg_flnow,.sg.is-hero.is-lead .sg_icnote{display:none}
+@media (max-width:860px){.pg-dept .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.pg-dept .sg.is-hero .sg_h.sg_h1{transition:none}}
