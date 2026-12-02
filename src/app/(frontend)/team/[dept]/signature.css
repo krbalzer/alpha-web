@@ -572,3 +572,9 @@
 .pg-dept .sg_ic.is-hero.is-lead .sg_h.sg_h1,.pg-dept .sg_it.is-hero.is-lead .sg_h.sg_h1{font-size:clamp(48px,4.6vw,84px)}
 @media (max-width:860px){.sg.is-hero .sg_icpin,.sg.is-hero .sg_itpin{padding-top:100px}.pg-dept .sg_ic.is-hero.is-lead .sg_h.sg_h1,.pg-dept .sg_it.is-hero.is-lead .sg_h.sg_h1{font-size:40px}}
 .sg.is-hero.is-lead .sg_fdnote{display:none} /* HR's card, held back on the first frame like the others */
+/* HR hero: on the first frame the building steps back and right, clear of the H1; it settles in as the steps begin */
+@media (min-width:861px){
+.sg_fd0.is-hero .sg_bg>*{transition:translate .9s var(--ease,cubic-bezier(.22,.66,.16,1)),scale .9s var(--ease,cubic-bezier(.22,.66,.16,1))}
+.sg_fd0.is-hero.is-lead .sg_bg>*{translate:12vw 16vh;scale:.86}
+}
+@media (prefers-reduced-motion:reduce){.sg_fd0.is-hero .sg_bg>*{transition:none}}
