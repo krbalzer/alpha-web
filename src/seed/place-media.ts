@@ -27,7 +27,7 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/sarah-kiser.jpg', alt: 'Sarah Kiser', apply: (p, id) => teamShot(p, 'sarah-kiser', id) },
   // John Wheeler, studio set (Dec 2026): square headshot everywhere; the full-length cutout is his profile hero
   { file: 'team/john-wheeler.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { headshot: id }) },
-  { file: 'team/john-wheeler-full-length.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { portrait: id }) },
+  { file: 'team/john-wheeler-full-length-2.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { portrait: id }) },
   { file: 'team/john-wheeler-yearbook.jpg', alt: 'John Wheeler, yearbook photo', apply: async (p, id) => {
     const m = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; yearbook?: Record<string, unknown> } | undefined
     if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { yearbook: { ...(m.yearbook || {}), photo: id } } as never })
