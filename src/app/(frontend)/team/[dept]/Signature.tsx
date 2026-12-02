@@ -409,7 +409,6 @@ function hull(ps: [number, number][]) {
  * (reading everything, then calling out where to steer). So: one flashlight, then the whole practice lit, then one spotlight
  * on what matters this month. Findings are his own examples, labelled as illustrations. Readout shape is his. */
 
-const FL_ANG = -0.55
 /** Eases a point toward its target, so the spotlight travels between findings instead of jumping. */
 function useGlide(x: number, y: number, ms = 900) {
   const [cur, setCur] = useState<[number, number]>([x, y])
@@ -431,27 +430,33 @@ function useGlide(x: number, y: number, ms = 900) {
 }
 const FL_BEATS: { at: number; mode: 'one' | 'all' | 'focus' | 'end'; room?: string; tag?: string; k: string; t: string }[] = [
   { at: 0, mode: 'one', k: 'On your own', t: 'One flashlight. You see what’s right in front of you.' },
-  { at: 18, mode: 'all', k: 'The full picture', t: 'Fast, accurate books first, so every number in the practice can be trusted.' },
-  { at: 38, mode: 'focus', room: 'tx1', tag: 'Discounts running high at this location', k: 'What matters this month', t: 'Here’s what’s driving it, and how to change it.' },
-  { at: 58, mode: 'focus', room: 'desk', tag: 'Marketing spend below peers your size', k: 'Changing course', t: '“Should we bump that up? How many times are you going to hear a CFO say that?”' },
-  { at: 80, mode: 'end', k: 'Every month', t: '' },
+  { at: 12, mode: 'all', k: 'The full picture', t: 'Fast, accurate books first, so every number in the practice can be trusted.' },
+  { at: 24, mode: 'focus', room: 'tx1', tag: 'Discounts running high', k: 'Discounts running high at this location', t: 'Here’s what’s driving it, and how to change it.' },
+  { at: 35, mode: 'focus', room: 'brk', tag: 'Labor up this month', k: 'Labor costs up this month', t: 'New hires and more hours. We show you the detail behind the number.' },
+  { at: 46, mode: 'focus', room: 'back', tag: 'Cash tighter than last year', k: 'Cash tighter than this time last year', t: 'Day-to-day cash managed, and a forecast so the next few months don’t surprise you.' },
+  { at: 57, mode: 'focus', room: 'tx2', tag: 'Thinking about a new laser', k: 'Thinking about a new laser', t: 'Bring it to us. We’ll find the best, easiest, most efficient way to put the money to work.' },
+  { at: 68, mode: 'focus', room: 'desk', tag: 'Marketing below peers your size', k: 'Marketing spend below peers your size', t: '“Should we bump that up? How many times are you going to hear a CFO say that?”' },
+  { at: 82, mode: 'end', k: 'Every month', t: '' },
 ]
+const FL_N = FL_BEATS.length - 1
 
 function Flashlights() {
   const [sec, p] = useScrollProgress(112, 3)
   const vw = useView({ ox: 810, oy: 430, s: 14 }, { ox: 600, oy: 290, s: 6.8 })
-  const cam = camera(FL_ANG, 0.95, vw)
+  const [ang, stage] = useTurn(-0.55)
+  const cam = camera(ang, 0.95, vw)
   const faces = solids(cam)
-  const cur = FL_BEATS.filter((b) => p >= b.at).pop() || FL_BEATS[0]
+  const ci = Math.max(0, FL_BEATS.filter((b) => p >= b.at).length - 1), cur = FL_BEATS[ci]
   const owner = cam.P([3, 3, 2.2])
-  // the spotlight: a soft beam from the top of the frame onto a pool of light on the floor, gliding between findings
-  const aim = cur.room ? cam.P(roomMid(cur.room, 0)) : cam.P(roomMid('tx1', 0))
-  const [bx, by] = useGlide(Math.round(aim[0]), Math.round(aim[1]))
+  // the spotlight: a soft beam from the top of the frame onto a pool of light on the floor. It glides in floor space,
+  // so it stays on its room while the practice turns.
+  const [gx, gy] = useGlide(...(roomMid(cur.room || 'tx1', 0).slice(0, 2) as [number, number]))
+  const [bx, by] = cam.P([gx, gy, 0])
   const prx = vw.s * 5.4, pry = prx * Math.cos(0.95)
   const rm = (k: string) => cur.mode === 'one' ? (k === 'desk' ? ' is-on' : '') : cur.mode === 'focus' ? (k === cur.room ? ' is-focus' : ' is-low') : ' is-all'
   return (
     <section className="sg sg_fl" ref={sec}>
-      <div className="sg_bgw"><div className="sg_bg" aria-hidden="true">
+      <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>
             <radialGradient id="sg_flfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 44}><stop offset="40%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
@@ -473,6 +478,7 @@ function Flashlights() {
           {cur.mode === 'focus' ? <text key={cur.at} className="sg_tag is-new" x={bx} y={by - vw.s * 4.2} textAnchor="middle">{cur.tag}</text> : null}
         </svg>
         <div className="sg_grad" />
+        <p className="mono sg_now"><span>{String(Math.min(ci, FL_N - 1) + 1).padStart(2, '0')} / {String(FL_N).padStart(2, '0')}</span><span>{cur.mode === 'end' ? 'Your monthly readout' : cur.k}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
@@ -491,7 +497,11 @@ function Flashlights() {
               <blockquote className="sg_flq">“In God we trust. All others bring numbers.”<span className="mono">Henry Neely / CFO, his favorite line</span></blockquote>
             </div>
           ) : (
-            <div className="sg_flnow" key={cur.at}><span className="mono">{cur.k}</span><p>{cur.t}</p></div>
+            <div className="sg_flnow sg_step is-on" key={cur.at}>
+              <span className="mono sg_n">{String(ci + 1).padStart(2, '0')}</span>
+              <b>{cur.k}</b>
+              <p>{cur.t}</p>
+            </div>
           )}
           <p className="mono sg_icnote">Example practice. The findings are illustrations.</p>
         </div>
@@ -585,6 +595,7 @@ function Foundation() {
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_fdfade)" />
         </svg>
         <div className="sg_grad" />
+        <p className="mono sg_now"><span>{String(Math.min(step, n + 1) + 1).padStart(2, '0')} / {String(n + 2).padStart(2, '0')}</span><span>{running || step > n ? 'Running under your team' : need ? need.course : 'Your team'}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
@@ -594,19 +605,23 @@ function Foundation() {
           {step > n + 1 ? (
             <blockquote className="sg_flq">“We don’t want HR to be the story. We want the employee to be the story.”<span className="mono">Karin Durham / CHRO</span></blockquote>
           ) : running ? (
-            <div className="sg_fdnote" key="run">
-              <span className="mono">Every pay period</span>
-              <p className="sg_fdq">None of it waits for a question.</p>
-              <div className="sg_fda"><span className="mono">Running under your team</span><p>Payroll, benefits, wellbeing, timekeeping, hiring and employee relations, handled every day so your people can stay on patients.</p></div>
+            <div className="sg_fdnote sg_step is-on" key="run">
+              <span className="mono sg_n">{String(n + 2).padStart(2, '0')} · Every pay period</span>
+              <b>None of it waits for a question.</b>
+              <p>Payroll, benefits, wellbeing, timekeeping, hiring and employee relations, handled every day so your people can stay on patients.</p>
             </div>
           ) : need ? (
-            <div className="sg_fdnote" key={step}>
-              <span className="mono">{need.role} asks</span>
-              <p className="sg_fdq">“{need.q}”</p>
-              <div className="sg_fda"><span className="mono">{need.course}</span><p>{need.a}</p></div>
+            <div className="sg_fdnote sg_step is-on" key={step}>
+              <span className="mono sg_n">{String(step + 1).padStart(2, '0')} · {need.role} asks</span>
+              <b>“{need.q}”</b>
+              <p>{need.a}</p>
             </div>
           ) : (
-            <div className="sg_fdnote" key="team"><span className="mono">Close</span><p className="sg_fdq">Your team, the day they hear.</p></div>
+            <div className="sg_fdnote sg_step is-on" key="team">
+              <span className="mono sg_n">01 · Close</span>
+              <b>Your team, the day they hear.</b>
+              <p>Before anyone has to ask, we’re learning what matters to them.</p>
+            </div>
           )}
           <p className="mono sg_icnote">Example practice. The people are made up.</p>
         </div>

@@ -381,7 +381,7 @@
 .sg_flsrc circle{fill:#151513;stroke:#6E6A62;stroke-width:1;transition:fill .4s,stroke .4s}
 .sg_flsrc.is-on circle{fill:var(--paper,#E8E4DA);stroke:var(--paper,#E8E4DA)}
 .sg_flsrc text{fill:#6E6A62}.sg_flsrc.is-on text{fill:var(--paper,#E8E4DA)}
-.sg_tag{font-size:10px!important;fill:#B5B1A8!important;stroke:#151513;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.sg_tag{font-size:10px!important;fill:#B5B1A8!important;}
 .sg_tag.is-new{fill:var(--paper,#E8E4DA)!important;font-size:11px!important;animation:sg_on .6s}
 @keyframes sg_on{from{opacity:0}to{opacity:1}}
 @keyframes sg_sweep{from{opacity:.55}to{opacity:1}}
@@ -420,7 +420,7 @@
 .sg_tie line{stroke:var(--paper,#E8E4DA);stroke-width:1.25;stroke-dasharray:3 4;animation:sg_on .6s}
 .sg_tie circle{fill:var(--paper,#E8E4DA);animation:sg_on .6s .2s both}
 
-.sg_ask{font-size:10.5px!important;fill:var(--paper,#E8E4DA)!important;stroke:#151513;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;animation:sg_on .5s}
+.sg_ask{font-size:10.5px!important;fill:var(--paper,#E8E4DA)!important;;animation:sg_on .5s}
 .sg_fdq{margin:8px 0 0;font-family:var(--h3);font-weight:700;font-size:clamp(20px,1.8vw,26px);line-height:1.2;color:var(--paper,#E8E4DA)}
 .sg_fda{margin-top:16px;padding:14px 16px;border-left:2px solid var(--paper,#E8E4DA);background:rgba(232,228,218,.06)}
 .sg_fda span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper,#E8E4DA)}
@@ -431,3 +431,13 @@
 .sg_run.is-all{opacity:.95;stroke-width:1.8;animation-duration:2.6s}
 @keyframes sg_runa{to{stroke-dashoffset:-100}}
 @media (prefers-reduced-motion:reduce){.sg_run{animation:none;stroke-dasharray:none;opacity:.25}}
+
+/* Finance + HR cards and labels share the Ops type: mono counter, bold title, quiet body; 10px mono labels in the scene */
+.sg_flnow.sg_step,.sg_fdnote.sg_step{min-height:0;opacity:1;padding:22px 0 0;margin-top:clamp(28px,4vw,48px)}
+.sg_flnow.sg_step p,.sg_fdnote.sg_step p{font-family:inherit;font-weight:400;font-size:15px;line-height:1.5;color:#B5B1A8;max-width:24rem;margin:10px 0 0}
+.sg_flnow.sg_step .sg_n,.sg_fdnote.sg_step .sg_n{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d,#9B978E);margin-bottom:10px}
+.sg_tag.is-new,.sg_ask{font-size:10px!important;letter-spacing:.06em}
+@media (max-width:860px){.sg_flnow.sg_step,.sg_fdnote.sg_step{display:block;min-height:0;padding-bottom:0}.sg_tag.is-new,.sg_ask{font-size:13px!important;letter-spacing:.02em}}
+
+/* no outlines on scene type, anywhere (text can inherit stroke from a parent group) */
+.sg_svg text{stroke:none!important}
