@@ -812,8 +812,21 @@ async function leadershipPass(p: Payload) {
   p.logger.info('copy: leadership timeline updated')
 }
 
+/** Team members moved between departments by Kevin. Applies only while they're still in the old one, so a CMS edit wins. */
+const TEAM_MOVES = [{ slug: 'rachel-morin', from: 'finance', to: 'integrations' }] // Dec 2026
+async function teamMoves(p: Payload) {
+  for (const x of TEAM_MOVES) {
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: x.slug } }, limit: 1, depth: 1, overrideAccess: true })).docs[0] as unknown as { id: number; department?: { slug?: string } } | undefined
+    const to = (await p.find({ collection: 'departments', where: { slug: { equals: x.to } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (!m || !to || m.department?.slug !== x.from) continue
+    await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { department: to.id } as never })
+    p.logger.info(`copy: ${x.slug} moved to ${x.to}`)
+  }
+}
+
 export async function applyCopyPasses(p: Payload) {
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
+  await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))
   await leadershipPass(p).catch((e) => p.logger.warn(`copy: leadership pass failed (${(e as Error).message})`))
   await refinedYears(p)
   await refinedWhyV3(p)

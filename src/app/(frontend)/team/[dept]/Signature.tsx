@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
+import { C, L_SHAPE, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /**
  * Signature module: one visual per department showing what working with that team is like.
@@ -11,8 +12,8 @@ export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
-  if (slug === 'finance') return <MonthClose />
-  if (slug === 'hr') return <TeamSide />
+  if (slug === 'finance') return <Flashlights />
+  if (slug === 'hr') return <Foundation />
   if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
   return null
 }
@@ -21,18 +22,8 @@ export function Signature({ slug }: { slug: string }) {
  * A pitched 3D view of one L-shaped practice, styled like the site map, turning slowly.
  * Plain SVG with our own projection (no WebGL, no libraries); it only animates while on screen. */
 
-type V3 = [number, number, number]
-const C: V3 = [12, 11, 0] // centre of the practice footprint
 const TILT = 1.0 // radians from straight down
 const VIEW = { desk: { ox: 820, oy: 380, s: 14 }, phone: { ox: 600, oy: 270, s: 6.6 } } // centre and px per unit, in a 1200 x 700 full-bleed frame
-const ROOMS: Record<string, { t: string; x: number; y: number; w: number; h: number }> = {
-  desk: { t: 'Front desk', x: 0, y: 0, w: 10, h: 10 }, tx1: { t: 'Treatment', x: 10, y: 0, w: 7, h: 10 }, tx2: { t: 'Treatment', x: 17, y: 0, w: 7, h: 10 },
-  brk: { t: 'Break room', x: 0, y: 10, w: 10, h: 6 }, back: { t: 'Back office', x: 0, y: 16, w: 10, h: 6 },
-}
-const L_SHAPE: [number, number][] = [[0, 0], [24, 0], [24, 10], [10, 10], [10, 22], [0, 22]]
-const INNER: [number, number, number, number][] = [[10, 0, 10, 10], [17, 0, 17, 10], [0, 10, 10, 10], [0, 16, 10, 16]]
-const NEIGHBORS: [number, number, number, number, number][] = [[29, -4, 8, 8, 5], [-17, 1, 8, 12, 4], [28, 14, 9, 9, 6], [1, 30, 12, 6, 4], [-16, 22, 9, 8, 5], [15, 30, 8, 7, 7], [12, -14, 10, 6, 4],
-  [40, -16, 10, 8, 4], [44, 4, 7, 12, 5], [-32, -12, 9, 9, 3], [-30, 12, 7, 8, 6], [-2, -20, 9, 5, 3], [30, 34, 10, 8, 4], [-14, 38, 11, 7, 5], [46, 24, 8, 9, 3], [-34, 30, 9, 9, 4], [26, -24, 8, 6, 5]]
 const FIELD: V3 = [12, 11, 19]
 const TEAM_KEYS = ['hr', 'fin', 'it', 'mkt', 'legal', 'uni']
 const TEAM_T: Record<string, string> = { hr: 'HR', fin: 'Finance', it: 'IT', mkt: 'Marketing', legal: 'Compliance', uni: 'University' }
@@ -51,11 +42,9 @@ const STEPS: { room: string; to: string[]; t: string; r: string }[] = [
 
 function OpsNetwork() {
   const [on, setOn] = useState(0)
-  const [ang, setAng] = useState(-0.7)
+  const [ang, stage] = useTurn(-0.7)
   const refs = useRef<(HTMLDivElement | null)[]>([])
-  const stage = useRef<HTMLDivElement | null>(null)
-  const [vw, setVw] = useState(VIEW.desk)
-  useEffect(() => { const m = window.matchMedia('(max-width: 860px)'); const f = () => setVw(m.matches ? VIEW.phone : VIEW.desk); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  const vw = useView(VIEW.desk, VIEW.phone)
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
@@ -66,49 +55,12 @@ function OpsNetwork() {
     return () => io.disconnect()
   }, [])
 
-  // slow turn, only while the drawing is on screen
-  useEffect(() => {
-    if (!stage.current || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0, last = 0, vis = false
-    const tick = (now: number) => {
-      if (!vis) { raf = 0; last = 0; return }
-      const dt = last ? Math.min(now - last, 50) : 16
-      last = now
-      setAng((a) => a + dt * 0.00011)
-      raf = requestAnimationFrame(tick)
-    }
-    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(tick) })
-    io.observe(stage.current)
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
-  }, [])
-
-  const cos = Math.cos(ang), sin = Math.sin(ang), ct = Math.cos(TILT), st = Math.sin(TILT)
-  const rot = (p: V3) => { const x = p[0] - C[0], y = p[1] - C[1]; return [x * cos - y * sin, x * sin + y * cos, p[2]] as V3 }
-  const P = (p: V3) => { const [x, y, z] = rot(p); return [vw.ox + x * vw.s, vw.oy + (y * ct - z * st) * vw.s] as [number, number] }
-  const pts = (ps: V3[]) => ps.map((p) => P(p).map((n) => n.toFixed(1)).join(',')).join(' ')
-  const depth = (ps: V3[]) => ps.reduce((a, p) => a + rot(p)[1], 0) / ps.length
-
-  // every vertical face (walls, neighbour blocks) and roof, painted far to near
-  type Face = { d: number; pts: string; cls: string }
-  const faces: Face[] = []
-  const wall = (x1: number, y1: number, x2: number, y2: number, h: number, cls: string) => {
-    const q: V3[] = [[x1, y1, 0], [x2, y2, 0], [x2, y2, h], [x1, y1, h]]
-    faces.push({ d: depth(q), pts: pts(q), cls })
-  }
-  L_SHAPE.forEach((a, i) => { const b = L_SHAPE[(i + 1) % L_SHAPE.length]; wall(a[0], a[1], b[0], b[1], 4.2, 'sg_wall') })
-  INNER.forEach(([x1, y1, x2, y2]) => wall(x1, y1, x2, y2, 3, 'sg_wall in'))
-  NEIGHBORS.forEach(([x, y, w, h, z]) => {
-    const c: [number, number][] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
-    c.forEach((a, i) => { const b = c[(i + 1) % 4]; wall(a[0], a[1], b[0], b[1], z, 'sg_blk') })
-    const top: V3[] = c.map(([px, py]) => [px, py, z])
-    faces.push({ d: depth(top) + 0.01, pts: pts(top), cls: 'sg_blk top' })
-  })
-  faces.sort((a, b) => a.d - b.d)
+  const { P, pts, line } = camera(ang, TILT, vw)
+  const faces = solids(camera(ang, TILT, vw))
 
   const s = STEPS[on]
   const r = ROOMS[s.room], rc: V3 = [r.x + r.w / 2, r.y + r.h / 2, 0]
   const up: V3 = [rc[0], rc[1], 5]
-  const line = (ps: V3[]) => ps.map((p, i) => (i ? 'L' : 'M') + P(p).map((n) => n.toFixed(1)).join(' ')).join(' ')
   const route = (k: string) => [rc, up, FIELD, TEAMS[k]].map((p, i) => (i ? 'L' : 'M') + P(p).map((n) => n.toFixed(1)).join(' ')).join(' ')
   const [fx, fy] = P(FIELD)
   const [px, py] = P(rc)
@@ -121,9 +73,7 @@ function OpsNetwork() {
               <radialGradient id="sg_fade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 46}><stop offset="40%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
             </defs>
             {/* ground: roads and the practice floor */}
-            <polygon className="sg_road" points={pts([[-90, -5, 0], [110, -5, 0], [110, -2, 0], [-90, -2, 0]])} />
-            <polygon className="sg_road" points={pts([[-6, -90, 0], [-3, -90, 0], [-3, 110, 0], [-6, 110, 0]])} />
-            <polygon className="sg_road" points={pts([[-90, 26, 0], [110, 26, 0], [110, 28, 0], [-90, 28, 0]])} />
+            {ROADS.map((r, i) => <polygon key={i} className="sg_road" points={pts(r)} />)}
             <polygon className="sg_floor" points={pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
             {Object.entries(ROOMS).map(([k, x]) => (
               <polygon key={k} className={'sg_rm' + (k === s.room ? ' is-on' : '')} points={pts([[x.x, x.y, 0], [x.x + x.w, x.y, 0], [x.x + x.w, x.y + x.h, 0], [x.x, x.y + x.h, 0]])} />
@@ -442,114 +392,225 @@ function PartnerFit() {
   )
 }
 
-/* ---------- Finance: the month, closing itself ----------
- * A ledger that posts and settles as you scroll, then folds into one page for the owner.
- * Every figure is SAMPLE data, labelled on the page. Readout shape from Henry (Dec 1 2026): month, quarter and year to date,
- * each against budget and prior year. Finance doesn't run payroll, so the ledger is bills and supplies. */
+/* ---------- shared: pinned full-bleed building with copy on top, driven by scroll ---------- */
 
-const LEDGER: { d: number; t: string; a: string; s: string }[] = [
-  { d: 1, t: 'Rent', a: '12,400', s: 'Paid' },
-  { d: 3, t: 'Injectables order', a: '8,950', s: 'Paid' },
-  { d: 6, t: 'Skincare restock', a: '2,310', s: 'Paid' },
-  { d: 8, t: 'Software', a: '1,240', s: 'Paid' },
-  { d: 12, t: 'Equipment lease', a: '3,600', s: 'Paid' },
-  { d: 16, t: 'Treatment room supplies', a: '1,180', s: 'Paid' },
-  { d: 19, t: 'Utilities', a: '780', s: 'Paid' },
-  { d: 24, t: 'Equipment service', a: '650', s: 'Paid' },
-  { d: 30, t: 'The books', a: '', s: 'Closed' },
+/** Convex hull, for light cones from a point onto a room. */
+function hull(ps: [number, number][]) {
+  const s = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const lo: [number, number][] = [], up: [number, number][] = []
+  for (const p of s) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p) }
+  for (const p of s.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p) }
+  return lo.slice(0, -1).concat(up.slice(0, -1)).map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')
+}
+
+/* ---------- Finance: bringing to light what matters (Henry Neely, Dec 1 2026) ----------
+ * His two images, read together: the flashlight (on your own you see one spot; Alpha brings light everywhere) and the pilot
+ * (reading everything, then calling out where to steer). So: one flashlight, then the whole practice lit, then one spotlight
+ * on what matters this month. Findings are his own examples, labelled as illustrations. Readout shape is his. */
+
+const FL_ANG = -0.55
+/** Eases a point toward its target, so the spotlight travels between findings instead of jumping. */
+function useGlide(x: number, y: number, ms = 900) {
+  const [cur, setCur] = useState<[number, number]>([x, y])
+  const from = useRef(cur)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setCur([x, y]); return }
+    const a = from.current, t0 = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3)
+      const v: [number, number] = [a[0] + (x - a[0]) * e, a[1] + (y - a[1]) * e]
+      from.current = v; setCur(v)
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [x, y, ms])
+  return cur
+}
+const FL_BEATS: { at: number; mode: 'one' | 'all' | 'focus' | 'end'; room?: string; tag?: string; k: string; t: string }[] = [
+  { at: 0, mode: 'one', k: 'On your own', t: 'One flashlight. You see what’s right in front of you.' },
+  { at: 18, mode: 'all', k: 'The full picture', t: 'Fast, accurate books first, so every number in the practice can be trusted.' },
+  { at: 38, mode: 'focus', room: 'tx1', tag: 'Discounts running high at this location', k: 'What matters this month', t: 'Here’s what’s driving it, and how to change it.' },
+  { at: 58, mode: 'focus', room: 'desk', tag: 'Marketing spend below peers your size', k: 'Changing course', t: '“Should we bump that up? How many times are you going to hear a CFO say that?”' },
+  { at: 80, mode: 'end', k: 'Every month', t: '' },
 ]
 
-function MonthClose() {
+function Flashlights() {
   const [sec, p] = useScrollProgress(112, 3)
-  const day = Math.max(1, Math.min(30, Math.round((p / 80) * 30)))
-  const closed = p >= 84
-  const rows = LEDGER.filter((r) => r.d <= day)
-
+  const vw = useView({ ox: 810, oy: 430, s: 14 }, { ox: 600, oy: 290, s: 6.8 })
+  const cam = camera(FL_ANG, 0.95, vw)
+  const faces = solids(cam)
+  const cur = FL_BEATS.filter((b) => p >= b.at).pop() || FL_BEATS[0]
+  const owner = cam.P([3, 3, 2.2])
+  // the spotlight: a soft beam from the top of the frame onto a pool of light on the floor, gliding between findings
+  const aim = cur.room ? cam.P(roomMid(cur.room, 0)) : cam.P(roomMid('tx1', 0))
+  const [bx, by] = useGlide(Math.round(aim[0]), Math.round(aim[1]))
+  const prx = vw.s * 5.4, pry = prx * Math.cos(0.95)
+  const rm = (k: string) => cur.mode === 'one' ? (k === 'desk' ? ' is-on' : '') : cur.mode === 'focus' ? (k === cur.room ? ' is-focus' : ' is-low') : ' is-all'
   return (
-    <section className="sg sg_fn" ref={sec}>
-      <div className="sg_fnpin">
-        <div className="wrap sg_fnin">
-          <div className="sg_fncopy">
-            <p className="eyebrow">Working with Finance</p>
-            <h2 className="display h2 sg_h">The month closes. You get one page.</h2>
-            <p className="sg_lede">Bills paid, books closed, then a readout of your month, quarter and year against budget and last year. Ask about any number in it.</p>
-            <div className="sg_fnday"><span className="mono">{closed ? 'Month closed' : 'Day'}</span><b>{closed ? '✓' : String(day).padStart(2, '0')}<em>{closed ? '' : ' / 30'}</em></b></div>
-            <p className="mono sg_icnote">Sample month. Every figure is made up.</p>
-          </div>
-          <div className="sg_paper" role="img" aria-label={closed ? 'Example one-page monthly readout' : `Example ledger, day ${day} of the month`}>
-            <div className={'sg_led' + (closed ? ' is-out' : '')}>
-              <div className="sg_lh mono"><span>Harbor Skin Co.</span><span>Ledger / Example</span></div>
-              <div className="sg_lcol mono"><span>Day</span><span>Item</span><span>Amount</span><span /></div>
-              {rows.map((r, i) => (
-                <div key={i} className="sg_lr">
-                  <span className="mono">{String(r.d).padStart(2, '0')}</span>
-                  <b>{r.t}</b>
-                  <span className="mono">{r.a ? '$' + r.a : ''}</span>
-                  <em className={'sg_stamp is-' + r.s.toLowerCase()}>{r.s}</em>
-                </div>
-              ))}
-              {Array.from({ length: Math.max(0, LEDGER.length - rows.length) }, (_, i) => <div key={'e' + i} className="sg_lr is-empty" />)}
+    <section className="sg sg_fl" ref={sec}>
+      <div className="sg_bgw"><div className="sg_bg" aria-hidden="true">
+        <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sg_flfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 44}><stop offset="40%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
+            <linearGradient id="sg_beamg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#E8E4DA" stopOpacity="0" /><stop offset="80%" stopColor="#E8E4DA" stopOpacity=".2" /><stop offset="100%" stopColor="#E8E4DA" stopOpacity=".06" /></linearGradient>
+            <radialGradient id="sg_poolg"><stop offset="0%" stopColor="#E8E4DA" stopOpacity=".55" /><stop offset="70%" stopColor="#E8E4DA" stopOpacity=".18" /><stop offset="100%" stopColor="#E8E4DA" stopOpacity="0" /></radialGradient>
+          </defs>
+          {ROADS.map((r, i) => <polygon key={i} className="sg_road" points={cam.pts(r)} />)}
+          <polygon className="sg_floor is-dark" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
+          {Object.keys(ROOMS).map((k) => <polygon key={k} className={'sg_flrm' + rm(k)} points={cam.pts(roomQuad(k))} />)}
+          {cur.mode === 'one' ? <polygon className="sg_cone is-owner" points={hull([owner, ...([[1, 1, 0], [9, 1, 0], [9, 7, 0], [1, 7, 0]] as V3[]).map((q) => cam.P(q))])} /> : null}
+          {faces.map((f, i) => <polygon key={i} className={f.cls + ' is-dim'} points={f.pts} />)}
+          <rect x="0" y="0" width="1200" height="700" fill="url(#sg_flfade)" />
+          {cur.mode === 'focus' ? (
+            <g className="sg_beam">
+              <path d={`M${bx - 34},-40 L${bx - prx},${by} A${prx},${pry} 0 0 0 ${bx + prx},${by} L${bx + 34},-40 Z`} fill="url(#sg_beamg)" />
+              <ellipse cx={bx} cy={by} rx={prx * 1.4} ry={pry * 1.4} fill="url(#sg_poolg)" />
+            </g>
+          ) : null}
+          {cur.mode === 'focus' ? <text key={cur.at} className="sg_tag is-new" x={bx} y={by - vw.s * 4.2} textAnchor="middle">{cur.tag}</text> : null}
+        </svg>
+        <div className="sg_grad" />
+      </div></div>
+      <div className="sg_flfg"><div className="wrap">
+        <div className="sg_flcopy">
+          <p className="eyebrow">Working with Finance</p>
+          <h2 className="display h2 sg_h">Bringing to light what matters.</h2>
+          <p className="sg_lede">On your own, you see where your one flashlight points. Finance lights up the whole practice, then points you at what matters most and helps you change course.</p>
+          {cur.mode === 'end' ? (
+            <div className="sg_flend">
+              <div className="sg_flread">
+                <span className="mono">Your monthly readout / Example</span>
+                {[['Month to date', 86, 80], ['Quarter to date', 78, 74], ['Year to date', 64, 66]].map(([l, a, b]) => (
+                  <div key={l as string} className="sg_flrow"><span className="mono">{l}</span><div><i style={{ width: b + '%' }} /><i className="is-now" style={{ width: a + '%' }} /></div></div>
+                ))}
+                <p className="mono">Against budget and last year. Ask about any number.</p>
+              </div>
+              <blockquote className="sg_flq">“In God we trust. All others bring numbers.”<span className="mono">Henry Neely / CFO, his favorite line</span></blockquote>
             </div>
-            <div className={'sg_page' + (closed ? ' is-in' : '')}>
-              <div className="sg_lh mono"><span>Harbor Skin Co.</span><span>Your month / Example</span></div>
-              <b className="sg_pgt">Your month, against plan.</b>
-              <div className="sg_kpi"><span className="mono">Month to date</span><div className="sg_bars"><i style={{ width: '80%' }} /><i className="is-now" style={{ width: '86%' }} /></div><em className="mono">Ahead of budget</em></div>
-              <div className="sg_kpi"><span className="mono">Quarter to date</span><div className="sg_bars"><i style={{ width: '74%' }} /><i className="is-now" style={{ width: '78%' }} /></div><em className="mono">Up on last year</em></div>
-              <div className="sg_kpi"><span className="mono">Year to date</span><div className="sg_bars"><i style={{ width: '66%' }} /><i className="is-now" style={{ width: '64%' }} /></div><em className="mono">Ask us why</em></div>
-              <div className="sg_pgf mono"><span>✓ Every bill paid</span><span>✓ Books closed</span><span><i className="sg_lg" /> Budget <i className="sg_lg is-now" /> Actual</span></div>
-            </div>
-          </div>
+          ) : (
+            <div className="sg_flnow" key={cur.at}><span className="mono">{cur.k}</span><p>{cur.t}</p></div>
+          )}
+          <p className="mono sg_icnote">Example practice. The findings are illustrations.</p>
         </div>
-      </div>
+      </div></div>
     </section>
   )
 }
 
-/* ---------- HR: close, from your team's side ----------
- * One of the practice's injectors (Mia, made up) and what lands on her phone around close.
- * Messages follow Karin Durham (Dec 1 2026): the owner tells the team, pay comes in as is, biweekly payroll once set up
- * in Paylocity, benefits within 30 days, Headspace from day one, traditions continue. Interim until the foundation visual. */
+/* ---------- HR: the foundation (Karin Durham, Dec 1 2026) ----------
+ * "If the clinic is kind of the building, we are a foundational component that keeps the building up."
+ * People first. Then, one at a time, someone in the practice has a need, and a course of the foundation answers it.
+ * Every answer is from Karin's call: named contacts before close, pay as is, Paylocity and timekeeping training,
+ * benefits within 30 days (medical, dental, vision, 401(k) with match, Headspace day one), hiring from Paylocity,
+ * employee relations, traditions continue. People and practice are made up. */
 
-const NOTES_HR: { at: number; when: string; time: string; app: string; ini: string; t: string; b: string }[] = [
-  { at: 0, when: 'The night before close', time: '8:14', app: 'Messages', ini: 'JE', t: 'Jordan', b: 'Team, big news. We’re partnering with Alpha. How we treat our patients doesn’t change. Breakfast at 8 and I’ll walk you through it.' },
-  { at: 18, when: 'Close day', time: '9:30', app: 'Alpha People', ini: 'AP', t: 'Welcome to Alpha, Mia', b: 'I’m your contact on Alpha’s people team. Your pay doesn’t change. Here’s what does, and who to call.' },
-  { at: 36, when: 'Week 1', time: '10:05', app: 'Paylocity', ini: 'PL', t: 'You’re all set up', b: 'Timekeeping is ready. You’re on Alpha’s biweekly payroll from here.' },
-  { at: 52, when: 'Week 2', time: '1:20', app: 'Benefits', ini: 'BN', t: 'Enroll within 30 days', b: 'Medical, dental, vision and a 401(k) with a company match. Headspace starts today.' },
-  { at: 68, when: 'First payday', time: '7:02', app: 'Paylocity', ini: 'PL', t: 'Payday', b: 'Your first Alpha paycheck is in.' },
-  { at: 84, when: 'Month 1', time: '4:45', app: 'Messages', ini: 'JE', t: 'Jordan', b: 'And yes, the summer trip is still on.' },
+const PEOPLE: [number, number][] = [[3, 3], [6.5, 5], [4, 7.5], [12.5, 3], [14.5, 6.5], [19.5, 4], [21.5, 7], [3, 12], [6, 13.5], [8, 11.5], [3.5, 18.5], [7, 20], [13, 8], [20, 2.5]]
+const NEEDS: { who: number; role: string; q: string; course: string; a: string }[] = [
+  { who: 0, role: 'Front desk', q: 'What happens to us?', course: 'A person to ask', a: 'Before close we learn what matters to your team, and everyone gets a real person to ask.' },
+  { who: 4, role: 'Injector', q: 'Will my pay change?', course: 'Payroll', a: 'No. Pay comes in as is, and payroll runs on Paylocity from your first pay period with us.' },
+  { who: 7, role: 'Esthetician', q: 'How do I clock in now?', course: 'Systems and timekeeping', a: 'We set your team up on Paylocity and train them on timekeeping before the first payroll.' },
+  { who: 10, role: 'Nurse', q: 'Can I add my family to my insurance?', course: 'Benefits', a: 'Within 30 days: medical and prescription, dental, vision, and a 401(k) with a company match.' },
+  { who: 3, role: 'Aesthetician', q: 'Is there anything for stress?', course: 'Health and wellbeing', a: 'Headspace starts on day one, for everyone on your team.' },
+  { who: 11, role: 'Practice manager', q: 'We need another injector.', course: 'Hiring', a: 'Your openings post from Paylocity across the Alpha site, by location, and we help you hire.' },
+  { who: 8, role: 'Team member', q: 'I need help with something hard.', course: 'Employee relations', a: 'A real person on our team, for the hard conversations and the everyday questions.' },
+  { who: 13, role: 'Owner', q: 'We close the week of Christmas. Can we keep that?', course: 'Your culture', a: 'Yes. The things you do for your team continue.' },
 ]
+const FD_AT = [0, 9, 18, 27, 36, 45, 54, 63, 72, 82, 93] // the team, one need each, everything running, the quote
 
-function TeamSide() {
+function Foundation() {
   const [sec, p] = useScrollProgress(112, 3)
-  const shown = NOTES_HR.filter((n) => p >= n.at)
-  const cur = shown[shown.length - 1] || NOTES_HR[0]
+  const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 210, s: 6.6 })
+  const [ang, stage] = useTurn(-0.5, 0.00007)
+  const cam = camera(ang, 1.12, vw)
+  const step = FD_AT.filter((b) => p >= b).length - 1 // 0 team, 1..n needs, n+1 running, n+2 quote
+  const n = NEEDS.length, courses = Math.max(0, Math.min(n, step))
+  const need = step >= 1 && step <= n ? NEEDS[step - 1] : null, running = step > n
+  const H = 0.9, top = -0.25
+  const fd: Face[] = []
+  for (let i = 0; i < n; i++) {
+    const z1 = top - i * H, z0 = z1 - H + 0.16
+    L_SHAPE.forEach((a, j) => {
+      const b = L_SHAPE[(j + 1) % L_SHAPE.length]
+      const q: V3[] = [[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]]
+      fd.push({ d: cam.depth(q), pts: cam.pts(q), cls: 'sg_fd' + (i < courses ? ' is-on' : '') + (i === courses - 1 && need ? ' is-new' : '') })
+    })
+  }
+  // the ground, cut open: its near faces are translucent so the courses glow through
+  const E: [number, number][] = [[-8, -8], [32, -8], [32, 30], [-8, 30]], ez = top - n * H - 0.8
+  E.forEach((a, j) => {
+    const b = E[(j + 1) % 4], q: V3[] = [[a[0], a[1], ez], [b[0], b[1], ez], [b[0], b[1], 0], [a[0], a[1], 0]]
+    fd.push({ d: cam.depth(q) + 4, pts: cam.pts(q), cls: 'sg_earth' })
+  })
+  fd.sort((a, b) => a.d - b.d)
+  const faces = solids(cam, { neighbors: false })
+  const near = L_SHAPE.reduce((m, c) => (cam.P([c[0], c[1], 0])[0] > cam.P([m[0], m[1], 0])[0] ? c : m), L_SHAPE[0]) // right-most corner, clear of the copy
   return (
-    <section className="sg sg_tm" ref={sec}>
-      <div className="sg_tmpin">
-        <div className="wrap sg_tmin">
-          <div className="sg_tmcopy">
-            <p className="eyebrow">Working with HR</p>
-            <h2 className="display h2 sg_h">What your team sees.</h2>
-            <p className="sg_lede">HR isn’t the story. Your team is. Here’s close from their side: pay as is, benefits within 30 days, and a real person to ask.</p>
-            <div className="sg_tmnow"><span className="mono">Mia, injector</span><b>{cur.when}</b></div>
-            <p className="mono sg_icnote">Example. Mia and Harbor Skin Co. are made up.</p>
-          </div>
-          <div className="sg_phone" role="img" aria-label={'Example: ' + cur.when + ', ' + cur.t}>
-            <div className="sg_scr">
-              <div className="sg_lock"><span className="mono">{cur.when}</span><b>{cur.time}</b></div>
-              <div className="sg_nots">
-                {shown.slice().reverse().slice(0, 4).map((n, i) => (
-                  <div key={n.at} className={'sg_not' + (i === 0 ? ' is-new' : '')} style={{ opacity: 1 - i * 0.18 }}>
-                    <i className={n.app === 'Messages' ? '' : 'is-alpha'}>{n.ini}</i>
-                    <div><p className="sg_nh"><span className="mono">{n.app}</span><span className="mono">{n.time}</span></p><b>{n.t}</b><p>{n.b}</p></div>
-                  </div>
-                ))}
-              </div>
-              <span className="sg_home" />
+    <section className="sg sg_fd0" ref={sec}>
+      <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
+        <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sg_fdfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy + vw.s * 6} r={vw.s * 40}><stop offset="45%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
+          </defs>
+          <polygon className="sg_grade" points={cam.pts([[-8, -8, 0], [32, -8, 0], [32, 30, 0], [-8, 30, 0]])} />
+          {fd.map((f, i) => <polygon key={'f' + i} className={f.cls} points={f.pts} />)}
+          {NEEDS.map((x, i) => i < courses ? (
+            <polygon key={'r' + i} pathLength={100} className={'sg_run' + (running ? ' is-all' : '')} style={{ animationDelay: `${-i * 0.7}s` }}
+              points={cam.pts(L_SHAPE.map(([lx, ly]) => [lx, ly, top - i * H - H / 2] as V3))} />
+          ) : null)}
+          <polygon className="sg_floor" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
+          {faces.map((f, i) => <polygon key={i} className={f.cls} points={f.pts} />)}
+          {PEOPLE.map(([x, y], i) => {
+            const [bx, by] = cam.P([x, y, 0.35]), [sx, sy] = cam.P([x, y, 1.45]), [hx, hy] = cam.P([x, y, 2.05])
+            const ask = need?.who === i
+            return <g key={i} className={'sg_pp' + (ask ? ' is-mia' : '') + (need && !ask ? ' is-dim' : '')}>
+              <line x1={bx} y1={by} x2={sx} y2={sy} /><circle cx={hx} cy={hy} r={ask ? 3.6 : 3} />
+            </g>
+          })}
+          {need ? (() => {
+            const [mx, my] = PEOPLE[need.who], i = courses - 1
+            const a = cam.P([mx, my, 0]), b = cam.P([mx, my, top - i * H - H / 2]), [hx, hy] = cam.P([mx, my, 2.05])
+            return <g key={step} className="sg_tie">
+              <text className="sg_ask" x={hx} y={hy - 14} textAnchor="middle">{need.q}</text>
+              <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} /><circle cx={b[0]} cy={b[1]} r={4} />
+            </g>
+          })() : null}
+          {NEEDS.map((x, i) => {
+            if (i >= courses) return null
+            const [lx, ly] = cam.P([near[0], near[1], top - i * H - H / 2])
+            return <text key={x.course} className={'sg_fdl' + ((i === courses - 1 && need) || running ? ' is-new' : '')} x={lx + 18} y={ly + 4} textAnchor="start">{x.course}</text>
+          })}
+          <rect x="0" y="0" width="1200" height="700" fill="url(#sg_fdfade)" />
+        </svg>
+        <div className="sg_grad" />
+      </div></div>
+      <div className="sg_flfg"><div className="wrap">
+        <div className="sg_flcopy">
+          <p className="eyebrow">Working with HR</p>
+          <h2 className="display h2 sg_h">The foundation under your team.</h2>
+          <p className="sg_lede">Your people stay the story. Payroll, benefits and wellbeing run underneath every day, and every question your people have lands on something solid.</p>
+          {step > n + 1 ? (
+            <blockquote className="sg_flq">“We don’t want HR to be the story. We want the employee to be the story.”<span className="mono">Karin Durham / CHRO</span></blockquote>
+          ) : running ? (
+            <div className="sg_fdnote" key="run">
+              <span className="mono">Every pay period</span>
+              <p className="sg_fdq">None of it waits for a question.</p>
+              <div className="sg_fda"><span className="mono">Running under your team</span><p>Payroll, benefits, wellbeing, timekeeping, hiring and employee relations, handled every day so your people can stay on patients.</p></div>
             </div>
-          </div>
+          ) : need ? (
+            <div className="sg_fdnote" key={step}>
+              <span className="mono">{need.role} asks</span>
+              <p className="sg_fdq">“{need.q}”</p>
+              <div className="sg_fda"><span className="mono">{need.course}</span><p>{need.a}</p></div>
+            </div>
+          ) : (
+            <div className="sg_fdnote" key="team"><span className="mono">Close</span><p className="sg_fdq">Your team, the day they hear.</p></div>
+          )}
+          <p className="mono sg_icnote">Example practice. The people are made up.</p>
         </div>
-      </div>
+      </div></div>
     </section>
   )
 }
