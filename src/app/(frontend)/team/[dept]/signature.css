@@ -271,9 +271,9 @@
 .sg_lr b{font-size:14.5px;font-weight:600}
 .sg_stamp{justify-self:end;font-style:normal;font-family:var(--mono,"Diatype Mono",ui-monospace,monospace);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:1.5px solid currentColor;border-radius:3px;color:#5C5952;transform:rotate(-4deg);animation:sg_stamp .35s .15s both cubic-bezier(.3,1.6,.5,1)}
 .sg_stamp.is-run{color:#6B5A34}
-.sg_stamp.is-reconciled{color:var(--ink,#0E0E0D)}
+.sg_stamp.is-closed{color:var(--ink,#0E0E0D)}
 .sg_pgt{display:block;margin:26px 0 20px;font-family:var(--h3);font-weight:700;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.01em}
-.sg_kpi{display:grid;grid-template-columns:100px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(14,14,13,.12)}
+.sg_kpi{display:grid;grid-template-columns:120px minmax(0,1fr) 140px;gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(14,14,13,.12)}
 .sg_kpi > span{font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .sg_kpi em{font-style:normal;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#5C5952;text-align:right}
 .sg_bars{display:grid;gap:5px}

@@ -206,4 +206,77 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { q: 'Do I need my own advisors?', a: 'For diligence, yes. Quality of earnings, legal and insurance run with our advisors and yours.' },
     ],
   },
+  // Finance: from the Dec 1 2026 call with Henry Neely (CFO). Lines marked Henry are his words, filler removed.
+  finance: {
+    line: 'Accurately presenting the business in numbers, then using that data to add value to it.', was: 'Providing comprehensive financial support', // Henry: "accurately presenting the business using numbers and then using those numbers and that data to add value to the business"
+    span: [37.5, 101],
+    tlLede: 'From six to eight weeks before close, for as long as you’re a partner.',
+    phases: [
+      'Not involved yet.',
+      'Six to eight weeks before close, we set up your accounts and get Alpha ready to receive your practice.',
+      'Vendors and bills move over and supplies keep flowing. For the first 30 to 60 days we stay mostly hands-off while you settle in.',
+      'A monthly readout against budget and last year, and a team that explains any number in it.',
+    ],
+    plate: [
+      { stop: 'A CPA who does everyone else’s books too', get: 'A team focused only on Alpha and its partners' },
+      { stop: 'Numbers that only tell you what happened', get: 'Month, quarter and year to date, against budget and last year' },
+      { stop: 'Accounting words shouted at you', get: 'Someone who walks you through it, whatever your comfort with a P&L' },
+      { stop: 'Chasing invoices and paying bills', get: 'Bills processed and paid on time' },
+      { stop: 'Ordering supplies between patients', get: 'Procurement that keeps every room stocked' },
+    ],
+    scopeH: 'Four teams behind every number.',
+    scopeP: 'Accounting, accounts payable, planning and procurement. Fast and accurate first, so we can look ahead, not just back.',
+    scopeYou: 'Comes to you',
+    scope: [
+      { a: 'Accounting', d: 'The books closed fast and accurately, and day-to-day cash managed.', you: false },
+      { a: 'Accounts payable', d: 'Bills and invoices processed and paid on time.', you: false },
+      { a: 'Planning and analysis', d: 'Your monthly readout, budgets and forecasts, cash included.', you: true },
+      { a: 'Procurement', d: 'The supplies every room needs to see patients.', you: true },
+    ],
+    faq: [
+      { q: 'What do I get each month?', a: 'A readout of your month, quarter and year to date, each against budget and last year, plus the last twelve months. Ask about anything in it and we’ll show you the detail behind it.' },
+      { q: 'What’s the difference between cash and accrual?', a: 'It’s the question we hear most. Cash basis counts money when it moves. Accrual counts it when it’s earned or owed. We’ll walk you through what that means for your numbers.' },
+      { q: 'Why is this number so high?', a: 'Ask. Usually it’s a cost, and we can break it down: new hires, more hours, a vendor change. Every number has detail behind it.' },
+      { q: 'Can I do this?', a: 'Whether it’s a new hire or a new laser, bring it to us. We’ll help you find the best, easiest, most efficient way to put the money to work.' },
+      { q: 'Whose side is Finance on?', a: 'Yours, and the numbers’. An outside CPA gets paid whether you have a good year or not. We don’t, so we’re invested in the same outcome. And we keep the books accurate either way.' },
+      { q: 'When does Finance get involved?', a: 'Six to eight weeks before close, setting up your accounts. After close we stay mostly hands-off for 30 to 60 days, then get into how your practice runs and what the numbers are telling us.' },
+    ],
+  },
+  // HR (People Operations): from the Dec 1 2026 call with Karin Durham (CHRO). Lines marked Karin are her words, filler removed.
+  hr: {
+    line: 'We hire, pay, develop and support the people who power Alpha’s clinics.', was: 'Providing exceptional support and resources', // Karin, near verbatim
+    span: [37.5, 101],
+    tlLede: 'From before you close, for as long as you’re a partner.',
+    phases: [
+      'Not involved yet.',
+      'Before close, we get to know your people: what matters to them, what they have today, and what we need to keep.',
+      'Your team comes in as is. They’re set up on our systems, get their first Alpha paycheck, and can enroll in benefits within 30 days.',
+      'A named person to call, and support for every stage of your team’s careers.',
+    ],
+    plate: [
+      { stop: 'Running payroll yourself, or through a bookkeeper', get: 'A payroll team that treats every paycheck like the first one' },
+      { stop: 'Shopping for benefits', get: 'Medical, dental, vision, a 401(k) with a match, and Headspace' },
+      { stop: 'Being the HR department', get: 'A named person on Alpha’s people team' },
+      { stop: 'Worrying how the change lands', get: 'A plan built around what matters to your people' },
+    ],
+    scopeH: 'We hire, pay, develop and support your people.',
+    scopeP: 'So your clinics can focus on world-class patient care. When our people grow, our partners grow, and Alpha grows.',
+    scopeYou: 'With you',
+    scope: [
+      { a: 'Hiring', d: 'Openings posted from Paylocity across the site, by location.', you: true },
+      { a: 'Pay', d: 'Biweekly payroll, and timekeeping your team is trained on before the first run.', you: false },
+      { a: 'Benefits', d: 'Medical and prescription, dental, vision, a 401(k) with a company match, Headspace and voluntary benefits.', you: false },
+      { a: 'Systems', d: 'Paylocity for pay, time and HR, set up and supported for your team.', you: false },
+      { a: 'Employee relations', d: 'A real person for the hard conversations and the everyday questions.', you: true },
+      { a: 'Compliance training', d: 'The required trainings, organized and tracked.', you: false },
+    ],
+    faq: [
+      { q: 'Will my team’s pay change?', a: 'No. People come in as is. Pay doesn’t change on day one.' },
+      { q: 'Can we keep doing the things we do for our team?', a: 'Yes. Closing between Christmas and New Year’s, the summer trip, the year-end party. Those continue.' },
+      { q: 'When are benefits available, and who can join?', a: 'Your team can enroll within their first 30 days: medical and prescription, dental, vision, and a 401(k) with a company match. Headspace is available from day one.' },
+      { q: 'Who tells my team?', a: 'You do. Before close we learn what matters to your people, so we’re ready for their questions the day they hear.' },
+      { q: 'When does payroll move over?', a: 'As soon as your team is set up and trained on our timekeeping. That first paycheck matters more to us than anything else we do in the move.' },
+      { q: 'Who do we call?', a: 'A named person. We’re not a function. We’re a group of people who work within one.' },
+    ],
+  },
 }

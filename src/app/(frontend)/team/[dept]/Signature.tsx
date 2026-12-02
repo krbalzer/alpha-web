@@ -444,19 +444,19 @@ function PartnerFit() {
 
 /* ---------- Finance: the month, closing itself ----------
  * A ledger that posts and settles as you scroll, then folds into one page for the owner.
- * Every figure is SAMPLE data, labelled on the page. Who pays what, what partners receive and when the books close
- * are for Henry to confirm (Open Questions #42). */
+ * Every figure is SAMPLE data, labelled on the page. Readout shape from Henry (Dec 1 2026): month, quarter and year to date,
+ * each against budget and prior year. Finance doesn't run payroll, so the ledger is bills and supplies. */
 
 const LEDGER: { d: number; t: string; a: string; s: string }[] = [
   { d: 1, t: 'Rent', a: '12,400', s: 'Paid' },
-  { d: 3, t: 'Supplier order', a: '8,950', s: 'Paid' },
+  { d: 3, t: 'Injectables order', a: '8,950', s: 'Paid' },
+  { d: 6, t: 'Skincare restock', a: '2,310', s: 'Paid' },
   { d: 8, t: 'Software', a: '1,240', s: 'Paid' },
   { d: 12, t: 'Equipment lease', a: '3,600', s: 'Paid' },
-  { d: 15, t: 'Payroll', a: '46,800', s: 'Run' },
+  { d: 16, t: 'Treatment room supplies', a: '1,180', s: 'Paid' },
   { d: 19, t: 'Utilities', a: '780', s: 'Paid' },
   { d: 24, t: 'Equipment service', a: '650', s: 'Paid' },
-  { d: 30, t: 'Payroll', a: '47,100', s: 'Run' },
-  { d: 30, t: 'Bank accounts', a: '', s: 'Reconciled' },
+  { d: 30, t: 'The books', a: '', s: 'Closed' },
 ]
 
 function MonthClose() {
@@ -472,7 +472,7 @@ function MonthClose() {
           <div className="sg_fncopy">
             <p className="eyebrow">Working with Finance</p>
             <h2 className="display h2 sg_h">The month closes. You get one page.</h2>
-            <p className="sg_lede">Finance posts, pays and reconciles the month, then hands you the numbers that matter. You run the practice. The books are already done.</p>
+            <p className="sg_lede">Bills paid, books closed, then a readout of your month, quarter and year against budget and last year. Ask about any number in it.</p>
             <div className="sg_fnday"><span className="mono">{closed ? 'Month closed' : 'Day'}</span><b>{closed ? '✓' : String(day).padStart(2, '0')}<em>{closed ? '' : ' / 30'}</em></b></div>
             <p className="mono sg_icnote">Sample month. Every figure is made up.</p>
           </div>
@@ -492,11 +492,11 @@ function MonthClose() {
             </div>
             <div className={'sg_page' + (closed ? ' is-in' : '')}>
               <div className="sg_lh mono"><span>Harbor Skin Co.</span><span>Your month / Example</span></div>
-              <b className="sg_pgt">One page, every month.</b>
-              <div className="sg_kpi"><span className="mono">Revenue</span><div className="sg_bars"><i style={{ width: '78%' }} /><i className="is-now" style={{ width: '86%' }} /></div><em className="mono">Up on last month</em></div>
-              <div className="sg_kpi"><span className="mono">Expenses</span><div className="sg_bars"><i style={{ width: '52%' }} /><i className="is-now" style={{ width: '50%' }} /></div><em className="mono">Holding steady</em></div>
-              <div className="sg_kpi"><span className="mono">Payroll</span><div className="sg_bars"><i style={{ width: '40%' }} /><i className="is-now" style={{ width: '41%' }} /></div><em className="mono">In line with revenue</em></div>
-              <div className="sg_pgf mono"><span>✓ Every bill paid</span><span>✓ Books reconciled</span><span><i className="sg_lg" /> Last month <i className="sg_lg is-now" /> This month</span></div>
+              <b className="sg_pgt">Your month, against plan.</b>
+              <div className="sg_kpi"><span className="mono">Month to date</span><div className="sg_bars"><i style={{ width: '80%' }} /><i className="is-now" style={{ width: '86%' }} /></div><em className="mono">Ahead of budget</em></div>
+              <div className="sg_kpi"><span className="mono">Quarter to date</span><div className="sg_bars"><i style={{ width: '74%' }} /><i className="is-now" style={{ width: '78%' }} /></div><em className="mono">Up on last year</em></div>
+              <div className="sg_kpi"><span className="mono">Year to date</span><div className="sg_bars"><i style={{ width: '66%' }} /><i className="is-now" style={{ width: '64%' }} /></div><em className="mono">Ask us why</em></div>
+              <div className="sg_pgf mono"><span>✓ Every bill paid</span><span>✓ Books closed</span><span><i className="sg_lg" /> Budget <i className="sg_lg is-now" /> Actual</span></div>
             </div>
           </div>
         </div>
@@ -507,15 +507,16 @@ function MonthClose() {
 
 /* ---------- HR: close, from your team's side ----------
  * One of the practice's injectors (Mia, made up) and what lands on her phone around close.
- * PLACEHOLDER messages: payday, benefits timing, who reaches out and when are for Karin to confirm (Open Questions #43). */
+ * Messages follow Karin Durham (Dec 1 2026): the owner tells the team, pay comes in as is, biweekly payroll once set up
+ * in Paylocity, benefits within 30 days, Headspace from day one, traditions continue. Interim until the foundation visual. */
 
 const NOTES_HR: { at: number; when: string; time: string; app: string; ini: string; t: string; b: string }[] = [
   { at: 0, when: 'The night before close', time: '8:14', app: 'Messages', ini: 'JE', t: 'Jordan', b: 'Team, big news. We’re partnering with Alpha. How we treat our patients doesn’t change. Breakfast at 8 and I’ll walk you through it.' },
-  { at: 18, when: 'Close day', time: '9:30', app: 'Alpha HR', ini: 'HR', t: 'Welcome to Alpha, Mia', b: 'I’m your HR contact through the move. Here’s what changes for you, and what doesn’t.' },
-  { at: 36, when: 'Week 1', time: '10:05', app: 'Alpha HR', ini: 'HR', t: 'Your pay is moving over', b: 'You’re on Alpha payroll from your next check. Your payday stays the same.' },
-  { at: 52, when: 'Week 1', time: '1:20', app: 'Benefits', ini: 'BN', t: 'Enrollment is open', b: 'Health, dental and 401(k). Pick what’s right for you, and ask us anything.' },
-  { at: 68, when: 'First payday', time: '7:02', app: 'Payroll', ini: 'PY', t: 'Payday', b: 'Your first Alpha paycheck is in.' },
-  { at: 84, when: 'Month 1', time: '4:45', app: 'Alpha University', ini: 'AU', t: 'You’re invited', b: 'Injector training with Alpha University. Pick a date that works.' },
+  { at: 18, when: 'Close day', time: '9:30', app: 'Alpha People', ini: 'AP', t: 'Welcome to Alpha, Mia', b: 'I’m your contact on Alpha’s people team. Your pay doesn’t change. Here’s what does, and who to call.' },
+  { at: 36, when: 'Week 1', time: '10:05', app: 'Paylocity', ini: 'PL', t: 'You’re all set up', b: 'Timekeeping is ready. You’re on Alpha’s biweekly payroll from here.' },
+  { at: 52, when: 'Week 2', time: '1:20', app: 'Benefits', ini: 'BN', t: 'Enroll within 30 days', b: 'Medical, dental, vision and a 401(k) with a company match. Headspace starts today.' },
+  { at: 68, when: 'First payday', time: '7:02', app: 'Paylocity', ini: 'PL', t: 'Payday', b: 'Your first Alpha paycheck is in.' },
+  { at: 84, when: 'Month 1', time: '4:45', app: 'Messages', ini: 'JE', t: 'Jordan', b: 'And yes, the summer trip is still on.' },
 ]
 
 function TeamSide() {
@@ -529,7 +530,7 @@ function TeamSide() {
           <div className="sg_tmcopy">
             <p className="eyebrow">Working with HR</p>
             <h2 className="display h2 sg_h">What your team sees.</h2>
-            <p className="sg_lede">HR moves your people over to Alpha: pay, benefits, training, and a real person to ask. Here’s close from your team’s side.</p>
+            <p className="sg_lede">HR isn’t the story. Your team is. Here’s close from their side: pay as is, benefits within 30 days, and a real person to ask.</p>
             <div className="sg_tmnow"><span className="mono">Mia, injector</span><b>{cur.when}</b></div>
             <p className="mono sg_icnote">Example. Mia and Harbor Skin Co. are made up.</p>
           </div>
@@ -539,7 +540,7 @@ function TeamSide() {
               <div className="sg_nots">
                 {shown.slice().reverse().slice(0, 4).map((n, i) => (
                   <div key={n.at} className={'sg_not' + (i === 0 ? ' is-new' : '')} style={{ opacity: 1 - i * 0.18 }}>
-                    <i className={n.app.startsWith('Alpha') || n.app === 'Benefits' || n.app === 'Payroll' ? 'is-alpha' : ''}>{n.ini}</i>
+                    <i className={n.app === 'Messages' ? '' : 'is-alpha'}>{n.ini}</i>
                     <div><p className="sg_nh"><span className="mono">{n.app}</span><span className="mono">{n.time}</span></p><b>{n.t}</b><p>{n.b}</p></div>
                   </div>
                 ))}
