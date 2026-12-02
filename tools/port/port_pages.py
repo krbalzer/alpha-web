@@ -1617,7 +1617,7 @@ PAGES = {
     # hand-built since Nov 2026 (path to partnership); do not re-port
     # 'Pathway': dict(dir='how-it-works', board='Pathway'),
     'Talk': dict(dir='talk', board='Talk', markup=talk_markup, engine=talk_engine, engine_imports="import { QUALIFIER } from '@/lib/qualifier'\n", jsx=qualifier_jsx),
-    'Resources': dict(dir='resources', board='Resources', engine=resources_engine, jsx=resources_jsx, css=IMG_CSS + '.rs_feat_v{position:relative;overflow:hidden}'),
+    # 'Resources' is hand-built since Dec 2026 (the gate is real: signed cookie, leads, tiers); don't port it again.
     # 'Landing': campaign template, ported when the first campaign exists
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),

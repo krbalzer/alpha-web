@@ -533,3 +533,11 @@
 
 .pg-resources .rs_feat_v{position:relative;overflow:hidden}
 .pg-resources .rs_feat_v .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* the real gate (Dec 2026) */
+.pg-resources .rs_go .rs_btn{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--ink);display:inline-flex;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.pg-resources .rs_go .rs_btn:hover{background:var(--ink);color:var(--bone)}
+.pg-resources .gate{max-height:calc(100svh - 32px);overflow:auto}
+.pg-resources .gate .g_sel{width:100%;height:46px;background:transparent;border:0;border-bottom:1px solid rgba(14,14,13,.35);font:15px var(--sans,inherit);color:var(--ink);border-radius:0;appearance:none}
+.pg-resources .gate .g_sel:focus{outline:none;border-bottom-color:var(--ink)}
+.pg-resources .g_hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.pg-resources .g_err{color:#7B3C26;font-size:13px;margin:14px 0 0}

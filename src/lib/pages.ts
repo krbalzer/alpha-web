@@ -650,6 +650,8 @@ export const getResources = cache(async () => {
     .sort((a, b) => RES_CATS.indexOf(a.category || '') - RES_CATS.indexOf(b.category || '') || (a.order ?? 99) - (b.order ?? 99))
     .map((x) => {
       const file = url(x.file) || '', link = (x.link || '').trim()
-      return { cat: x.category || 'Growth', t: x.title, type: x.kind || x.format || '', fmt: fmtOf(file, link), d: x.summary || '', href: file || link, feat: !!x.featured, img: url(x.cover, 'card') || '' }
+      const access = x.access || 'email'
+      // only open resources ship their link in the page; the rest come from /resources/links once unlocked
+      return { slug: x.slug, access, cat: x.category || 'Growth', t: x.title, type: x.kind || x.format || '', fmt: fmtOf(file, link), d: x.summary || '', href: access === 'open' ? file || link : '', has: !!(file || link), feat: !!x.featured, img: url(x.cover, 'card') || '' }
     })
 })

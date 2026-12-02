@@ -54,6 +54,12 @@ export const Resources: CollectionConfig = {
       { name: 'order', type: 'number', admin: { description: 'Lower first, within its category.' } },
       { name: 'featured', type: 'checkbox', defaultValue: false, admin: { description: 'The big card at the top of Resources.' } },
     ] },
+    { name: 'access', label: 'Who gets it', type: 'select', defaultValue: 'email', options: [
+      { label: 'Open (no form)', value: 'open' },
+      { label: 'Email (growth tools)', value: 'email' },
+      { label: 'Qualified (M&A: the Let\u2019s talk questions)', value: 'qualified' },
+      { label: 'Partner portal (teaser on Resources)', value: 'portal' },
+    ], admin: { description: 'Release by readiness: open to earn trust, an email for growth tools, the qualifier for M&A, the portal for what is earned in a deal.' } },
     live,
     slug('title'),
     seo,

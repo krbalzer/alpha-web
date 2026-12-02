@@ -29,6 +29,7 @@ import * as migration_20261202_200000_team_portrait from './20261202_200000_team
 import * as migration_20261202_210000_team_line from './20261202_210000_team_line';
 import * as migration_20261202_220000_team_yearbook from './20261202_220000_team_yearbook';
 import * as migration_20261202_230000_resources_port from './20261202_230000_resources_port';
+import * as migration_20261203_000000_resources_access from './20261203_000000_resources_access';
 
 export const migrations = [
   {
@@ -185,5 +186,10 @@ export const migrations = [
     up: migration_20261202_230000_resources_port.up,
     down: migration_20261202_230000_resources_port.down,
     name: '20261202_230000_resources_port'
+  },
+  {
+    up: migration_20261203_000000_resources_access.up,
+    down: migration_20261203_000000_resources_access.down,
+    name: '20261203_000000_resources_access'
   },
 ];

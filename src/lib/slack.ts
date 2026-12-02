@@ -2,16 +2,15 @@
  * Posts to the Alpha Site Slack app's two incoming webhooks (Vercel env, Production only):
  *   SLACK_WEBHOOK_SITE    #alpha-site         new leads, the weekly report
  *   SLACK_WEBHOOK_ALERTS  #alpha-site-alerts  outages and failed jobs
- *   SLACK_WEBHOOK_OTHER   Integrations' channel  Let's talk "Something else" (press, vendors, careers…); #alpha-site until it is set
  * Never throws: a Slack hiccup must not break a form submit or a job.
  * Partner leads carry Intro call / Pass buttons. Clicks come back to /slack/actions (the app's Interactivity URL),
  * signed with SLACK_SIGNING_SECRET. SLACK_APPROVERS (comma-separated Slack user IDs) limits who can screen.
  */
-type Channel = 'site' | 'alerts' | 'other'
+type Channel = 'site' | 'alerts'
 type Block = Record<string, unknown>
 
 export async function slack(channel: Channel, text: string, blocks?: Block[]): Promise<boolean> {
-  const url = channel === 'site' ? process.env.SLACK_WEBHOOK_SITE : channel === 'other' ? process.env.SLACK_WEBHOOK_OTHER || process.env.SLACK_WEBHOOK_SITE : process.env.SLACK_WEBHOOK_ALERTS
+  const url = channel === 'site' ? process.env.SLACK_WEBHOOK_SITE : process.env.SLACK_WEBHOOK_ALERTS
   if (!url) return false
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(blocks ? { text, blocks } : { text }) })

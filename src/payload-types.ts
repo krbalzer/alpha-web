@@ -1378,6 +1378,7 @@ export interface Resource {
   value?: string | null;
   order?: number | null;
   featured?: boolean | null;
+  access?: ('open' | 'email' | 'qualified' | 'portal') | null;
   /**
    * Off hides it everywhere on the site.
    */
