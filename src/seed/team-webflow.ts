@@ -41,8 +41,12 @@ export async function fillTeamFromWebflow(p: Payload, { photos }: { photos: bool
     if (!(yb.quote || '').trim() && w.yb.quote) {
       const next: Record<string, unknown> = { ...yb }
       for (const k of ['quote', 'hometown', 'coffee', 'animal', 'hobbies']) if (!(yb[k] || '').trim() && w.yb[k]) next[k] = w.yb[k]
-      if (!yb.photo && w.ybPhoto && photos) next.photo = await photo(p, w.ybPhoto, `${m.name}, yearbook photo`).catch(() => undefined)
       data.yearbook = next
+    }
+    // the photo fills on its own, so a card whose words were already written still gets its picture
+    if (!yb.photo && w.ybPhoto && photos) {
+      const id = await photo(p, w.ybPhoto, `${m.name}, yearbook photo`).catch((e) => { p.logger.warn(`team: yearbook photo for ${m.name} skipped (${(e as Error).message})`); return undefined })
+      if (id) data.yearbook = { ...yb, ...((data.yearbook as object) || {}), photo: id }
     }
     if (!Object.keys(data).length) continue
     await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })
