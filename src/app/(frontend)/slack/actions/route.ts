@@ -1,0 +1,54 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { after } from 'next/server'
+import { db } from '@/lib/data'
+import { mailReady } from '@/lib/mail'
+import { screenLead } from '@/lib/screen'
+import { leadCard, screenedCard } from '@/lib/slack'
+
+/**
+ * Slack Interactivity URL for the Alpha Site app: Intro call / Pass / Undo on new partner leads in #alpha-site.
+ * Every request is checked against SLACK_SIGNING_SECRET; SLACK_APPROVERS (Slack user IDs) limits who may screen.
+ */
+function signed(req: Request, raw: string) {
+  const secret = process.env.SLACK_SIGNING_SECRET, ts = req.headers.get('x-slack-request-timestamp') || '', sig = req.headers.get('x-slack-signature') || ''
+  if (!secret || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false
+  const want = 'v0=' + createHmac('sha256', secret).update(`v0:${ts}:${raw}`).digest('hex')
+  return want.length === sig.length && timingSafeEqual(Buffer.from(want), Buffer.from(sig))
+}
+
+const reply = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+const time = (d: Date) => d.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })
+
+type Payload = { type: string; user?: { id: string; name?: string; username?: string }; response_url?: string; actions?: { action_id: string; value?: string }[] }
+
+export async function POST(req: Request) {
+  const raw = await req.text()
+  if (!signed(req, raw)) return new Response('bad signature', { status: 401 })
+  let pl: Payload
+  try { pl = JSON.parse(new URLSearchParams(raw).get('payload') || '') } catch { return new Response('bad payload', { status: 400 }) }
+  const a = pl.actions?.[0], url = pl.response_url
+  if (pl.type !== 'block_actions' || !a || !url) return new Response('')
+  const id = Number(a.value), to = ({ lead_intro: 'intro', lead_pass: 'pass', lead_undo: 'undo' } as const)[a.action_id as 'lead_intro']
+  if (!to || !id) return new Response('')
+  const allowed = (process.env.SLACK_APPROVERS || '').split(',').map((x) => x.trim()).filter(Boolean)
+  if (allowed.length && !allowed.includes(pl.user?.id || '')) {
+    after(() => reply(url, { response_type: 'ephemeral', replace_original: false, text: 'Only New Partnerships can screen web leads.' }))
+    return new Response('')
+  }
+  const by = pl.user?.name || pl.user?.username || 'Slack', origin = new URL(req.url).origin
+  // answer Slack inside its 3 seconds; the work runs right after
+  after(async () => {
+    const p = await db()
+    const { lead, note } = await screenLead(p, id, to, by)
+    if (!lead) return void reply(url, { response_type: 'ephemeral', replace_original: false, text: note })
+    if (note) return void reply(url, { response_type: 'ephemeral', replace_original: false, text: note })
+    const card = leadCard(origin, { ...lead, name: lead.name || '', practice: lead.practice || '', phone: lead.phone || '', topic: lead.topic || '', message: lead.message || '', answers: lead.answers || {} })
+    const who = `<@${pl.user?.id}>`
+    if (to === 'intro') await reply(url, screenedCard(card, `:white_check_mark: *Intro call with Tyler*, by ${who}. <${origin}/partnerships?lead=${id}|Open in Partnerships →>`))
+    else if (to === 'pass') await reply(url, mailReady() && lead.passMailAt
+      ? screenedCard(card, `:wave: *Passed* by ${who}. Tyler's note goes out around ${time(new Date(lead.passMailAt))}.`, id)
+      : screenedCard(card, `:wave: *Passed* by ${who}. No note sent: email isn't connected yet.`, id))
+    else await reply(url, { ...card, replace_original: true })
+  })
+  return new Response('')
+}

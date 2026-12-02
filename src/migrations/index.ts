@@ -23,6 +23,8 @@ import * as migration_20261129_232002_phone_av1 from './20261129_232002_phone_av
 import * as migration_20261130_042303_safari_hevc from './20261130_042303_safari_hevc';
 import * as migration_20261130_180000_portal_profile from './20261130_180000_portal_profile';
 import * as migration_20261201_180000_team_executive from './20261201_180000_team_executive';
+import * as migration_20261202_180000_university_labs from './20261202_180000_university_labs';
+import * as migration_20261202_190000_lead_screening from './20261202_190000_lead_screening';
 
 export const migrations = [
   {
@@ -149,5 +151,15 @@ export const migrations = [
     up: migration_20261201_180000_team_executive.up,
     down: migration_20261201_180000_team_executive.down,
     name: '20261201_180000_team_executive'
+  },
+  {
+    up: migration_20261202_180000_university_labs.up,
+    down: migration_20261202_180000_university_labs.down,
+    name: '20261202_180000_university_labs'
+  },
+  {
+    up: migration_20261202_190000_lead_screening.up,
+    down: migration_20261202_190000_lead_screening.down,
+    name: '20261202_190000_lead_screening'
   },
 ];

@@ -137,7 +137,7 @@ export default function UniversityView(props: any) {
 <div className="map_key"><span><i className="k_net"></i>Partner clinic</span><span><i className="k_dot"></i>Lab</span><span><i className="k_arc"></i>Loop conversation</span></div>
 </div>
 
-<div className="term"><a href="#aim"><span className="term_k"><i className="live" aria-hidden="true"></i>Vendor education</span><span className="term_t">{v.d.vendorN} Alpha-exclusive sessions</span><span className="term_s">AMI x Alpha, launches, Train the Trainer</span></a><a href="#roles"><span className="term_k">{v.d.labLabel}</span><span className="term_t">{v.d.lastLab.t}</span><span className="term_s">{v.d.lastLab.s}</span></a><a href="#aim"><span className="term_k">{v.d.aimLabel}</span><span className="term_t">{v.d.lastAim.t}</span><span className="term_s">{v.d.lastAim.s}</span></a></div>
+<div className="term"><a href="#aim"><span className="term_k"><i className="live" aria-hidden="true"></i>Vendor education</span><span className="term_t">{v.d.vendorN} Alpha-exclusive sessions</span><span className="term_s">AMI x Alpha, launches, Train the Trainer</span></a><a href={v.d.lastLab.href}><span className="term_k">{v.d.labLabel}</span><span className="term_t">{v.d.lastLab.t}</span><span className="term_s">{v.d.lastLab.s}</span></a><a href="#aim"><span className="term_k">{v.d.aimLabel}</span><span className="term_t">{v.d.lastAim.t}</span><span className="term_s">{v.d.lastAim.s}</span></a></div>
 <p className="eyebrow" style={{"margin": "22px 0 0"} as React.CSSProperties}>Pins: every Lab since 2024, sized by how many it has hosted. Lines: how Loop questions travel.</p>
 </div>
 </section>
@@ -220,7 +220,7 @@ export default function UniversityView(props: any) {
 <div className="sec_h">
 <div>
 <p className="eyebrow">Alpha Loops</p>
-<h2 className="h3">Six Loops,<br />one network.</h2>
+<h2 className="h3">{v.d.loopWord} Loops,<br />one network.</h2>
 </div>
 <p className="body">Every support question in Slack gets a first reply in under a minute, and is solved in {v.d.support.solved} or less.</p>
 </div>

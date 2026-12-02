@@ -100,11 +100,44 @@ def qualifier_engine(e):
             "qNext: () => { if (!answered) return; if (isContact) return this.send('partner', ans, ['f-name', 'f-practice', 'f-email', 'f-phone'], () => set({ q: qs + 1 })); set({ q: qs + 1 }); },", e)
     e = sub(r"nextDisabled: !answered,", "nextDisabled: !answered || !!s.busy,", e)
     e = sub(r"nextLabel: isContact \? 'Submit' : 'Next',", "nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'A real person replies within [one business day].',", e)
-    return e.replace('  renderVals() {', SEND + '  renderVals() {', 1) if 'send(kind' not in e else e
+    e = e.replace('  renderVals() {', SEND + '  renderVals() {', 1) if 'send(kind' not in e else e
+    return qualifier_v2_engine(e)
 
 
 def qualifier_markup(b):
     return b.replace('<p class="form_hint">A real person replies within [one business day].</p>', '<p class="form_hint">{{ contactHint }}</p>')
+
+
+def qualifier_v2_engine(e):
+    """Qualifier v2 (Tyler, Dec 2 2026): questions from src/lib/qualifier.ts, any count, typed answers (location)."""
+    e = re.sub(r"const Q = \[\n.*?\n    \];", "const Q = QUALIFIER;", e, count=1, flags=re.S)
+    m = re.search(r"isDone = qs >= 5, isContact = qs === 4, qq = (D\.)?Q\[Math\.min\(qs, 3\)\]", e)
+    if not m:
+        return e
+    Q = (m.group(1) or '') + 'Q'
+    e = e.replace(m.group(0), f"isDone = qs > {Q}.length, isContact = qs === {Q}.length, qq = {Q}[Math.min(qs, {Q}.length - 1)]")
+    e = e.replace("answered = isContact || !!ans[qq.key]", "answered = isContact || !!String(ans[qq.key] || '').trim()")
+    e = e.replace("isChoice: !isContact && !isDone, isContact,", "isChoice: !isContact && !isDone && !qq.text, isText: !isContact && !isDone && !!qq.text, isContact,")
+    e = e.replace("{ title: qq.title, hint: qq.hint, opts: qq.opts.map(",
+                  "{ title: qq.title, hint: qq.hint, label: qq.label || '', ph: qq.ph || '', val: ans[qq.key] || '', type: (ev) => set({ ans: Object.assign({}, ans, { [qq.key]: ev.target.value }) }), opts: (qq.opts || []).map(")
+    e = e.replace("qBars: [0, 1, 2, 3, 4].map(", f"qBars: Array.from({{ length: {Q}.length + 1 }}, (_, i) => i).map(")
+    e = e.replace("qCount: String(Math.min(qs + 1, 5)).padStart(2, '0') + ' / 05'",
+                  f"qCount: String(Math.min(qs + 1, {Q}.length + 1)).padStart(2, '0') + ' / ' + String({Q}.length + 1).padStart(2, '0')")
+    return e
+
+
+QUAL_TEXT_JSX = ('{v.isText ? (<><h3 className="form_q">{v.q.title}</h3><p className="form_hint">{v.q.hint}</p>'
+                 '<div className="fields"><div className="field" style={{"gridColumn": "1 / -1"} as React.CSSProperties}><label htmlFor="f-where">{v.q.label}</label>'
+                 '<input id="f-where" type="text" autoComplete="address-level2" placeholder={v.q.ph} value={v.q.val} onChange={v.q.type} onKeyDown={(ev: any) => { if (ev.key === \'Enter\') v.qNext() }} /></div></div></>) : null}\n')
+
+
+def qualifier_jsx(j):
+    """Adds the typed-answer step right after the options step."""
+    if 'v.isText ?' in j:
+        return j
+    i = j.index('{v.isChoice ? (<>'); k = j.index(') : null}', i) + len(') : null}')
+    k = k + 1 if j[k:k + 1] == '\n' else k
+    return j[:k] + ('\n' if j[k - 1] != '\n' else '') + QUAL_TEXT_JSX + j[k:]
 
 
 def talk_engine(e):
@@ -993,7 +1026,7 @@ def university_markup(b):
     i = b.index('<div class="term">'); j = b.index('</div>', i) + 6
     b = b[:i] + ('<div class="term">'
                  '<a href="#aim"><span class="term_k"><i class="live" aria-hidden="true"></i>Vendor education</span><span class="term_t">{{ d.vendorN }} Alpha-exclusive sessions</span><span class="term_s">AMI x Alpha, launches, Train the Trainer</span></a>'
-                 '<a href="#roles"><span class="term_k">{{ d.labLabel }}</span><span class="term_t">{{ d.lastLab.t }}</span><span class="term_s">{{ d.lastLab.s }}</span></a>'
+                 '<a href="{{ d.lastLab.href }}"><span class="term_k">{{ d.labLabel }}</span><span class="term_t">{{ d.lastLab.t }}</span><span class="term_s">{{ d.lastLab.s }}</span></a>'
                  '<a href="#aim"><span class="term_k">{{ d.aimLabel }}</span><span class="term_t">{{ d.lastAim.t }}</span><span class="term_s">{{ d.lastAim.s }}</span></a>'
                  '</div>') + b[j:]
     b = rep(b, '<div class="rp_stat"><span class="rp_l">Next Lab</span><span class="rp_l2"><span class="ph">[City, ST / Date]</span></span></div>',
@@ -1023,6 +1056,7 @@ def university_markup(b):
     b = b[:i] + '<sc-for list="{{ d.ticks }}" as="t"><span class="tk">{{ t.loop }} <b>/ {{ t.route }}</b></span></sc-for>\n' + b[j:]
     b = rep(b, '<div class="map_key"><span><i class="k_dot"></i>Lab</span>', '<div class="map_key"><span><i class="k_net"></i>Partner clinic</span><span><i class="k_dot"></i>Lab</span>')
     b = rep(b, 'autoplay="" muted="" loop="" playsinline=""', 'autoplay muted loop playsinline')
+    b = rep(b, '<h2 class="h3">Six Loops,<br>one network.</h2>', '<h2 class="h3">{{ d.loopWord }} Loops,<br>one network.</h2>')
     return b
 
 
@@ -1038,7 +1072,7 @@ def university_engine(e):
     e = rep(e, "{ s: 'HTB', t: '[Show name]' }", "{ s: 'HTB', t: 'Holding Time Back' }")
     e = rep(e, "{ s: 'MSM', t: '[Show name]' }", "{ s: 'MSM', t: 'Med Spa Marketing Group Chat' }")
     e = rep(e, "{ s: '[Show]', t: '[Episodes tagged Esthetician]' }", "{ s: 'BF', t: 'The Beauty Filter' }")
-    e = rep(e, "logo: LG[l] || '', noLogo: !LG[l] }))", "logo: LG[l] || '', noLogo: !LG[l], n: (D.members || {})[l.toLowerCase()] || '' }))")
+    e = sub(r"const loops = \[.*?\]\.map\(.*?\}\)\);", 'const loops = D.loops; // every Loop with a count, biggest first (src/lib/training.ts)', e)
     e = sub(r"(loops: \{[^\n]*?stats: )\[.*?\] \}", r'\1D.loopStats }', e)
     e = rep(e, 'role: R[rk],', "role: Object.assign({}, R[rk], { members: (D.members || {})[rk] || '', noMembers: !(D.members || {})[rk] }),")
     e = rep(e, "tiles: L0.tiles.map((l, i) => ({ l: '[Photo] ' + l, cls: 'tile ' + (L0.layout[i] || '') }))", "tiles: L0.tiles.map((t, i) => ({ l: t.l, src: t.src, cls: 'tile ' + (L0.layout[i] || '') + (t.src ? ' has-img' : '') }))")
@@ -1285,6 +1319,48 @@ FX = ('<sc-if value="{{ X.editing }}" hint-placeholder-val="{{ false }}"><div cl
       '<div class="fx_b"><button class="btn btn-ink" onClick="{{ X.send }}">Request changes</button><button class="btn" onClick="{{ X.cancel }}">Cancel</button></div></div></sc-if>')
 
 
+
+# ---------- /partnerships: Web leads (screening). Applied to the generated engine and JSX, so it survives re-ports ----------
+WEB_ENGINE = [
+    ("const ownerF = s.owner || 'all', focus = s.focus || '';",
+     "const showWeb = !!s.showWeb, nWeb = L.filter((x) => x.stageIx < 0).length;  /* Web leads: hidden unless switched on */\n    const ownerF = s.owner || 'all', focus = s.focus || '';"),
+    ("['', L.length, 'Active leads', '']", "['', L.filter((x) => x.stageIx >= 0).length, 'Active leads', '']"),
+    (".map((o) => ({ l: o[1], cls: ownerF === o[0] ? 'is-on' : '', go: () => set({ owner: o[0] }) })),",
+     ".map((o) => ({ l: o[1], cls: ownerF === o[0] ? 'is-on' : '', go: () => set({ owner: o[0] }) }))\n        .concat([{ l: (showWeb ? 'Hide' : 'Show') + ' web leads' + (nWeb ? ' (' + nWeb + ')' : ''), cls: showWeb ? 'is-on' : '', go: () => set({ showWeb: !showWeb }) }]),"),
+    ("cols: ST.map((c, ci) => {\n        const ds = L.filter((x) => x.stageIx === ci);\n        return { n: String(ci + 1).padStart(3, '0'), t: c.t,",
+     "cols: (showWeb ? [{ t: 'Web leads' }] : []).concat(ST).map((c, k) => {\n        const ci = showWeb ? k - 1 : k;\n        const ds = L.filter((x) => x.stageIx === ci);\n        return { n: ci < 0 ? 'WEB' : String(ci + 1).padStart(3, '0'), t: c.t,"),
+    ("const onFin = cur === fin, allOk = nOk === total, last = cur >= ST.length - 1;",
+     "const onFin = cur === fin, allOk = nOk === total, last = cur >= ST.length - 1, isWeb = !!lead && cur < 0;"),
+    ("const gateT = !lead ? '' :", "const gateT = !lead ? '' : isWeb ? 'Web lead' :"),
+    ("const gateS = !lead ? '' :", "const gateS = !lead ? '' : isWeb ? 'No one has reached out yet. Intro call moves them to stage 1 with ' + (lead.guide || 'Tyler') + '. Pass sends a kind note from Tyler in 10 minutes.' :"),
+    ("advance: () => lead && act({ op: 'stage', lead: lead.id, stage: ST[cur + 1].key }),",
+     "advance: () => lead && (isWeb ? act({ op: 'screen', lead: lead.id, to: 'intro' }) : act({ op: 'stage', lead: lead.id, stage: ST[cur + 1].key })),\n"
+     "      advLabel: isWeb ? 'Intro call with ' + (lead.guide || 'Tyler') : 'Approve stage ' + (cur + 1) + ' and unlock ' + (cur + 2),\n"
+     "      canPass: isWeb && !s.busy, pass: () => lead && act({ op: 'screen', lead: lead.id, to: 'pass' }),"),
+    ("fillW: ((cur + (", "fillW: (Math.max(0, cur + ("),
+]
+WEB_JSX = [
+    (">Approve stage {v.curNum} and unlock {v.nextNum}</button></>) : null}",
+     ">{v.advLabel}</button></>) : null}{v.canPass ? (<><button className=\"btn ld_adv\" onClick={v.pass}>Pass</button></>) : null}"),
+]
+
+
+def _apply(s, pairs, name):
+    for a, b in pairs:
+        if b in s:
+            continue
+        assert s.count(a) == 1, name + ': missing ' + a[:70]
+        s = s.replace(a, b)
+    return s
+
+
+def padmin_web_engine(e):
+    return _apply(e, WEB_ENGINE, 'padmin engine')
+
+
+def padmin_web_jsx(j):
+    return _apply(j, WEB_JSX, 'padmin jsx')
+
 def padmin_markup(b):
     b = _sub1(b, r'<!-- ============ DEMO BAR.*?(?=<!-- ============ ADMIN NAV)', '')
     b = _sub1(b, r'<span class="av">TR</span><span><b>Tyler \[Last name\]</b><em>Signed in with Microsoft</em></span>',
@@ -1424,13 +1500,13 @@ PAGES = {
     'About': dict(dir='about', board='About', markup=about_markup, engine=about_engine, css=IMG_CSS + '.ex_i{position:relative;overflow:hidden}'),
     # hand-built since Nov 2026 (path to partnership); do not re-port
     # 'Pathway': dict(dir='how-it-works', board='Pathway'),
-    'Talk': dict(dir='talk', board='Talk', markup=talk_markup, engine=talk_engine),
+    'Talk': dict(dir='talk', board='Talk', markup=talk_markup, engine=talk_engine, engine_imports="import { QUALIFIER } from '@/lib/qualifier'\n", jsx=qualifier_jsx),
     'Resources': dict(dir='resources', board='Resources'),
     # 'Landing': campaign template, ported when the first campaign exists
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=dept_jsx, imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: qualifier_jsx(dept_jsx(j)), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
@@ -1458,8 +1534,8 @@ PAGES = {
     # 'Speaker': ported when the Speakers collection has people in it
     'University': dict(dir='training', board='University', data=False, markup=university_markup, engine=university_engine, css=IMG_CSS + UNI_CSS),
     'Portal': dict(dir='portal/[token]', board='Portal', markup=portal_markup, engine=portal_engine, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", jsx=portal_jsx, imports="import { ProfileEditor } from './ProfileEditor'\n", css=PORTAL_CSS),
-    'PortalAdmin': dict(dir='partnerships', board='PortalAdmin', markup=padmin_markup, engine=padmin_engine, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", css=PADMIN_CSS),
-    'Main': dict(dir='_home', board='Main', markup=main_markup, engine=main_engine, css=MAIN_CSS + REEL_CSS, imports=QUEUE_IMPORT + "import { HomeReel } from '@/components/site/HomeReel'\n"),
+    'PortalAdmin': dict(dir='partnerships', board='PortalAdmin', markup=padmin_markup, engine=lambda e: padmin_web_engine(padmin_engine(e)), jsx=padmin_web_jsx, engine_imports="import { REPORTS as PORTAL_REPORTS, STAGES as PORTAL_STAGES } from '@/lib/portal'\n", css=PADMIN_CSS),
+    'Main': dict(dir='_home', board='Main', markup=main_markup, engine=main_engine, engine_imports="import { QUALIFIER } from '@/lib/qualifier'\n", jsx=qualifier_jsx, css=MAIN_CSS + REEL_CSS, imports=QUEUE_IMPORT + "import { HomeReel } from '@/components/site/HomeReel'\n"),
 }
 
 

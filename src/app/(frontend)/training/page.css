@@ -443,3 +443,10 @@
 .pg-university .rsay{grid-row:1;justify-self:start;text-align:left;font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){.pg-university .rph_img,.pg-university .rsay{transition:none;animation:none}}
+
+/* ===== Loops grid: eight Loops, four across ===== */
+@media (min-width:901px){
+.pg-university .loops{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pg-university .loop:nth-child(4n+1){border-left:0}
+.pg-university .loop:nth-child(n+5){border-top:1px solid var(--line)}
+}

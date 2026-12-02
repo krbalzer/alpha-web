@@ -849,7 +849,7 @@ export interface User {
   /**
    * Admin: everything. Partnerships: leads. Contributor: uploads only (photos, rebrand assets), plus AIM covers. University: training events and settings.
    */
-  roles?: ('admin' | 'partnerships' | 'contributor' | 'university')[] | null;
+  roles?: ('admin' | 'partnerships' | 'contributor' | 'university' | 'ops')[] | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1488,7 +1488,20 @@ export interface TrainingEvent {
   /**
    * Up to five, for the Labs photo sets on the page.
    */
+  instructor?: string | null;
+  audience?: ('all' | 'injectors' | 'estheticians' | 'managers' | 'frontdesk') | null;
+  registration?: string | null;
+  approvedBy?: string | null;
   photos?: (number | Media)[] | null;
+  recap?: {
+    attendance?: number | null;
+    folder?: string | null;
+    quote?: string | null;
+    name?: string | null;
+    role?: string | null;
+    practice?: string | null;
+    consent?: boolean | null;
+  };
   /**
    * Off keeps it out of the page and its counts.
    */
@@ -1576,6 +1589,12 @@ export interface Lead {
    * Made-up data. Never synced to Smartsheet, Dropbox or notifications.
    */
   test?: boolean | null;
+  screen?: ('web' | 'approved' | 'passed') | null;
+  screenedBy?: string | null;
+  screenedAt?: string | null;
+  passMailAt?: string | null;
+  passMailSentAt?: string | null;
+  passMailError?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2630,8 +2649,10 @@ export interface University {
     injector?: number | null;
     esthie?: number | null;
     manager?: number | null;
+    frontDesk?: number | null;
     marketing?: number | null;
     surgery?: number | null;
+    wellness?: number | null;
     body?: number | null;
   };
   support?: {

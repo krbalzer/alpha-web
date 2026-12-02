@@ -6,6 +6,7 @@ import { db, url } from './data'
  * Alpha University (/training). Everything comes from the CMS:
  *   Training events  AIM sessions and Labs (Katie logs them; Lauren sets AIM covers)
  *   University       Loop member counts, the Slack support standard, vendor sessions, the Clinical Director switch
+ * Ops logs the Labs it approves (Labs SOP); an Upcoming Lab with a registration link links straight to it.
  * Counts, seasons, map pins and "next / latest" are derived here. Only public, non-cancelled events count.
  */
 
@@ -27,7 +28,7 @@ const person = (s: string) => s.replace(/^(dr|prof)\.?\s+/i, '').replace(/,\s*(m
 type Loc = { name?: string | null; city?: string | null; state?: string | null; lat?: number | string | null; lng?: number | string | null; brand?: { name?: string } | number | null }
 type Ev = {
   id: number; kind: 'aim' | 'lab'; date: string; status: 'upcoming' | 'held' | 'cancelled'; speaker?: string | null; season?: number | null; topic?: string | null
-  track?: string | null; location?: Loc | number | null; venue?: string | null; city?: string | null; lat?: number | null; lng?: number | null; cover?: unknown; photos?: unknown[] | null
+  track?: string | null; registration?: string | null; location?: Loc | number | null; venue?: string | null; city?: string | null; lat?: number | null; lng?: number | null; cover?: unknown; photos?: unknown[] | null
 }
 const TRACK: Record<string, string> = { injector: 'Injector Lab', skincare: 'Skincare Lab', cadaver: 'Cadaver Lab', regional: 'Regional Lab', surgical: 'Surgical Lab' }
 const LAYOUTS = [['big', '', '', 'wide'], ['big', '', '', '', ''], ['wide', '', '', 'wide'], ['big', 'wide', '', '']]
@@ -120,6 +121,15 @@ export const getTraining = cache(async () => {
   // University settings
   const members = Object.fromEntries(Object.entries(U.members || {}).filter(([, v]) => v != null && v !== 0).map(([k, v]) => [k, String(v)]))
   const support = { reply: U.support?.reply || '< 1 min', solved: U.support?.solved || '3 days' }
+  // Loops: every role with a count, biggest first; logos where we have them
+  const LOOP_T: Record<string, [string, string]> = {
+    injector: ['Injector', '/university/loop-injector.svg'], frontDesk: ['Front desk', ''], esthie: ['Esthie', '/university/loop-esthie.svg'],
+    marketing: ['Marketing', '/university/loop-marketing.svg'], manager: ['Manager', '/university/loop-manager.svg'], wellness: ['Wellness', ''],
+    surgery: ['Surgery', '/university/loop-surgery.svg'], body: ['Body', ''],
+  }
+  const loops = Object.entries(LOOP_T).filter(([k]) => members[k]).sort((a, b) => Number(members[b[0]]) - Number(members[a[0]]))
+    .map(([k, [c, logo]]) => ({ c: c + ' Loop', logo, noLogo: !logo, n: members[k] }))
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
   const prev = aim[latestSeason - 1] || []
   const now = aimAll.filter((e) => (e.season || 1) === latestSeason)
 
@@ -134,9 +144,9 @@ export const getTraining = cache(async () => {
     vendorN: U.vendorSessions ?? 0,
     practiceFaculty: U.practiceFaculty ? String(U.practiceFaculty) : '',
     showCD: !!U.showClinicalDirector,
-    members, support,
+    members, support, loops, loopWord: WORDS[loops.length] || String(loops.length),
     loopStats: [
-      { n: '6', l: 'Loops, by role' },
+      { n: String(loops.length), l: 'Loops, by role' },
       ...(members.injector ? [{ n: members.injector, l: 'In the Injector Loop' }] : []),
       { n: support.reply, l: 'First reply, Slack-wide' },
       { n: '≤ ' + support.solved, l: 'Every ticket solved' },
@@ -145,7 +155,9 @@ export const getTraining = cache(async () => {
     learnPrev: prev.length ? `Season ${latestSeason - 1}: ${[...new Set(prev.map((r) => r[1]))].join(', ')}` : '',
     labLabel: nextLab ? 'Next Lab' : 'Latest Lab',
     aimLabel: nextAim ? 'Next AIM' : 'Latest AIM',
-    lastLab: showLab ? { t: showLab.topic || 'Alpha Lab', s: `${where(showLab).host} / ${mon(showLab.date)}` } : { t: '', s: '' },
+    lastLab: showLab
+      ? { t: showLab.topic || 'Alpha Lab', s: `${where(showLab).host} / ${mon(showLab.date)}` + (nextLab?.registration ? ' / Register' : ''), href: nextLab?.registration || '#roles' }
+      : { t: '', s: '', href: '#roles' },
     lastAim: showAim ? { t: showAim.speaker || '', s: `${mon(showAim.date)} / Season ${showAim.season || latestSeason} / Closed door`, d: mon(showAim.date) } : { t: '', s: '', d: '' },
     pins: [...net, ...labPins],
     arcs, ticks,

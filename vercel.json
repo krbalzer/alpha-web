@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/ops/lead-mail", "schedule": "*/5 * * * *" }]
+}

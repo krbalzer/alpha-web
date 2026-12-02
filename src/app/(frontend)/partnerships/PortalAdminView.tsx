@@ -77,7 +77,7 @@ export default function PortalAdminView(props: any) {
 <div>
 <div className="ld_gate">
 <div><p className="k">Stage {v.curNum} / {v.curName}</p><p className="ld_gate_t">{v.gateT}</p><p className="ld_gate_s">{v.gateS}</p></div>
-{v.canAdvance ? (<><button className="btn btn-ink ld_adv" onClick={v.advance}>Approve stage {v.curNum} and unlock {v.nextNum}</button></>) : null}
+{v.canAdvance ? (<><button className="btn btn-ink ld_adv" onClick={v.advance}>{v.advLabel}</button></>) : null}{v.canPass ? (<><button className="btn ld_adv" onClick={v.pass}>Pass</button></>) : null}
 {v.approveAllShow ? (<><button className="btn btn-ink ld_adv" onClick={v.approveAll}>Approve all {v.nRevTxt} in review</button></>) : null}{v.cantAdvance ? (<><button className="btn ld_adv is-off" disabled>Approve stage {v.curNum}</button></>) : null}
 </div>
 {(v.groups || []).map((g: any, g_i: number) => (<React.Fragment key={g_i}>

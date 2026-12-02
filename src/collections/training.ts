@@ -5,10 +5,11 @@ import { guard } from './guard'
 /**
  * Alpha University (/training). Katie (role: university) logs every AIM session and Lab; the page derives its counts,
  * seasons, map pins and "next / latest" from these records. Lauren (role: contributor) can open AIM sessions and set
- * the cover, nothing else. Changes show on the site within 5 minutes.
+ * the cover, nothing else. Ops logs each Lab it approves (Labs SOP): Labs only, and it can't delete. Changes show on
+ * the site within 5 minutes.
  */
 const editors = allow('university')
-const lock = (f: Field): Field => ('name' in f ? { ...f, access: { ...('access' in f ? f.access : {}), create: ({ req }) => has(req.user, 'university'), update: ({ req }) => has(req.user, 'university') } } as Field : f)
+const lock = (f: Field): Field => ('name' in f ? { ...f, access: { ...('access' in f ? f.access : {}), create: ({ req }) => has(req.user, 'university', 'ops'), update: ({ req }) => has(req.user, 'university', 'ops') } } as Field : f)
 const lockAll = (fs: Field[]): Field[] => fs.map((f) => (f.type === 'row' ? { ...f, fields: lockAll(f.fields) } : lock(f)))
 const isAim = (d: unknown) => (d as { kind?: string })?.kind === 'aim'
 const isLab = (d: unknown) => (d as { kind?: string })?.kind === 'lab'
@@ -18,9 +19,10 @@ export const TrainingEvents: CollectionConfig = {
   labels: { singular: 'Training event', plural: 'Training events' },
   access: {
     read: () => true,
-    create: editors,
-    // contributors (Lauren) may save AIM sessions, but only the cover field is writable for them (see field access)
-    update: allow('university', 'contributor'),
+    // Ops may create Labs only
+    create: ({ req, data }) => has(req.user, 'university') || (has(req.user, 'ops') && (data as { kind?: string })?.kind === 'lab'),
+    // contributors (Lauren) may save AIM sessions, but only the cover field is writable for them (see field access); Ops edits Labs only
+    update: ({ req }) => has(req.user, 'university', 'contributor') || (has(req.user, 'ops') ? { kind: { equals: 'lab' } } : false),
     delete: editors,
   },
   admin: {
@@ -66,7 +68,28 @@ export const TrainingEvents: CollectionConfig = {
           { name: 'lng', type: 'number' },
         ] },
       ] },
-      { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 5, admin: { condition: isLab, description: 'Up to five, for the Labs photo sets on the page.' } },
+      // Labs SOP, step 1: Ops logs the Lab within 48 hours of approving it
+      { type: 'row', fields: [
+        { name: 'instructor', type: 'text', admin: { condition: isLab, description: 'Who teaches it, as it should read on the site.' } },
+        { name: 'audience', label: 'Who can attend', type: 'select', defaultValue: 'all', admin: { condition: isLab }, options: [
+          { label: 'All providers', value: 'all' }, { label: 'Injectors', value: 'injectors' }, { label: 'Estheticians', value: 'estheticians' }, { label: 'Managers', value: 'managers' }, { label: 'Front desk', value: 'frontdesk' },
+        ] },
+      ] },
+      { name: 'registration', label: 'Registration link', type: 'text', admin: { condition: isLab, description: 'Where people sign up. Shown while the Lab is Upcoming.' } },
+      { name: 'approvedBy', label: 'Approved by (Ops)', type: 'text', admin: { condition: isLab, position: 'sidebar', description: 'Internal.' } },
+      // Labs SOP, step 3: the host sends the capture within a week; mark the Lab Held
+      { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 5, admin: { condition: isLab, description: 'Up to five from the capture, for the Labs photo sets on the page.' } },
+      { name: 'recap', label: 'Recap (after the Lab)', type: 'group', admin: { condition: isLab, description: 'From the host’s capture. Only a quote with the attendee’s OK is shown.' }, fields: [
+        { type: 'row', fields: [
+          { name: 'attendance', label: 'Attended', type: 'number', min: 0 },
+          { name: 'folder', label: 'Capture folder', type: 'text', admin: { description: 'Drive link. Internal.' } },
+        ] },
+        { name: 'quote', type: 'textarea', admin: { description: 'One attendee, in their words.' } },
+        { type: 'row', fields: [
+          { name: 'name', type: 'text' }, { name: 'role', type: 'text' }, { name: 'practice', type: 'text' },
+        ] },
+        { name: 'consent', label: 'Attendee OK’d using their quote and name', type: 'checkbox', defaultValue: false },
+      ] },
       { name: 'public', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar', description: 'Off keeps it out of the page and its counts.' } },
       { name: 'note', type: 'textarea', admin: { position: 'sidebar', description: 'Internal. Never shown.' } },
     ]),
@@ -90,7 +113,10 @@ export const University: GlobalConfig = {
         { name: 'injector', type: 'number' }, { name: 'esthie', label: 'Esthie', type: 'number' }, { name: 'manager', type: 'number' },
       ] },
       { type: 'row', fields: [
-        { name: 'marketing', type: 'number' }, { name: 'surgery', type: 'number' }, { name: 'body', type: 'number' },
+        { name: 'frontDesk', label: 'Front desk', type: 'number' }, { name: 'marketing', type: 'number' }, { name: 'surgery', type: 'number' },
+      ] },
+      { type: 'row', fields: [
+        { name: 'wellness', type: 'number' }, { name: 'body', type: 'number' },
       ] },
     ] },
     { name: 'support', label: 'Slack support standard', type: 'group', fields: [

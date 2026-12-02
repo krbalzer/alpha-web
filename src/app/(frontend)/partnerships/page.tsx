@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   if (!has(user, 'partnerships')) notFound()
   const sp = await searchParams
 
-  const leads = (await p.find({ collection: 'leads', where: { kind: { equals: 'partner' } }, sort: '-updatedAt', limit: 500, depth: 0, overrideAccess: true })).docs
+  const leads = (await p.find({ collection: 'leads', where: { and: [{ kind: { equals: 'partner' } }, { screen: { not_equals: 'passed' } }] }, sort: '-updatedAt', limit: 500, depth: 0, overrideAccess: true })).docs
   const files = (await p.find({ collection: 'lead-files', sort: '-createdAt', limit: 2000, depth: 0, overrideAccess: true })).docs
   const title = (k: string) => REPORTS.find((r) => r.key === k)?.t || 'a file'
 
@@ -38,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     const days = Math.floor((Date.now() - new Date(lastTouch).getTime()) / 864e5)
     const first = (l.name || '').split(' ')[0] || 'Lead'
     const ev: { at: string; t: string }[] = [{ at: l.createdAt, t: 'Lead created. Portal link issued' }]
+    if (l.screenedAt && l.screen === 'approved') ev.push({ at: l.screenedAt as string, t: `Moved to Intro call by ${l.screenedBy || 'New Partnerships'}` })
     if (l.finSentAt) ev.push({ at: l.finSentAt, t: `${first} sent financials for review` })
     for (const f of mine) {
       ev.push({ at: f.createdAt, t: `${first} uploaded ${title(f.report as string)}` })
@@ -63,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     return {
       prof,
       id: l.id, practice: l.practice || l.name || l.email, name: l.name || '', email: l.email, phone: l.phone || '', guide: l.guide || '',
-      stageIx: Math.max(0, STAGES.findIndex((s) => s.key === l.stage)), token: l.portalToken || '', test: !!l.test,
+      stageIx: l.screen === 'web' ? -1 : Math.max(0, STAGES.findIndex((s) => s.key === l.stage)), // -1 = Web lead, hidden unless switched on token: l.portalToken || '', test: !!l.test,
       days, daysL: days === 0 ? 'Active today' : `${days}d since last activity`,
       feed: ev.slice(0, 8).map((e) => ({ w: when(e.at), t: e.t })),
     }

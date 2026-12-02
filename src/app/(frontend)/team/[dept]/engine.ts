@@ -29,8 +29,8 @@ export class DeptEngine extends DCLogic {
     const keys = ['Start → LOI', 'LOI → Closed', 'Closed → Integrated', 'Ongoing'];
     const sel = D.partners[s.sel == null ? 1 : s.sel] || ['', '', 'k'], after = s.ba !== 'before';
     const stat = { r: 'Relaunched', p: 'In production', k: 'Brand kept' };
-    const qs = s.q ?? 0, ans = s.ans || {}, isDone = qs >= 5, isContact = qs === 4, qq = D.Q[Math.min(qs, 3)];
-    const answered = isContact || !!ans[qq.key];
+    const qs = s.q ?? 0, ans = s.ans || {}, isDone = qs > D.Q.length, isContact = qs === D.Q.length, qq = D.Q[Math.min(qs, D.Q.length - 1)];
+    const answered = isContact || !!String(ans[qq.key] || '').trim();
     const DIAL = ['Hands-on', 'Shared', 'Hands-off'], WHO = { you: 'You lead', both: 'Together', us: 'We lead' }, mode = s.mode ?? 1;
     return {
       hasPlate: d.plate.length > 0, hasScope: d.scope.length > 0 || !!d.dial, hasDial: !!d.dial, noDial: !d.dial, hasQuote: !!d.quote,
@@ -48,9 +48,9 @@ export class DeptEngine extends DCLogic {
       cells: D.partners.map((p, i) => ({ n: p[0], tag: stat[p[2]], aria: 'PTR ' + p[0] + ', ' + p[1] + ', ' + stat[p[2]], cls: 'cell ' + ({ r: 'rel', p: 'prod', k: 'kept' })[p[2]] + ((s.sel == null ? 1 : s.sel) === i ? ' is-on' : ''), go: () => set({ sel: i, ba: 'after' }) })),
       faq: D.faq.map((f, i) => ({ q: f.q, a: f.a, open: s.fq === i, exp: s.fq === i ? 'true' : 'false', cls: 'fq' + (s.fq === i ? ' is-open' : ''), go: () => set({ fq: s.fq === i ? null : i }) })),
       others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug })),
-      notDone: !isDone, isDone, isChoice: !isContact && !isDone, isContact,
-      q: { title: qq.title, hint: qq.hint, opts: qq.opts.map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: Object.assign({}, ans, { [qq.key]: o }) }) })) },
-      qBars: [0, 1, 2, 3, 4].map((i) => ({ cls: i <= qs ? 'is-on' : '' })), qLabel: isContact ? 'Contact' : 'Your practice', qCount: String(Math.min(qs + 1, 5)).padStart(2, '0') + ' / 05',
+      notDone: !isDone, isDone, isChoice: !isContact && !isDone && !qq.text, isText: !isContact && !isDone && !!qq.text, isContact,
+      q: { title: qq.title, hint: qq.hint, label: qq.label || '', ph: qq.ph || '', val: ans[qq.key] || '', type: (ev) => set({ ans: Object.assign({}, ans, { [qq.key]: ev.target.value }) }), opts: (qq.opts || []).map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: Object.assign({}, ans, { [qq.key]: o }) }) })) },
+      qBars: Array.from({ length: D.Q.length + 1 }, (_, i) => i).map((i) => ({ cls: i <= qs ? 'is-on' : '' })), qLabel: isContact ? 'Contact' : 'Your practice', qCount: String(Math.min(qs + 1, D.Q.length + 1)).padStart(2, '0') + ' / ' + String(D.Q.length + 1).padStart(2, '0'),
       backVis: qs > 0 ? 'visible' : 'hidden', qBack: () => set({ q: Math.max(0, qs - 1) }),
       qNext: () => { if (!answered) return; if (isContact) return this.send('partner', ans, ['f-name', 'f-practice', 'f-email', 'f-phone'], () => set({ q: qs + 1 })); set({ q: qs + 1 }); }, nextDisabled: !answered || !!s.busy, nextOpacity: answered ? 1 : 0.4,
       nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'A real person replies within [one business day].', qReset: () => set({ q: 0, ans: {} })

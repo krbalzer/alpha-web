@@ -13,7 +13,7 @@ export class UniversityEngine extends DCLogic {
     const sessions = (S[season] || []).map((r) => ({ d: r[0], n: r[1], t: r[2], c: r[3], hasC: !!r[3], noC: !r[3], s: 'Closed door' }));
     const pins = D.pins;
     const LG = {'Injector': '/university/loop-injector.svg', 'Esthie': '/university/loop-esthie.svg', 'Manager': '/university/loop-manager.svg', 'Surgery': '/university/loop-surgery.svg', 'Marketing': '/university/loop-marketing.svg'};
-    const loops = ['Injector', 'Marketing', 'Surgery', 'Manager', 'Body', 'Esthie'].map((l) => ({ c: l + ' Loop', logo: LG[l] || '', noLogo: !LG[l], n: (D.members || {})[l.toLowerCase()] || '' }));
+    const loops = D.loops; // every Loop with a count, biggest first (src/lib/training.ts)
     const R = {
       injector: { label: 'Injector', photo: '/university/role-injector.jpg', pos: '62% 30%', say: 'Every injector gets a room full of second opinions.', loop: 'Injector Loop', logo: '/university/loop-injector.svg', loopFor: 'Technique, product, complications and second opinions, answered by injectors across the network.', labFit: 'Injector Labs are hands-on technique days.', hasLearn: true, hasPath: true, pods: [{ s: 'HTB', t: 'Holding Time Back' }, { s: 'WCE', t: 'White Coat Entrepreneur' }] },
       esthie: { label: 'Esthetician', photo: '/university/role-esthie.jpg', pos: '50% 40%', say: 'Protocols that travel from one treatment room to every other.', loop: 'Esthie Loop', logo: '/university/loop-esthie.svg', loopFor: 'Facials, devices, skincare protocols and product questions, shared between estheticians in every clinic.', labFit: 'Skincare Labs cover devices, facials and protocols.', hasLearn: false, hasPath: false, pods: [{ s: 'BF', t: 'The Beauty Filter' }] },

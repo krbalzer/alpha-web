@@ -160,6 +160,7 @@ export default function DeptView(props: any) {
 {(v.q.opts || []).map((o: any, o_i: number) => (<React.Fragment key={o_i}><button className={o.cls} role="radio" aria-checked={o.on} onClick={o.pick}><span>{o.label}</span><span className="opt_dot"></span></button></React.Fragment>))}
 </div>
 </>) : null}
+{v.isText ? (<><h3 className="form_q">{v.q.title}</h3><p className="form_hint">{v.q.hint}</p><div className="fields"><div className="field" style={{"gridColumn": "1 / -1"} as React.CSSProperties}><label htmlFor="f-where">{v.q.label}</label><input id="f-where" type="text" autoComplete="address-level2" placeholder={v.q.ph} value={v.q.val} onChange={v.q.type} onKeyDown={(ev: any) => { if (ev.key === 'Enter') v.qNext() }} /></div></div></>) : null}
 {v.isContact ? (<>
 <h3 className="form_q">Where should we reach you?</h3>
 <p className="form_hint">{v.contactHint}</p>

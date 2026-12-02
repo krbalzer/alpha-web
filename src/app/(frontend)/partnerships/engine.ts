@@ -31,6 +31,7 @@ export class PortalAdminEngine extends DCLogic {
       const flag = rev ? 'rev' : fix ? 'fix' : l.days >= 30 ? 'stall' : '';  /* waiting on us beats waiting on them */
       return Object.assign({}, l, { ok, rev, fix, flag });
     });
+    const showWeb = !!s.showWeb, nWeb = L.filter((x) => x.stageIx < 0).length;  /* Web leads: hidden unless switched on */
     const ownerF = s.owner || 'all', focus = s.focus || '';
     const match = (x) => (ownerF === 'all' || x.guide === ownerF) && (!focus || (focus === 'rev' && x.flag === 'rev') || (focus === 'stall' && x.flag === 'stall') || (focus === 'late' && x.stageIx >= 5) || (focus === 'lead' && !x.flag && x.stageIx >= fin));
     const FL = { rev: ['Ready for review', 'flag is-rev'], stall: ['Stalled', 'flag is-stall'], fix: ['Changes requested', 'flag is-fix'] };
@@ -63,12 +64,12 @@ export class PortalAdminEngine extends DCLogic {
       }, f ? fx('l' + f.id, f.id, lead) : { editing: false }));
     });
     groups.forEach((g) => { g.c = g.ok + ' / ' + g.items.length + ' approved'; });
-    const onFin = cur === fin, allOk = nOk === total, last = cur >= ST.length - 1;
+    const onFin = cur === fin, allOk = nOk === total, last = cur >= ST.length - 1, isWeb = !!lead && cur < 0;
     const canAdvance = !!lead && !last && (!onFin || allOk);
     const approveAllShow = !!lead && onFin && nTodo + nFix === 0 && nRev > 0;
     const who = lead ? lead.practice : '';
-    const gateT = !lead ? '' : last ? 'Closed' : onFin ? (allOk ? 'Everything approved' : nTodo + nFix ? 'Waiting on ' + who : 'Ready for your review') : 'Stage ' + (cur + 1) + ' in progress';
-    const gateS = !lead ? '' : onFin
+    const gateT = !lead ? '' : isWeb ? 'Web lead' : last ? 'Closed' : onFin ? (allOk ? 'Everything approved' : nTodo + nFix ? 'Waiting on ' + who : 'Ready for your review') : 'Stage ' + (cur + 1) + ' in progress';
+    const gateS = !lead ? '' : isWeb ? 'No one has reached out yet. Intro call moves them to stage 1 with ' + (lead.guide || 'Tyler') + '. Pass sends a kind note from Tyler in 10 minutes.' : onFin
       ? (allOk ? 'Approving moves ' + first(lead.name) + ' to the pro forma call and shows Milestone 1 in their portal.' : nTodo + nFix ? nTodo + ' to upload, ' + nFix + ' with changes requested, ' + nRev + ' waiting on you.' : nRev + ' waiting on you.')
       : last ? 'Signed. Their portal shows the welcome milestone.' : 'Moving them on updates their tracker the next time they open the portal.';
     const feed = lead ? lead.feed : [];
@@ -77,12 +78,14 @@ export class PortalAdminEngine extends DCLogic {
       panels: lead && lead.prof ? [lead.prof] : [],
       navItems: [['pipe', 'Pipeline', ''], ['queue', 'Review', queue.length ? String(queue.length) : ''], ['lead', 'Lead', '']].map((t) => ({ label: t[1], badge: t[2], cls: view === t[0] ? 'is-on' : '', go: go(t[0]) })),
       vPipe: view === 'pipe', vQueue: view === 'queue', vLead: view === 'lead' && !!lead, goPipe: go('pipe'),
-      sums: [['', L.length, 'Active leads', ''], ['rev', L.filter((x) => x.flag === 'rev').length, 'Ready for review', ' is-gold'], ['lead', L.filter((x) => !x.flag && x.stageIx >= fin).length, 'Waiting on lead', ''], ['stall', L.filter((x) => x.flag === 'stall').length, 'Stalled 30+ days', ' is-warn'], ['late', L.filter((x) => x.stageIx >= 5).length, 'Offer and beyond', '']]
+      sums: [['', L.filter((x) => x.stageIx >= 0).length, 'Active leads', ''], ['rev', L.filter((x) => x.flag === 'rev').length, 'Ready for review', ' is-gold'], ['lead', L.filter((x) => !x.flag && x.stageIx >= fin).length, 'Waiting on lead', ''], ['stall', L.filter((x) => x.flag === 'stall').length, 'Stalled 30+ days', ' is-warn'], ['late', L.filter((x) => x.stageIx >= 5).length, 'Offer and beyond', '']]
         .map((x) => ({ n: x[1], l: x[2], cls: 'sumb' + x[3] + (focus === x[0] && x[0] ? ' is-on' : ''), go: () => set({ focus: focus === x[0] ? '' : x[0] }) })),
-      owners: [['all', 'All']].concat(guides.map((g) => [g, g])).map((o) => ({ l: o[1], cls: ownerF === o[0] ? 'is-on' : '', go: () => set({ owner: o[0] }) })),
-      cols: ST.map((c, ci) => {
+      owners: [['all', 'All']].concat(guides.map((g) => [g, g])).map((o) => ({ l: o[1], cls: ownerF === o[0] ? 'is-on' : '', go: () => set({ owner: o[0] }) }))
+        .concat([{ l: (showWeb ? 'Hide' : 'Show') + ' web leads' + (nWeb ? ' (' + nWeb + ')' : ''), cls: showWeb ? 'is-on' : '', go: () => set({ showWeb: !showWeb }) }]),
+      cols: (showWeb ? [{ t: 'Web leads' }] : []).concat(ST).map((c, k) => {
+        const ci = showWeb ? k - 1 : k;
         const ds = L.filter((x) => x.stageIx === ci);
-        return { n: String(ci + 1).padStart(3, '0'), t: c.t, count: ds.length, cards: ds.map((x) => ({
+        return { n: ci < 0 ? 'WEB' : String(ci + 1).padStart(3, '0'), t: c.t, count: ds.length, cards: ds.map((x) => ({
           name: x.practice, sub: (x.name || x.email) + (x.test ? ' / test' : ''), owner: ini(x.guide),
           pct: ci === fin ? Math.round(x.ok / total * 100) + '%' : ci > fin ? '100%' : '0%', prog: ci === fin ? x.ok + ' / ' + total + ' approved' : '', days: x.daysL,
           flag: x.flag ? (x.flag === 'stall' ? 'Stalled ' + x.days + 'd' : FL[x.flag][0]) : '', flagCls: x.flag ? FL[x.flag][1] : '',
@@ -92,11 +95,13 @@ export class PortalAdminEngine extends DCLogic {
       queue, queueSub: queue.length ? queue.length + ' waiting on New Partnerships. A person approves every file.' : 'Nothing waiting. New uploads land here.',
       ld: lead ? { practice: lead.practice + (lead.test ? ' (test)' : ''), sub: [lead.name, lead.email, lead.phone, 'Guide: ' + (lead.guide || 'unassigned')].filter(Boolean).join(' / '), portal: '/portal/' + lead.token, edit: '/admin/collections/leads/' + lead.id } : { practice: '', sub: '', portal: '#', edit: '#' },
       stages: ST.map((x, i) => ({ n: String(i + 1).padStart(3, '0'), t: x.t, x: (i / (ST.length - 1) * 100).toFixed(3) + '%', cls: 'trk_st' + (i < cur ? ' is-done' : i === cur ? ' is-cur' : '') })),
-      fillW: ((cur + (onFin ? recv / total * .9 : last ? 0 : .5)) / (ST.length - 1) * 100).toFixed(2) + '%',
+      fillW: (Math.max(0, cur + (onFin ? recv / total * .9 : last ? 0 : .5)) / (ST.length - 1) * 100).toFixed(2) + '%',
       curNum: cur + 1, curName: (ST[cur] || {}).t, nextNum: cur + 2, gateT, gateS,
       canAdvance: canAdvance && !s.busy, cantAdvance: !canAdvance && !approveAllShow && !last,
       approveAllShow, nRevTxt: String(nRev),
-      advance: () => lead && act({ op: 'stage', lead: lead.id, stage: ST[cur + 1].key }),
+      advance: () => lead && (isWeb ? act({ op: 'screen', lead: lead.id, to: 'intro' }) : act({ op: 'stage', lead: lead.id, stage: ST[cur + 1].key })),
+      advLabel: isWeb ? 'Intro call with ' + (lead.guide || 'Tyler') : 'Approve stage ' + (cur + 1) + ' and unlock ' + (cur + 2),
+      canPass: isWeb && !s.busy, pass: () => lead && act({ op: 'screen', lead: lead.id, to: 'pass' }),
       approveAll: () => lead && act({ op: 'approveAll', lead: lead.id }),
       groups, msgs: [], feed, inputHint: '', tabAll: '', tabInt: '', showAll: () => {}, showInt: () => {}
     };

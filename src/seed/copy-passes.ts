@@ -824,7 +824,18 @@ async function teamMoves(p: Payload) {
   }
 }
 
+/** Loop member counts from Katie, Dec 2 2026 (Slack). Runs once: skipped as soon as Front desk has a number. */
+async function loopCounts(p: Payload) {
+  const u = (await p.findGlobal({ slug: 'university', depth: 0, overrideAccess: true })) as unknown as { members?: Record<string, number | null> }
+  if (u.members?.frontDesk != null) return
+  await p.updateGlobal({ slug: 'university', overrideAccess: true, data: { members: {
+    injector: 136, frontDesk: 99, esthie: 61, marketing: 59, manager: 47, wellness: 35, surgery: 33, body: 13,
+  } } as never })
+  p.logger.info('copy: Loop member counts set')
+}
+
 export async function applyCopyPasses(p: Payload) {
+  await loopCounts(p).catch((e) => p.logger.warn(`copy: Loop counts failed (${(e as Error).message})`))
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
   await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))
   await leadershipPass(p).catch((e) => p.logger.warn(`copy: leadership pass failed (${(e as Error).message})`))

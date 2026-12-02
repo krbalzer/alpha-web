@@ -1,6 +1,7 @@
 // @ts-nocheck
 /* Generated from design/boards/Main.dc.html by tools/port/port_pages.py. */
 import { DCLogic } from '@/lib/dc'
+import { QUALIFIER } from '@/lib/qualifier'
 
 export class MainEngine extends DCLogic {
   componentDidMount() {
@@ -341,15 +342,10 @@ export class MainEngine extends DCLogic {
     const EP = X.eps || [];
     const playing = s.playing ?? -1;
     const eps = EP.map((e, i) => ({ ...e, btnCls: i === playing ? 'ep_play is-on' : 'ep_play', play: () => { set({ playing: i }); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('alpha:play', { detail: e.ep })); } }));
-    const Q = [
-      { title: 'How many locations do you run?', hint: 'Count every location operating under your brand today.', key: 'locs', opts: ['1', '2 to 3', '4 or more'] },
-      { title: 'How long have you been open?', hint: 'From your first patient at your first location.', key: 'years', opts: ['Under [2] years', '[2] to [5] years', '[5]+ years'] },
-      { title: 'Roughly, what is your annual revenue?', hint: 'A range is fine. This stays between us.', key: 'rev', opts: ['Under $[X]M', '$[X]M to $[Y]M', '$[Y]M+'] },
-      { title: 'What is your role?', hint: 'We want to talk with the person who makes the call.', key: 'role', opts: ['Owner / founder', 'Medical director', 'Partner / investor'] }
-    ];
-    const qs = s.q ?? 0, ans = s.ans || {}, isDone = qs >= 5, isContact = qs === 4, qq = Q[Math.min(qs, 3)];
-    const q = { title: qq.title, hint: qq.hint, opts: qq.opts.map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: { ...((this.state || {}).ans || {}), [qq.key]: o } }) })) };
-    const answered = isContact || !!ans[qq.key];
+    const Q = QUALIFIER;
+    const qs = s.q ?? 0, ans = s.ans || {}, isDone = qs > Q.length, isContact = qs === Q.length, qq = Q[Math.min(qs, Q.length - 1)];
+    const q = { title: qq.title, hint: qq.hint, label: qq.label || '', ph: qq.ph || '', val: ans[qq.key] || '', type: (ev) => set({ ans: Object.assign({}, ans, { [qq.key]: ev.target.value }) }), opts: (qq.opts || []).map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: { ...((this.state || {}).ans || {}), [qq.key]: o } }) })) };
+    const answered = isContact || !!String(ans[qq.key] || '').trim();
 
     return {
       reelVid: X.reel || { d: null, m: null },
@@ -379,8 +375,8 @@ export class MainEngine extends DCLogic {
       storyClick: (e) => { if (this._sMoved) { e.preventDefault(); e.stopPropagation(); this._sMoved = false } },
       podShift: 'calc(' + (-pdi) + ' * (100cqw + 8px) / var(--pv))', podPrev: () => set({ pod: Math.max(0, pdi - 1) }), podNext: () => set({ pod: Math.min(pMax, pdi + 1) }), podAtStart: pdi === 0, podAtEnd: pdi === pMax,
       eps, hasPlaying: playing >= 0, now: EP[Math.max(0, playing)], closePlayer: () => set({ playing: -1 }),
-      notDone: !isDone, isDone, isChoice: !isContact && !isDone, isContact,
-      q, qBars: [0, 1, 2, 3, 4].map((i) => ({ cls: i <= qs ? 'is-on' : '' })), qLabel: isContact ? 'Contact' : 'Your practice', qCount: String(Math.min(qs + 1, 5)).padStart(2, '0') + ' / 05',
+      notDone: !isDone, isDone, isChoice: !isContact && !isDone && !qq.text, isText: !isContact && !isDone && !!qq.text, isContact,
+      q, qBars: Array.from({ length: Q.length + 1 }, (_, i) => i).map((i) => ({ cls: i <= qs ? 'is-on' : '' })), qLabel: isContact ? 'Contact' : 'Your practice', qCount: String(Math.min(qs + 1, Q.length + 1)).padStart(2, '0') + ' / ' + String(Q.length + 1).padStart(2, '0'),
       backVis: qs > 0 ? 'visible' : 'hidden', qBack: () => set({ q: Math.max(0, qs - 1) }),
       qNext: () => { if (!answered) return; if (isContact) return this.send('partner', ans, ['f-name', 'f-practice', 'f-email', 'f-phone'], () => set({ q: qs + 1 })); set({ q: qs + 1 }); }, nextDisabled: !answered || !!s.busy, nextOpacity: answered ? 1 : 0.4,
       nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'A real person replies within [one business day].', qReset: () => set({ q: 0, ans: {} })

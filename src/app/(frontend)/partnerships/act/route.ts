@@ -1,8 +1,9 @@
 import { has } from '@/access'
 import { db } from '@/lib/data'
 import { REPORTS, STAGES } from '@/lib/portal'
+import { screenLead } from '@/lib/screen'
 
-type Body = { op: 'file'; id: number; status: 'ok' | 'fix'; feedback?: string } | { op: 'approveAll'; lead: number } | { op: 'stage'; lead: number; stage: string }
+type Body = { op: 'file'; id: number; status: 'ok' | 'fix'; feedback?: string } | { op: 'approveAll'; lead: number } | { op: 'stage'; lead: number; stage: string } | { op: 'screen'; lead: number; to: 'intro' | 'pass' | 'undo' }
 
 /** Admin actions from /partnerships. Same rule as the CMS: partnerships role (or admin). */
 export async function POST(req: Request) {
@@ -26,6 +27,10 @@ export async function POST(req: Request) {
     const s = STAGES.find((x) => x.key === b.stage)
     if (!s) return Response.json({ ok: false }, { status: 400 })
     await p.update({ collection: 'leads', id: b.lead, user, overrideAccess: false, data: { stage: s.key } })
+  } else if (b.op === 'screen') {
+    if (!['intro', 'pass', 'undo'].includes(b.to)) return Response.json({ ok: false }, { status: 400 })
+    const r = await screenLead(p, Number(b.lead), b.to, (user as { name?: string }).name || user!.email)
+    if (!r.lead || r.note) return Response.json({ ok: false, error: r.note }, { status: 409 })
   } else return Response.json({ ok: false }, { status: 400 })
   // Smartsheet sync and the lead's email hook in here once connected; test leads will skip them.
   return Response.json({ ok: true })

@@ -2,6 +2,7 @@ import { cleanTitle } from './episode-title'
 import 'server-only'
 import { cache } from 'react'
 import { db, html, getCtaImages } from './data'
+import { QUALIFIER } from './qualifier'
 
 /** Server-side shapes for the ported board templates. Each mirrors the board's data() so the board logic runs unchanged. */
 
@@ -114,12 +115,7 @@ export const getDept = cache(async (slug: string) => {
   }
 })
 
-export const QUALIFIER = [
-  { title: 'How many locations do you run?', hint: 'Count every location operating under your brand today.', key: 'locs', opts: ['1', '2 to 3', '4 or more'] },
-  { title: 'How long have you been open?', hint: 'From your first patient at your first location.', key: 'years', opts: ['Under [2] years', '[2] to [5] years', '[5]+ years'] },
-  { title: 'Roughly, what is your annual revenue?', hint: 'A range is fine. This stays between us.', key: 'rev', opts: ['Under $[X]M', '$[X]M to $[Y]M', '$[Y]M+'] },
-  { title: 'What is your role?', hint: 'We want to talk with the person who makes the call.', key: 'role', opts: ['Owner / founder', 'Medical director', 'Partner / investor'] },
-]
+export { QUALIFIER }
 
 export const getProfile = cache(async (deptSlug: string, person: string) => {
   const { depts, people } = await getTeamAll()

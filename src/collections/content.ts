@@ -92,7 +92,7 @@ export const Legal: CollectionConfig = {
 export const Leads: CollectionConfig = {
   slug: 'leads',
   access: { read: allow('partnerships'), create: () => false, update: allow('partnerships'), delete: admin },
-  admin: { useAsTitle: 'email', defaultColumns: ['createdAt', 'practice', 'name', 'stage', 'status', 'test'], description: 'Every Let\'s talk submission. Partner inquiries get a private portal link; move the stage here to move their tracker.' },
+  admin: { useAsTitle: 'email', defaultColumns: ['createdAt', 'practice', 'name', 'screen', 'stage', 'test'], description: 'Every Let\'s talk submission. Partner inquiries get a private portal link; move the stage here to move their tracker.' },
   defaultSort: '-createdAt',
   fields: [
     { type: 'row', fields: [
@@ -117,6 +117,15 @@ export const Leads: CollectionConfig = {
       { name: 'files', type: 'join', collection: 'lead-files', on: 'lead' },
     ] },
     { name: 'test', label: 'Test lead', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', description: 'Made-up data. Never synced to Smartsheet, Dropbox or notifications.' } },
+    // Screening (src/lib/screen.ts): web leads wait for Tyler in Slack or on /partnerships
+    { name: 'screen', label: 'Screening', type: 'select', defaultValue: 'approved', options: [
+      { label: 'Web lead (waiting)', value: 'web' }, { label: 'Intro call', value: 'approved' }, { label: 'Passed', value: 'passed' },
+    ], admin: { position: 'sidebar', description: 'Web leads stay off the pipeline until someone picks Intro call or Pass.' } },
+    { name: 'screenedBy', type: 'text', admin: { position: 'sidebar', readOnly: true } },
+    { name: 'screenedAt', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'passMailAt', label: 'Pass note goes out', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'passMailSentAt', label: 'Pass note sent', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'passMailError', type: 'text', admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d?.passMailError } },
   ],
   hooks: {
     beforeChange: [({ data, originalDoc }) => {

@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     collection: 'leads',
     overrideAccess: true,
     data: {
-      kind, email,
+      kind, email, screen: kind === 'partner' ? 'web' : 'approved',
       name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40),
       topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers, page: s(body.page, 200),
     },
