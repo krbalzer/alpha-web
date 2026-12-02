@@ -61,6 +61,7 @@ async function upload(p: Payload, name: string, alt: string) {
 const SHOW_ART: Record<string, string> = {
   'holding-time-back': 'htb-art-3.jpg',
   'dear-tiffany': 'dt-art-2.jpg',
+  'the-great-friends-podcast': 'gf-art-2.jpg',
 }
 
 async function syncArt(p: Payload) {

@@ -142,7 +142,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     const before = (r.background || []).map((b) => ({ y: b.years || '', role: b.role || '', org: b.org || '' }))
     const quotes = r.quote?.text ? [{ q: r.quote.text, who: r.quote.source || '', role: '', init: '' }] : []
     return {
-      slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA',
+      slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: (r.metrics || []).map((s) => ({ n: s.value || '', l: s.label || '' })),
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
@@ -490,6 +490,7 @@ export const getEpisodes = cache(async () => {
  *  Files live in /public/podcasts. Static until Shows gets logo + hero upload fields in the CMS. */
 /* light: a pale studio photo. Cards drop the dark scrim and take the logo in the show color; name the file *-light.jpg (tune.css keys off it). */
 const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; heroSide?: 'right'; light?: boolean }> = {
+  'the-great-friends-podcast': { logo: '/podcasts/the-great-friends-podcast-logo.svg', ar: 1460.06 / 1470.4, hero: '/podcasts/the-great-friends-podcast-hero.jpg', heroSide: 'right' },
   'dear-tiffany': { logo: '/podcasts/dear-tiffany-logo.svg', ar: 252.38 / 196.71, hero: '/podcasts/dear-tiffany-hero.jpg' },
   'holding-time-back': { logo: '/podcasts/holding-time-back-logo.svg', ar: 728.02 / 211.03, hero: '/podcasts/holding-time-back-hero.jpg' },
   'the-beauty-filter': { logo: '/podcasts/the-beauty-filter-logo.svg', ar: 480.75 / 91.36, hero: '/podcasts/the-beauty-filter-hero.jpg', heroSide: 'right' },

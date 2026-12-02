@@ -453,3 +453,6 @@
 .pg-profile .ph_cut.is-full .ph_img{object-fit:contain;object-position:50% 100%}
 .pg-profile .yb_photo{position:relative;overflow:hidden}
 .pg-profile .yb_photo .yb_cap{position:relative;z-index:1}
+.pg-profile .rf{overflow:hidden;padding:0}
+.pg-profile .rf .rf_img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:grayscale(.15)}
+.pg-profile .rf.is-on .rf_img{filter:none}

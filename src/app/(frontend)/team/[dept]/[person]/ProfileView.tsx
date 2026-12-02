@@ -18,7 +18,7 @@ export default function ProfileView(props: any) {
 <section className="ph_hero" style={{"minHeight": `${v.heroH}`} as React.CSSProperties} tabIndex={0} onKeyDown={v.heroKey} aria-roledescription="carousel" aria-label={`${v.deptName} team`}>
 <div className="wrap ph_bar">
 <a className="mono ph_dept" href={v.deptHref}>{v.deptName} <span>{v.count}</span></a>
-<div className="ph_roster">{(v.roster || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button></React.Fragment>))}</div>
+<div className="ph_roster">{(v.roster || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button></React.Fragment>))}</div>
 </div>
 <div className="wrap ph_grid">
 <div className={v.figCls} style={{"--dx": `${v.dx}px`} as React.CSSProperties}>

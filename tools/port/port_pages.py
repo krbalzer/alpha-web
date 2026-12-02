@@ -241,6 +241,9 @@ DEPT_V2_CSS = '''
 
 
 PROFILE_V2_CSS = '''
+.pg-profile .rf{overflow:hidden;padding:0}
+.pg-profile .rf .rf_img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:grayscale(.15)}
+.pg-profile .rf.is-on .rf_img{filter:none}
 .yb_photo{position:relative;overflow:hidden}
 .yb_photo .yb_cap{position:relative;z-index:1}
 /* Profile hero (Dec 2026): a full-length cutout stands on the hero, whole, with no arch; the nav matches the hero */
@@ -330,6 +333,7 @@ def profile_engine(e):
             "p: Object.assign({}, p, { noImg: !p.img }), deptName: dept ? dept.name : '', deptHref: D.deptHref,\n      hasAttrs: p.attrs.length > 0, hasRecord: p.before.length > 0 || p.work.length > 0, hasWork: p.work.length > 0, hasQuotes: p.quotes.length > 0, hasYb: !!p.yb,")
     e = rep(e, "others: D.everyone.filter((o) => o !== p && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, title: o.title, dept: dn(o.dept),",
             "others: D.everyone.filter((o) => o.slug !== p.slug && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, iOnly: o.img ? '' : o.init, img: o.img, href: o.href, title: o.title, dept: dn(o.dept),")
+    e = rep(e, "roster: D.team.map((t, j) => ({ init: t.init || '+', name:", "roster: D.team.map((t, j) => ({ init: t.init || '+', head: t.head || '', name:")
     e = rep(e, "const ai = s.attr == null ? -1 : s.attr;", "const ai = s.attr == null ? -1 : s.attr;\n    if (!dept) return {};")
     return e
 
@@ -1590,7 +1594,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: j.replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: j.replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),

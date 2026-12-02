@@ -27,7 +27,7 @@ export class ProfileEngine extends DCLogic {
       hasAttrs: p.attrs.length > 0, hasRecord: p.before.length > 0 || p.work.length > 0, hasWork: p.work.length > 0, hasQuotes: p.quotes.length > 0, hasYb: !!p.yb,
       heroH: this.tall ? '820px' : 'calc(100svh - 92px)',
       count: String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'),
-      roster: D.team.map((t, j) => ({ init: t.init || '+', name: t.first + ' ' + t.last, cls: 'rf' + (j === i ? ' is-on' : ''), cur: j === i ? 'true' : 'false', go: () => go(j, j > i ? 1 : -1) })),
+      roster: D.team.map((t, j) => ({ init: t.init || '+', head: t.head || '', name: t.first + ' ' + t.last, cls: 'rf' + (j === i ? ' is-on' : ''), cur: j === i ? 'true' : 'false', go: () => go(j, j > i ? 1 : -1) })),
       figCls: 'ph_fig' + anim, txtCls: 'ph_txt' + anim, dx: s.dx || 0,
       next: () => go(i + 1, 1), prev: () => go(i - 1, -1),
       nextName: D.team[(i + 1) % N].first + ' ' + D.team[(i + 1) % N].last, prevName: D.team[(i - 1 + N) % N].first,
