@@ -135,14 +135,6 @@ export default function ProfileView(props: any) {
 </section>
 </>) : null}
 
-{/* ============ TALK ============ */}
-<section id="talk" className="talk dark">
-<div className="wrap talk_grid">
-<h2 className="display h2">Want {v.p.first} on<br />your first call?</h2>
-<div><p className="lede" style={{"margin": "0 0 22px"} as React.CSSProperties}>Tell us about your practice. We&#39;ll bring the people you&#39;d actually work with.</p><a className="btn" href="/talk">Let&#39;s talk</a></div>
-</div>
-</section>
-
 {/* ============ MEET THE OTHERS ============ */}
 <section className="sec">
 <div className="wrap">

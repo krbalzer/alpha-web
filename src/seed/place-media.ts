@@ -20,7 +20,12 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/rachel-morin.jpg', alt: 'Rachel Morin', apply: (p, id) => teamShot(p, 'rachel-morin', id) },
   { file: 'team/katie-gaffney.jpg', alt: 'Katie Gaffney', apply: (p, id) => teamShot(p, 'katie-marto', id) },
   { file: 'team/michelle-ruffin.jpg', alt: 'Michelle Ruffin', apply: (p, id) => teamShot(p, 'michelle-ruffin', id) },
-  { file: 'team/jeff-peel.jpg', alt: 'Jeff Peel', apply: (p, id) => teamShot(p, 'jeff-peel', id) },
+  // Jeff Peel, studio set (Dec 2026): square headshot everywhere; the half-length portrait is his profile hero
+  { file: 'team/jeff-peel-2.jpg', alt: 'Jeff Peel', apply: (p, id) => teamShot(p, 'jeff-peel', id) },
+  { file: 'team/jeff-peel-portrait.jpg', alt: 'Jeff Peel', apply: async (p, id) => {
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: 'jeff-peel' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { portrait: id } as never })
+  } },
   { file: 'team/andrea-beck.jpg', alt: 'Andrea Beck', apply: (p, id) => teamShot(p, 'andrea-beck-2', id) },
   { file: 'team/bear-beltz.jpg', alt: 'Bear Beltz', apply: (p, id) => teamShot(p, 'bear-beltz', id) },
   { file: 'team/eric-redd.jpg', alt: 'Eric Redd', apply: (p, id) => teamShot(p, 'eric-redd', id) },

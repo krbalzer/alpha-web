@@ -456,3 +456,4 @@
 .pg-profile .rf{overflow:hidden;padding:0}
 .pg-profile .rf .rf_img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:grayscale(.15)}
 .pg-profile .rf.is-on .rf_img{filter:none}
+@media (min-width:821px){.pg-profile .ph_roster{margin-left:20px}}

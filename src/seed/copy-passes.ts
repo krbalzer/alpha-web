@@ -885,10 +885,19 @@ async function johnProfile(p: Payload) {
   p.logger.info('copy: John Wheeler profile filled from the current site')
 }
 
+/** John's yearbook card. His profile pass ran before the card existed, so this fills it once, while the quote is empty. */
+async function johnYearbook(p: Payload) {
+  const j = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!j || (j.yearbook?.quote || '').trim()) return
+  await p.update({ collection: 'team', id: j.id, overrideAccess: true, data: { yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Skiing, the lake, Notre Dame football' } } as never })
+  p.logger.info('copy: John Wheeler yearbook card filled')
+}
+
 export async function applyCopyPasses(p: Payload) {
   await andrewExecutive(p).catch((e) => p.logger.warn(`copy: Andrew executive failed (${(e as Error).message})`))
   await johnProfile(p).catch((e) => p.logger.warn(`copy: John profile failed (${(e as Error).message})`))
   await johnHero(p).catch((e) => p.logger.warn(`copy: John hero failed (${(e as Error).message})`))
+  await johnYearbook(p).catch((e) => p.logger.warn(`copy: John yearbook failed (${(e as Error).message})`))
   await loopCounts(p).catch((e) => p.logger.warn(`copy: Loop counts failed (${(e as Error).message})`))
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
   await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))

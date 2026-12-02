@@ -241,6 +241,7 @@ DEPT_V2_CSS = '''
 
 
 PROFILE_V2_CSS = '''
+@media (min-width:821px){.pg-profile .ph_roster{margin-left:20px}}
 .pg-profile .rf{overflow:hidden;padding:0}
 .pg-profile .rf .rf_img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:grayscale(.15)}
 .pg-profile .rf.is-on .rf_img{filter:none}
@@ -319,6 +320,12 @@ def profile_markup(b):
     b = rep(b, '<button class="o2" onClick="{{ o.go }}"><span class="o2_img">{{ o.init }}</span><b>{{ o.name }}</b><span class="mono">{{ o.title }}</span><span class="mono o2_d">{{ o.dept }}</span></button>',
             '<a class="o2" href="{{ o.href }}" style="text-decoration: none"><span class="o2_img">' + ph_img('o.img', '{{ o.iOnly }}') + '</span><b>{{ o.name }}</b><span class="mono">{{ o.title }}</span><span class="mono o2_d">{{ o.dept }}</span></a>')
     return b
+
+
+def drop_profile_talk(j):
+    """Profile: no "Want X on your first call?" block (Dec 2026)."""
+    a, b = j.find('{/* ============ TALK ============ */}'), j.find('{/* ============ MEET THE OTHERS ============ */}')
+    return j[:a] + j[b:] if 0 <= a < b else j
 
 
 def profile_engine(e):
@@ -1594,7 +1601,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: j.replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),
