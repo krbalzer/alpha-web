@@ -24,13 +24,16 @@ function HeroFoot({ hero }: { hero: SigHero }) {
   )
 }
 
+/** Section classes for a scene that opens the page: the big H1 belongs to the first frame only. */
+const heroCls = (hero: SigHero | undefined, p: number) => (hero ? ' is-hero' + (p < 4 ? ' is-lead' : '') : '')
+
 export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
-  if (slug === 'operations') return <OpsNetwork />
-  if (slug === 'integrations') return <IntegrationChannel />
-  if (slug === 'it') return <Switchover />
-  if (slug === 'marketing') return <OnTheMap />
+  if (slug === 'operations') return <OpsNetwork hero={hero} />
+  if (slug === 'integrations') return <IntegrationChannel hero={hero} />
+  if (slug === 'it') return <Switchover hero={hero} />
+  if (slug === 'marketing') return <OnTheMap hero={hero} />
   if (slug === 'finance') return <Flashlights hero={hero} />
-  if (slug === 'hr') return <Foundation />
+  if (slug === 'hr') return <Foundation hero={hero} />
   if (slug === 'new-partnerships') return <><SellingIn hero={hero} /><PartnerFit /><PortalPath /></>
   return null
 }
@@ -57,7 +60,7 @@ const STEPS: { room: string; to: string[]; t: string; r: string }[] = [
   { room: 'back', to: ['fin'], t: 'It’s payroll Friday.', r: 'Already run. Nobody had to call anyone.' },
 ]
 
-function OpsNetwork() {
+function OpsNetwork({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const [ang, stage] = useTurn(-0.7)
   const vw = useView(VIEW.desk, VIEW.phone)
@@ -74,7 +77,7 @@ function OpsNetwork() {
   const [px, py] = P(rc)
 
   return (
-    <section className="sg sg_fl sg_ops" ref={sec}>
+    <section className={'sg sg_fl sg_ops' + heroCls(hero, p)} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label={s.t + ' ' + s.r}>
             <defs>
@@ -104,12 +107,13 @@ function OpsNetwork() {
             <g className="sg_field"><circle cx={fx} cy={fy} r={21} /><text x={fx} y={fy + 3.5} textAnchor="middle">Ops</text></g>
           </svg>
         <div className="sg_grad" />
+{hero ? <HeroFoot hero={hero} /> : null}
         <p className="mono sg_now"><span>{String(on + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}</span><span>{s.t}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
-          <p className="eyebrow">Working with Operations</p>
-          <h2 className="display h2 sg_h">The nervous system of your practice.</h2>
+          <p className="eyebrow">{hero ? hero.name : 'Working with Operations'}</p>
+          {hero ? <h1 className="display h2 sg_h sg_h1">The nervous system of your practice.</h1> : <h2 className="display h2 sg_h">The nervous system of your practice.</h2>}
           <p className="sg_lede">Ops connects your practice to everything Alpha has. When something comes up, it reaches the right team. When the numbers move, we bring it to you first.</p>
           <div className="sg_flnow sg_step is-on" key={on}>
             <span className="mono sg_n">{String(on + 1).padStart(2, '0')}</span>
@@ -141,7 +145,7 @@ const MSGS: Msg[] = [
 ]
 const MEMBERS: [string, boolean][] = [['JE', false], ['MR', false], ['IN', true], ['IT', true], ['HR', true], ['OP', true]]
 
-function IntegrationChannel() {
+function IntegrationChannel({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(110, 2)
   const shown = MSGS.filter((m) => p >= m.at)
   const next = MSGS.find((m) => p < m.at)
@@ -149,12 +153,13 @@ function IntegrationChannel() {
   const phase = PHASES.filter((x) => p >= x.x - 1).pop() || PHASES[0]
 
   return (
-    <section className="sg sg_ic" ref={sec}>
+    <section className={'sg sg_ic' + heroCls(hero, p)} ref={sec}>
       <div className="sg_icpin">
+        {hero ? <HeroFoot hero={hero} /> : null}
         <div className="wrap sg_icin">
           <div className="sg_iccopy">
-            <p className="eyebrow">Working with Integrations</p>
-            <h2 className="display h2 sg_h">One channel. Every next step.</h2>
+            <p className="eyebrow">{hero ? hero.name : 'Working with Integrations'}</p>
+            {hero ? <h1 className="display h2 sg_h sg_h1">One channel. Every next step.</h1> : <h2 className="display h2 sg_h">One channel. Every next step.</h2>}
             <p className="sg_lede">After you close, Integrations runs your onboarding in a shared Slack channel. The plan, the to-dos and every Alpha team you need, in one place, until you’re fully part of the network.</p>
             <p className="mono sg_icnote">Example channel. Harbor Skin Co. is made up.</p>
           </div>
@@ -225,7 +230,7 @@ const SYS: { t: string; h: number }[] = [
 ]
 const PRE = 18 // share of the scroll spent 30 days out, before the clock starts
 
-function Switchover() {
+function Switchover({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const pre = p < PRE
   const hour = pre ? 0 : Math.min(72, Math.round(((p - PRE) / (92 - PRE)) * 72))
@@ -237,12 +242,13 @@ function Switchover() {
     : { k: 'Your first 72 hours', t: 'Your systems switch over one at a time, configured and deployed by us.' }
 
   return (
-    <section className="sg sg_it" ref={sec}>
+    <section className={'sg sg_it' + heroCls(hero, p)} ref={sec}>
       <div className="sg_itpin">
+        {hero ? <HeroFoot hero={hero} /> : null}
         <div className="wrap sg_itin">
           <div className="sg_itcopy">
-            <p className="eyebrow">Working with IT</p>
-            <h2 className="display h2 sg_h">Switched over in 72 hours.</h2>
+            <p className="eyebrow">{hero ? hero.name : 'Working with IT'}</p>
+            {hero ? <h1 className="display h2 sg_h sg_h1">Switched over in 72 hours.</h1> : <h2 className="display h2 sg_h">Switched over in 72 hours.</h2>}
             <p className="sg_lede">IT configures, engineers and deploys every system across the network, security included. You don’t source anything or chase a vendor.</p>
             <div className="sg_clock" aria-live="polite">
               <span className="mono sg_ck">{pre ? 'T minus 30 days' : 'Hour'}</span>
@@ -416,7 +422,7 @@ const MK_ORDER = ['plain', 'brand', 'paid', 'email', 'react', 'end']
 const MK_WELL = [[0, 10], [9, 10], [11, 14], [11, 14], [12, 17], [12, 17]] // depth, reach per beat
 const ease3 = (k: number) => k * k * (3 - 2 * k)
 
-function OnTheMap() {
+function OnTheMap({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const vw = useView({ ox: 830, oy: 360, s: 9.5 }, { ox: 600, oy: 470, s: 5.2 })
   const [ang, stage] = useTurn(-0.6)
@@ -479,7 +485,7 @@ function OnTheMap() {
   const tag = (txt: string, r: number, th: number, on: boolean) => { const [x, y] = at(r, th, 2.5); return <text key={txt} className={'sg_tag' + (on ? ' is-new' : '')} x={x} y={y} textAnchor="middle">{txt}</text> }
   const [rx, ry] = camB.P([C[0], C[1], 6.4])
   return (
-    <section className="sg sg_fl sg_mk" ref={sec}>
+    <section className={'sg sg_fl sg_mk' + heroCls(hero, p)} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -497,12 +503,13 @@ function OnTheMap() {
           {lvl >= 4 ? tag('Reactivation', 30, 1.9, cur.mode === 'react') : null}
         </svg>
         <div className="sg_grad" />
+{hero ? <HeroFoot hero={hero} /> : null}
         <p className="mono sg_now"><span>{String(Math.min(ci, MK_BEATS.length - 2) + 1).padStart(2, '0')} / {String(MK_BEATS.length - 1).padStart(2, '0')}</span><span>{cur.mode === 'end' ? 'Your monthly readout' : cur.k}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
-          <p className="eyebrow">Working with Marketing</p>
-          <h2 className="display h2 sg_h">Make them come to you.</h2>
+          <p className="eyebrow">{hero ? hero.name : 'Working with Marketing'}</p>
+          {hero ? <h1 className="display h2 sg_h sg_h1">Make them come to you.</h1> : <h2 className="display h2 sg_h">Make them come to you.</h2>}
           <p className="sg_lede">A brand with weight pulls people in. Marketing builds it, then widens the pull: new patients, regulars, and the ones who drifted away.</p>
           {cur.mode === 'end' ? (
             <div className="sg_flend">
@@ -759,7 +766,7 @@ const NEEDS: { who: number; role: string; q: string; course: string; a: string }
 ]
 const FD_AT = [0, 9, 18, 27, 36, 45, 54, 63, 72, 82, 93] // the team, one need each, everything running, the quote
 
-function Foundation() {
+function Foundation({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 420, s: 6.6 })
   const [ang, stage] = useTurn(-0.5, 0.00007)
@@ -788,7 +795,7 @@ function Foundation() {
   const faces = solids(cam, { neighbors: false })
   const near = L_SHAPE.reduce((m, c) => (cam.P([c[0], c[1], 0])[0] > cam.P([m[0], m[1], 0])[0] ? c : m), L_SHAPE[0]) // right-most corner, clear of the copy
   return (
-    <section className="sg sg_fd0" ref={sec}>
+    <section className={'sg sg_fd0' + heroCls(hero, p)} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -825,12 +832,13 @@ function Foundation() {
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_fdfade)" />
         </svg>
         <div className="sg_grad" />
+{hero ? <HeroFoot hero={hero} /> : null}
         <p className="mono sg_now"><span>{String(Math.min(step, n + 1) + 1).padStart(2, '0')} / {String(n + 2).padStart(2, '0')}</span><span>{running || step > n ? 'Running under your team' : need ? need.course : 'Your team'}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
-          <p className="eyebrow">Working with HR</p>
-          <h2 className="display h2 sg_h">The foundation under your team.</h2>
+          <p className="eyebrow">{hero ? hero.name : 'Working with HR'}</p>
+          {hero ? <h1 className="display h2 sg_h sg_h1">The foundation under your team.</h1> : <h2 className="display h2 sg_h">The foundation under your team.</h2>}
           <p className="sg_lede">Your people stay the story. Payroll, benefits and wellbeing run underneath every day, and every question your people have lands on something solid.</p>
           {step > n + 1 ? (
             <blockquote className="sg_flq">“We don’t want HR to be the story. We want the employee to be the story.”<span className="mono">Karin Durham / CHRO</span></blockquote>

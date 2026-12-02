@@ -32,6 +32,7 @@ export type DeptExtra = {
 
 export const DEPT_EXTRA: Record<string, DeptExtra> = {
   marketing: {
+    proof: { n: '8 rebrands', l: '11 sites built, in 8 states' }, // from the Marketing stats
     h1b: 'for aesthetic', h1c: 'practices',
     stats: [{ n: '8', l: 'Rebrands' }, { n: '11', l: 'Sites built' }, { n: '8', l: 'States' }],
     plate: [{ stop: 'Briefing and managing agencies', get: 'A team that only does aesthetics' }, { stop: 'Writing campaigns at 10pm', get: 'Campaigns planned a quarter ahead' }, { stop: 'Chasing a developer for a small change', get: 'Site changes the same week' }, { stop: 'Guessing what works in other markets', get: 'What’s working across every partner' }],
@@ -256,6 +257,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // HR (People Operations): from the Dec 1 2026 call with Karin Durham (CHRO). Lines marked Karin are her words, filler removed.
   hr: {
+    proof: { n: '30 days', l: 'To benefits, for your whole team' }, // Karin: benefits within 30 days
     line: 'We hire, pay, develop and support the people who power Alpha’s clinics.', was: 'Providing exceptional support and resources', // Karin, near verbatim
     span: [37.5, 101],
     tlLede: 'From before you close, for as long as you’re a partner.',

@@ -565,3 +565,10 @@
 @media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}
 @media (max-width:860px){.pg-dept .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */
 .sg.is-hero .sg_flq{max-width:27rem}
+
+/* Heroes in the split scenes (Integrations, IT): the H1 sits in their copy column */
+.sg.is-hero .sg_icpin,.sg.is-hero .sg_itpin{padding-top:92px}
+.pg-dept .sg_ic.is-hero .sg_h.sg_h1,.pg-dept .sg_it.is-hero .sg_h.sg_h1{max-width:none}
+.pg-dept .sg_ic.is-hero.is-lead .sg_h.sg_h1,.pg-dept .sg_it.is-hero.is-lead .sg_h.sg_h1{font-size:clamp(48px,4.6vw,84px)}
+@media (max-width:860px){.sg.is-hero .sg_icpin,.sg.is-hero .sg_itpin{padding-top:100px}.pg-dept .sg_ic.is-hero.is-lead .sg_h.sg_h1,.pg-dept .sg_it.is-hero.is-lead .sg_h.sg_h1{font-size:40px}}
+.sg.is-hero.is-lead .sg_fdnote{display:none} /* HR's card, held back on the first frame like the others */
