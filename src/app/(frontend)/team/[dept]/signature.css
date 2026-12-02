@@ -579,3 +579,9 @@
 }
 @media (prefers-reduced-motion:reduce){.sg_fd0.is-hero .sg_bg>.sg_svg{transition:none}}
 .sg.is-hero .sg_fdnote{max-width:27rem} /* HR's card keeps the same column as the others */
+/* phones: the scene sits below the copy, and a fade over its top keeps the copy readable (Dec 2026) */
+@media (max-width:860px){
+  .sg.is-hero .sg_bg>.sg_svg{translate:0 5svh}
+  body.has-mpp .sg.is-hero .sg_bg>.sg_svg{translate:0 2svh} /* the player covers the bottom ~90px: keep the scene's centre clear of it */
+  .sg.is-hero .sg_grad{background:linear-gradient(180deg,var(--map,#151513) 0%,var(--map,#151513) 30%,rgba(21,21,19,.9) 42%,rgba(21,21,19,0) 58%,rgba(21,21,19,0) 84%,var(--map,#151513) 100%)}
+}
