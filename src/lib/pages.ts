@@ -92,6 +92,9 @@ export const getTeamIndex = cache(async () => {
   return { D, T }
 })
 
+/** Departments whose page opens on their signature scene instead of the text hero (rolling out from Finance). */
+const HERO_SIG = ['finance']
+
 export const getDept = cache(async (slug: string) => {
   const { depts, people } = await getTeamAll()
   const dep = depts.find((d) => d.slug === slug)
@@ -109,7 +112,8 @@ export const getDept = cache(async (slug: string) => {
       scopeYou: x.scopeYou || 'You approve',
       dial: x.dial || null, quote: x.quote || null,
       tlLede: x.tlLede || 'From the week you close, for as long as you’re a partner.',
-      owns: (dep.owns || []).map((o) => o.item || '').filter(Boolean) },
+      owns: (dep.owns || []).map((o) => o.item || '').filter(Boolean),
+      proof: x.proof || null, heroSig: HERO_SIG.includes(slug) },
     partners: x.partners || [], team, faq: x.faq || [],
     Q: QUALIFIER,
   }

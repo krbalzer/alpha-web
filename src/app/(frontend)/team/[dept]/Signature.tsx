@@ -8,12 +8,28 @@ import { C, L_SHAPE, NEIGHBORS, ROADS, ROOMS, camera, roomMid, roomQuad, solids,
  * Signature module: one visual per department showing what working with that team is like.
  * Sits right after the timeline. Marketing's rebrand grid sits further down its page.
  */
-export function Signature({ slug }: { slug: string }) {
+export type SigHero = { name: string; proof: { n: string; l: string } | null; faces: { img: string; t: string; name: string }[] }
+
+/** When a page opens on its scene, the scene carries the H1, the department's people and its one proof number. */
+function HeroFoot({ hero }: { hero: SigHero }) {
+  return (
+    <div className="sg_hfoot">
+      <div className="sg_hfaces" aria-label={'The ' + hero.name + ' team'}>
+        {hero.faces.slice(0, 6).map((f, i) => <span key={i} className="sg_hface" title={f.name}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : f.t}</span>)}
+        {hero.faces.length > 6 ? <span className="sg_hface is-more">+{hero.faces.length - 6}</span> : null}
+        <a className="mono sg_hmeet" href="#team">Meet the team</a>
+      </div>
+      {hero.proof ? <p className="sg_hproof"><b>{hero.proof.n}</b><span className="mono">{hero.proof.l}</span></p> : null}
+    </div>
+  )
+}
+
+export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
   if (slug === 'marketing') return <OnTheMap />
-  if (slug === 'finance') return <Flashlights />
+  if (slug === 'finance') return <Flashlights hero={hero} />
   if (slug === 'hr') return <Foundation />
   if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
   return null
@@ -559,7 +575,7 @@ const FL_BEATS: { at: number; mode: 'one' | 'all' | 'focus' | 'end'; room?: stri
 ]
 const FL_N = FL_BEATS.length - 1
 
-function Flashlights() {
+function Flashlights({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const vw = useView({ ox: 810, oy: 430, s: 14 }, { ox: 600, oy: 480, s: 6.8 })
   const [ang, stage] = useTurn(-0.55)
@@ -574,7 +590,7 @@ function Flashlights() {
   const prx = vw.s * 5.4, pry = prx * Math.cos(0.95)
   const rm = (k: string) => cur.mode === 'one' ? (k === 'desk' ? ' is-on' : '') : cur.mode === 'focus' ? (k === cur.room ? ' is-focus' : ' is-low') : ' is-all'
   return (
-    <section className="sg sg_fl" ref={sec}>
+    <section className={'sg sg_fl' + (hero ? ' is-hero' : '')} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -597,12 +613,13 @@ function Flashlights() {
           {cur.mode === 'focus' ? <text key={cur.at} className="sg_tag is-new" x={bx} y={by - vw.s * 4.2} textAnchor="middle">{cur.tag}</text> : null}
         </svg>
         <div className="sg_grad" />
+        {hero ? <HeroFoot hero={hero} /> : null}
         <p className="mono sg_now"><span>{String(Math.min(ci, FL_N - 1) + 1).padStart(2, '0')} / {String(FL_N).padStart(2, '0')}</span><span>{cur.mode === 'end' ? 'Your monthly readout' : cur.k}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
-          <p className="eyebrow">Working with Finance</p>
-          <h2 className="display h2 sg_h">Bringing to light what matters.</h2>
+          <p className="eyebrow">{hero ? hero.name : 'Working with Finance'}</p>
+          {hero ? <h1 className="display h2 sg_h sg_h1">Bringing to light what matters.</h1> : <h2 className="display h2 sg_h">Bringing to light what matters.</h2>}
           <p className="sg_lede">On your own, you see where your one flashlight points. Finance lights up the whole practice, then points you at what matters most and helps you change course.</p>
           {cur.mode === 'end' ? (
             <div className="sg_flend">

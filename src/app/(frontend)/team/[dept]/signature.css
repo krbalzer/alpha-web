@@ -495,3 +495,29 @@
   body.has-mpp .sg_np .sg_pt{max-height:calc(100svh - 430px)}
 }
 @media (max-width:860px){.sg_fd0 .sg_fdl,.sg_fd0 .sg_fdl.is-new{display:none}}
+
+/* ===== Signature as the page hero (Finance first): H1, the team, one proof number ===== */
+.dh_dark{position:relative;z-index:5}
+.dh_dark .b_top{background:transparent}
+.sg.is-hero{margin-top:-92px} /* the scene runs up under the nav, so the first frame is the whole screen */
+.sg.is-hero .sg_flfg{padding-top:calc(92px + clamp(24px,6vh,90px))}
+.sg_h1{font-size:clamp(44px,4.6vw,84px);line-height:.9;letter-spacing:-.02em}
+.sg_hfoot{position:absolute;left:0;right:0;bottom:22px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 clamp(16px,4.5vw,64px);pointer-events:auto}
+.sg_hfaces{display:flex;align-items:center}
+.sg_hface{width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin-left:-8px;border:2px solid var(--map,#151513);background:#2B2A27;color:var(--paper,#E8E4DA);font-size:11px;font-weight:700}
+.sg_hface:first-child{margin-left:0}
+.sg_hface img{width:100%;height:100%;object-fit:cover;display:block}
+.sg_hface.is-more{background:#3B3934;font-size:10px}
+.sg_hmeet{margin-left:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper,#E8E4DA);text-decoration:none;border-bottom:1px solid rgba(232,228,218,.35);padding-bottom:2px}
+.sg_hproof{margin:0;text-align:right}
+.sg_hproof b{display:block;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2vw,30px);line-height:1;color:var(--paper,#E8E4DA)}
+.sg_hproof span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d,#9B978E)}
+.sg.is-hero .sg_now{display:none} /* the foot takes that corner */
+.team_run{margin-top:clamp(56px,6vw,96px)}
+@media (max-width:860px){
+  .sg_h1{font-size:36px}
+  .sg.is-hero .sg_flfg{padding-top:calc(92px + 8px)}
+  .sg_hfoot{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .sg_hproof{display:none}
+  body.has-mpp .sg_hfoot{display:none}
+}

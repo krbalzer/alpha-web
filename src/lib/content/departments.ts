@@ -5,6 +5,8 @@
  */
 export type DeptExtra = {
   h1b?: string; h1c?: string
+  /** One real number for the hero (no number, no stat). */
+  proof?: { n: string; l: string }
   /** Section framing. Marketing's lines are the defaults (lib/pages.ts). */
   plateH?: [string, string]; plateP?: string; plateCols?: [string, string]
   scopeH?: string; scopeP?: string; scopeYou?: string
@@ -208,6 +210,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // Finance: from the Dec 1 2026 call with Henry Neely (CFO). Lines marked Henry are his words, filler removed.
   finance: {
+    proof: { n: '6 to 8 weeks', l: 'Before close, we’re already in' }, // Henry
     line: 'Accurately presenting the business in numbers, then using that data to add value to it.', was: 'Providing comprehensive financial support', // Henry: "accurately presenting the business using numbers and then using those numbers and that data to add value to the business"
     span: [37.5, 101],
     tlLede: 'From six to eight weeks before close, for as long as you’re a partner.',

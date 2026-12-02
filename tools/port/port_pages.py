@@ -215,6 +215,44 @@ def dept_jsx(j):
     return j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
 
 
+
+# ---------- Department page flow (Dec 2026): what it's like → what comes off your plate → when → who → proof → FAQ ----------
+SIG_LINE = '<Signature slug={v.d.slug} />\n'
+DEPT_MARKS = ['HERO', 'RECURRING MODULE: ALPHA TIMELINE', 'WHAT COMES OFF YOUR PLATE', 'WHAT WE RUN', 'FIRST 90 DAYS', 'EVERY BRAND, WHERE IT STANDS', 'THE TEAM', 'FAQ', 'OTHER TEAMS', 'QUALIFIER (shared with home)']
+
+
+def dept_flow_jsx(j):
+    """Reorders the department page and folds "What we run" into the team. Signature heroes replace the text hero."""
+    if 'v.heroSig ?' in j:
+        return j
+    j = j.replace(SIG_LINE, '', 1)
+    pos = [j.index('{/* ============ ' + m + ' ============ */}') for m in DEPT_MARKS]
+    head, tail = j[:pos[0]], j[pos[-1]:]
+    blk = {m: j[pos[i]:pos[i + 1]] for i, m in enumerate(DEPT_MARKS[:-1])}
+    hero = blk['HERO']
+    # the scope module loses its own section and moves under the people, inside the team section
+    scope = blk['WHAT WE RUN']
+    a = scope.index('<div className="wrap">'); b = scope.rindex('</section>')
+    scope_in = scope[a:b].strip()
+    scope_in = scope_in.replace('<div className="wrap">', '<div className="wrap team_run">', 1)
+    team = blk['THE TEAM']
+    k = team.rindex('</section>')
+    team = team[:k] + '{v.hasScope ? (<>' + scope_in + '</>) : null}\n' + team[k:]
+    order = ('{v.heroSig ? (<><Signature slug={v.d.slug} hero={v.hero} /></>) : (<>' + hero + SIG_LINE + '</>)}\n'
+             + blk['WHAT COMES OFF YOUR PLATE'] + blk['RECURRING MODULE: ALPHA TIMELINE'] + blk['FIRST 90 DAYS']
+             + team + blk['EVERY BRAND, WHERE IT STANDS'] + blk['FAQ'] + blk['OTHER TEAMS'])
+    head = head.replace('<Nav></Nav>', '<div className={v.heroSig ? "dh_dark" : ""}><Nav dark={!!v.heroSig}></Nav></div>', 1)
+    return head + order + tail
+
+
+def dept_flow_engine(e):
+    old = "focusHref: focus === 'leadership' ? '/team' : '/team/' + focus,"
+    new = old + "\n      heroSig: !!d.heroSig, hero: { name: d.name, proof: d.proof || null, faces: D.team.map((p) => ({ img: p.img || '', t: p.img ? '' : p.init, name: p.name })) },"
+    if 'heroSig:' in e:
+        return e
+    assert e.count(old) == 1, 'dept engine: no focusHref'
+    return e.replace(old, new)
+
 def dept_engine(e):
     e = qualifier_engine(e)
     e = rep(e, "faces: ['', '', '', ''], go: () => set({ focus: x.slug }) }));", 'faces: x.faces || [], go: () => set({ focus: x.slug }) }));')
@@ -227,7 +265,7 @@ def dept_engine(e):
     e = rep(e, "team: D.team,", "team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })),")
     e = rep(e, "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line })),",
             "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug })),")
-    return e
+    return dept_flow_engine(e)
 
 
 def profile_markup(b):
@@ -1506,7 +1544,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: qualifier_jsx(dept_jsx(j)), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'

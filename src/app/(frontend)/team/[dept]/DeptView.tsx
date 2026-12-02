@@ -13,9 +13,9 @@ export default function DeptView(props: any) {
   return (
     <div className="pg-dept">
 
-<Nav></Nav>
+<div className={v.heroSig ? "dh_dark" : ""}><Nav dark={!!v.heroSig}></Nav></div>
 
-{/* ============ HERO ============ */}
+{v.heroSig ? (<><Signature slug={v.d.slug} hero={v.hero} /></>) : (<>{/* ============ HERO ============ */}
 <section className="dh">
 <div className="wrap dh_grid">
 <div>
@@ -30,6 +30,20 @@ export default function DeptView(props: any) {
 </div>
 </section>
 
+<Signature slug={v.d.slug} />
+</>)}
+{/* ============ WHAT COMES OFF YOUR PLATE ============ */}{v.hasPlate ? (<>
+<section className="sec">
+<div className="wrap">
+<h2 className="display h2" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}>{v.d.plateH1}<br />{v.d.plateH2}</h2>{v.d.plateP ? (<><p className="body plate_p">{v.d.plateP}</p></>) : null}
+<div className="plate">
+<div className="plate_h mono"><span>{v.d.plateA}</span><span>{v.d.plateB}</span></div>
+{(v.d.plate || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><div className="plate_r"><s>{p.stop}</s><b>{p.get}</b></div></React.Fragment>))}
+</div>
+</div>
+</section>
+
+</>) : null}
 {/* ============ RECURRING MODULE: ALPHA TIMELINE ============ */}
 <section className="tlx dark" ref={v.setTl}>
 <div className="wrap">
@@ -53,31 +67,6 @@ export default function DeptView(props: any) {
 </div>
 </section>
 
-<Signature slug={v.d.slug} />
-{/* ============ WHAT COMES OFF YOUR PLATE ============ */}{v.hasPlate ? (<>
-<section className="sec">
-<div className="wrap">
-<h2 className="display h2" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}>{v.d.plateH1}<br />{v.d.plateH2}</h2>{v.d.plateP ? (<><p className="body plate_p">{v.d.plateP}</p></>) : null}
-<div className="plate">
-<div className="plate_h mono"><span>{v.d.plateA}</span><span>{v.d.plateB}</span></div>
-{(v.d.plate || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><div className="plate_r"><s>{p.stop}</s><b>{p.get}</b></div></React.Fragment>))}
-</div>
-</div>
-</section>
-
-</>) : null}
-{/* ============ WHAT WE RUN ============ */}{v.hasScope ? (<>
-<section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
-<div className="wrap">
-<div className="split_head"><div><p className="eyebrow">What {v.d.name} runs</p><h2 className="h3">{v.d.scopeH}</h2></div><p className="body" style={{"margin": "0", "maxWidth": "24rem"} as React.CSSProperties}>{v.d.scopeP}</p></div>
-{v.hasDial ? (<><div className="dial"><span className="mono dial_k">How involved do you want to be?</span><div className="dial_b" role="group" aria-label="How involved do you want to be">{(v.dialBtns || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><button className={m.cls} onClick={m.go} aria-pressed={m.on}>{m.t}</button></React.Fragment>))}</div></div>{(v.dialGroups || []).map((g: any, g_i: number) => (<React.Fragment key={g_i}><div className="dg"><p className="mono dg_h"><span>{g.h}</span><span>{g.k}</span></p>{(g.rows || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="dg_r"><b>{r.a}</b><span>{r.d}</span><em className={r.cls}>{r.who}</em></div></React.Fragment>))}</div></React.Fragment>))}{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}{v.noDial ? (<><div className="scope">
-<div className="scope_h mono"><span>Area</span><span>What that means</span><span>We run</span><span>{v.d.scopeYou}</span></div>
-{(v.d.scope || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="scope_r"><b>{s.a}</b><span>{s.d}</span><i className="dot on" aria-label="Alpha runs"></i><i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}
-</div></>) : null}
-</div>
-</section>
-
-</>) : null}
 {/* ============ FIRST 90 DAYS ============ */}{v.hasNinety ? (<>
 <section className="ninety">
 <div className="wrap">
@@ -89,6 +78,23 @@ export default function DeptView(props: any) {
 </section>
 
 </>) : null}
+{/* ============ THE TEAM ============ */}
+<section id="team" style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
+<div className="wrap">
+<h2 className="display h2" style={{"marginBottom": "clamp(24px, 2.4vw, 36px)"} as React.CSSProperties}>The team</h2>
+<div className="team4">
+{(v.team || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><a className="tm" href={p.href} style={{"textDecoration": "none"} as React.CSSProperties}><div className="tm_img">{p.img ? (<><img className="ph_img" src={p.img} alt="" loading="lazy" /></>) : null}{p.iOnly}</div><b>{p.name}</b><span className="mono">{p.role}</span>{p.ask ? (<><span className="tm_ask">Ask about: {p.ask}</span></>) : null}</a></React.Fragment>))}
+</div>
+</div>
+{v.hasScope ? (<><div className="wrap team_run">
+<div className="split_head"><div><p className="eyebrow">What {v.d.name} runs</p><h2 className="h3">{v.d.scopeH}</h2></div><p className="body" style={{"margin": "0", "maxWidth": "24rem"} as React.CSSProperties}>{v.d.scopeP}</p></div>
+{v.hasDial ? (<><div className="dial"><span className="mono dial_k">How involved do you want to be?</span><div className="dial_b" role="group" aria-label="How involved do you want to be">{(v.dialBtns || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><button className={m.cls} onClick={m.go} aria-pressed={m.on}>{m.t}</button></React.Fragment>))}</div></div>{(v.dialGroups || []).map((g: any, g_i: number) => (<React.Fragment key={g_i}><div className="dg"><p className="mono dg_h"><span>{g.h}</span><span>{g.k}</span></p>{(g.rows || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="dg_r"><b>{r.a}</b><span>{r.d}</span><em className={r.cls}>{r.who}</em></div></React.Fragment>))}</div></React.Fragment>))}{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}{v.noDial ? (<><div className="scope">
+<div className="scope_h mono"><span>Area</span><span>What that means</span><span>We run</span><span>{v.d.scopeYou}</span></div>
+{(v.d.scope || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="scope_r"><b>{s.a}</b><span>{s.d}</span><i className="dot on" aria-label="Alpha runs"></i><i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}
+</div></>) : null}
+</div></>) : null}
+</section>
+
 {/* ============ EVERY BRAND, WHERE IT STANDS ============ */}{v.hasGrid ? (<>
 <section id="work" className="sec">
 <div className="wrap">
@@ -111,16 +117,6 @@ export default function DeptView(props: any) {
 </section>
 
 </>) : null}
-{/* ============ THE TEAM ============ */}
-<section id="team" style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
-<div className="wrap">
-<h2 className="display h2" style={{"marginBottom": "clamp(24px, 2.4vw, 36px)"} as React.CSSProperties}>The team</h2>
-<div className="team4">
-{(v.team || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><a className="tm" href={p.href} style={{"textDecoration": "none"} as React.CSSProperties}><div className="tm_img">{p.img ? (<><img className="ph_img" src={p.img} alt="" loading="lazy" /></>) : null}{p.iOnly}</div><b>{p.name}</b><span className="mono">{p.role}</span>{p.ask ? (<><span className="tm_ask">Ask about: {p.ask}</span></>) : null}</a></React.Fragment>))}
-</div>
-</div>
-</section>
-
 {/* ============ FAQ ============ */}{v.hasFaq ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap faq_grid">
