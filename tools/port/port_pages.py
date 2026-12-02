@@ -345,6 +345,16 @@ def profile_engine(e):
     return e
 
 
+def about_jsx(j):
+    """About opens on the wide shot (Dec 2026): the network scene carries the H1 and the three pillars, so the text hero and pillar cards go."""
+    j = j.replace("import { AboutEngine } from './engine'", "import { AboutEngine } from './engine'\nimport { Network } from './Network'", 1)
+    j = j.replace('<Nav></Nav>', '<div className="dh_dark"><Nav dark></Nav></div>', 1)
+    a, b = j.find('<section className="ab_h">'), j.find('<section className="who dark">')
+    if 0 <= a < b:
+        j = j[:a] + '{props.net ? <Network count={props.net.count} depts={props.net.depts} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}\n\n' + j[b:]
+    return j
+
+
 def about_markup(b):
     b = rep(b, '<a class="ex" href="/team"><span class="ex_i">{{ e.i }}</span>', '<a class="ex" href="{{ e.href }}"><span class="ex_i">' + ph_img('e.img', '{{ e.iOnly }}') + '</span>')
     return b
@@ -1577,7 +1587,7 @@ PADMIN_CSS = ('.ar.ar_pf{grid-template-columns:minmax(0,1fr) 150px 0}\n.ar_pf .a
 
 PAGES = {
     # name: route dir, board, options
-    'About': dict(dir='about', board='About', markup=about_markup, engine=about_engine, css=IMG_CSS + '.ex_i{position:relative;overflow:hidden}'),
+    'About': dict(dir='about', board='About', markup=about_markup, engine=about_engine, jsx=about_jsx, css=IMG_CSS + '.ex_i{position:relative;overflow:hidden}'),
     # hand-built since Nov 2026 (path to partnership); do not re-port
     # 'Pathway': dict(dir='how-it-works', board='Pathway'),
     'Talk': dict(dir='talk', board='Talk', markup=talk_markup, engine=talk_engine, engine_imports="import { QUALIFIER } from '@/lib/qualifier'\n", jsx=qualifier_jsx),

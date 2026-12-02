@@ -1,0 +1,14 @@
+/* About: the wide shot */
+.sg_ab{height:560vh}
+@media (max-width:860px){.sg_ab{height:500vh}}
+.sg_ab .sg_fdnote.sg_step b{display:block;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-.01em;color:var(--paper,#E8E4DA)}
+.sg_ab .sg_wall.sg_abus{fill:rgba(232,228,218,.2);stroke:rgba(232,228,218,.7)}
+.sg_ab .sg_wall.in.sg_abus{fill:rgba(232,228,218,.08);stroke:rgba(232,228,218,.35)}
+.sg_ab .sg_floor.sg_abus{fill:rgba(232,228,218,.1)}
+.sg_abtie{stroke:var(--paper,#E8E4DA);stroke-width:1;stroke-dasharray:2 4;opacity:.7;animation:sg_on .6s both}
+.sg_abown line{stroke:var(--paper,#E8E4DA);stroke-width:1;opacity:.55;stroke-dasharray:100}
+.sg_abring{fill:rgba(232,228,218,.05);stroke:var(--paper,#E8E4DA);stroke-width:1.6}
+.sg_abmore{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper,#E8E4DA);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.sg_ablinks{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.sg_ablinks a{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper,#E8E4DA);text-decoration:none;border-bottom:1px solid rgba(232,228,218,.4)}
+@media (max-width:860px){.sg_ab .sg_fdnote.sg_step b{font-size:20px}}

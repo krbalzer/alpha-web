@@ -4,6 +4,7 @@ import React from 'react'
 import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { AboutEngine } from './engine'
+import { Network } from './Network'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -12,24 +13,8 @@ export default function AboutView(props: any) {
   return (
     <div className="pg-about">
 
-<Nav></Nav>
-<section className="ab_h">
-<div className="wrap">
-<p className="eyebrow">About Alpha</p>
-<h1 className="display">Aesthetics<br />is growing up.</h1>
-<div className="ab_sub"><p className="lead">Your practice keeps its name. We bring the capital, the back office and the training.</p><p className="lede">The industry is consolidating. Alpha gives founders the muscle that consolidation brings (capital, buying power, a team behind every function) without asking them to give up the practice they built.</p></div>
-</div>
-</section>
-
-<section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
-<div className="wrap">
-<div className="pill3">
-<div className="p3"><span className="k">01 / The model</span><h3>Keep your<br />brand</h3><p>Every partner keeps its name, its team and its clinical judgment. Alpha unites independent practices into one entity, not one look.</p></div>
-<div className="p3"><span className="k">02 / The muscle</span><h3>Share the<br />back office</h3><p>Operations, finance, HR, IT, marketing and integrations, run by people who only do aesthetics. Volume pricing across the network.</p></div>
-<div className="p3"><span className="k">03 / The upside</span><h3>Own a piece<br />of all of it</h3><p>Partners take cash up front and become owners in Alpha. Your single stock becomes a stake in the whole fund.</p></div>
-</div>
-</div>
-</section>
+<div className="dh_dark"><Nav dark></Nav></div>
+{props.net ? <Network count={props.net.count} depts={props.net.depts} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}
 
 <section className="who dark">
 <div className="wrap">

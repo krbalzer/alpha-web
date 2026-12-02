@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getExecs, getNewswire } from '@/lib/pages'
+import { getAboutNet, getExecs, getNewswire } from '@/lib/pages'
 import AboutView from './AboutView'
 
 export const revalidate = 300
@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: 'About', description: 'Independent pr
 export default async function Page() {
   // timeline rows link to their own release, matched by publish date
   const releases = Object.fromEntries((await getNewswire()).map((r) => [r.date, r.href]))
-  return <AboutView execs={await getExecs()} releases={releases} />
+  return <AboutView execs={await getExecs()} releases={releases} net={await getAboutNet()} />
 }

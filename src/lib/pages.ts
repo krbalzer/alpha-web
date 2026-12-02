@@ -218,6 +218,14 @@ const pad3 = (n?: number | null) => String(n ?? 0).padStart(3, '0')
 const monthYear = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 const ORIGIN: Record<string, string> = { 'de-novo': 'De novo', 'tuck-in': 'Joined' }
 
+/** About's wide shot: how many partner practices to raise, and the back office floors (the six departments the About copy names, in that order). */
+const BACK_OFFICE = ['operations', 'finance', 'hr', 'it', 'marketing', 'integrations']
+export const getAboutNet = cache(async () => {
+  const [{ brands }, { depts }] = await Promise.all([getNetworkAll(), getTeamAll()])
+  const D = BACK_OFFICE.map((k) => depts.find((d) => d.slug === k)).filter((d): d is NonNullable<typeof d> => !!d)
+  return { count: brands.length, depts: D.map((d) => ({ slug: d.slug, name: d.name, line: lineOf(d), href: `/team/${d.slug}` })) }
+})
+
 export const getNetworkAll = cache(async () => {
   const p = await db()
   const [b, l, f] = await Promise.all([

@@ -498,7 +498,7 @@
 
 /* ===== Signature as the page hero (Finance first): H1, the team, one proof number ===== */
 .dh_dark{position:relative;z-index:5}
-.dh_dark .b_top,.pg-dept .b_top.dark_top{background:var(--map,#151513)} /* same as the scene, so nav and hero read as one */
+.dh_dark .b_top,.pg-dept .b_top.dark_top,.pg-about .b_top.dark_top{background:var(--map,#151513)} /* same as the scene, so nav and hero read as one */
 .sg.is-hero{margin-top:-92px} /* the scene runs up under the nav, so the first frame is the whole screen */
 .sg.is-hero .sg_flfg{padding-top:calc(92px + clamp(24px,6vh,90px))}
 .sg_h1{font-size:clamp(56px,6.6vw,120px);line-height:.88;letter-spacing:-.025em}
@@ -525,23 +525,23 @@
 .sg.is-hero .sg_flnow,.sg.is-hero .sg_flend,.sg.is-hero .sg_lede{max-width:27rem} /* only the H1 runs wide */
 
 /* the H1 outranks the page's .h2 sizing */
-.pg-dept .sg .sg_h.sg_h1{font-size:clamp(56px,6vw,112px);line-height:.86;letter-spacing:-.01em;margin:0 0 clamp(18px,2vw,28px)}
-.pg-dept .sg.is-hero .sg_flcopy{max-width:min(54rem,64vw)}
+:is(.pg-dept,.pg-about) .sg .sg_h.sg_h1{font-size:clamp(56px,6vw,112px);line-height:.86;letter-spacing:-.01em;margin:0 0 clamp(18px,2vw,28px)}
+:is(.pg-dept,.pg-about) .sg.is-hero .sg_flcopy{max-width:min(54rem,64vw)}
 .pg-dept .dh .dh_t{font-size:clamp(64px,7.6vw,140px)}
-@media (max-width:860px){.pg-dept .sg .sg_h.sg_h1{font-size:52px}.pg-dept .dh .dh_t{font-size:56px}}
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg .sg_h.sg_h1{font-size:52px}.pg-dept .dh .dh_t{font-size:56px}}
 
 /* Hero, first frame only: the big H1 and the intro. As soon as the story starts, the H1 settles to section size
  * and the intro gives way to the card, so nothing gets pushed down the screen. */
-.pg-dept .sg.is-hero .sg_h.sg_h1{transition:font-size .6s var(--ease,cubic-bezier(.22,.66,.16,1)),margin .6s var(--ease,cubic-bezier(.22,.66,.16,1))}
-.pg-dept .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:clamp(30px,2.95vw,42px);margin-bottom:16px}
+:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{transition:font-size .6s var(--ease,cubic-bezier(.22,.66,.16,1)),margin .6s var(--ease,cubic-bezier(.22,.66,.16,1))}
+:is(.pg-dept,.pg-about) .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:clamp(30px,2.95vw,42px);margin-bottom:16px}
 .sg.is-hero:not(.is-lead) .sg_lede{display:none}
 .sg.is-hero.is-lead .sg_flnow,.sg.is-hero.is-lead .sg_icnote{display:none}
-@media (max-width:860px){.pg-dept .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:30px}}
-@media (prefers-reduced-motion:reduce){.pg-dept .sg.is-hero .sg_h.sg_h1{transition:none}}
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{transition:none}}
 /* The H1's width is set in em, so it shrinks with the type and the line breaks never change between the two sizes */
-.pg-dept .sg.is-hero .sg_flcopy{max-width:none}
-.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:10.4em}
-@media (max-width:860px){.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:5.2em}}
+:is(.pg-dept,.pg-about) .sg.is-hero .sg_flcopy{max-width:none}
+:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:10.4em}
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:5.2em}}
 
 /* New Partnerships: selling in */
 .sg_nppt{fill:#24231F;stroke:rgba(232,228,218,.14);stroke-width:.6;transition:fill .8s,stroke .8s}
@@ -563,7 +563,7 @@
 .sg_npflow.is-back{stroke-width:1.4;opacity:.7;animation-direction:reverse;animation-duration:3s}
 @keyframes sg_npf{to{stroke-dashoffset:-100}}
 @media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}
-@media (max-width:860px){.pg-dept .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */
 .sg.is-hero .sg_flq{max-width:27rem}
 
 /* Heroes in the split scenes (Integrations, IT): the H1 sits in their copy column */
