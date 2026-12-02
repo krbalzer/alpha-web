@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
+import { JoiningNetwork, SwitchedOn } from './HeroScenes'
 import { C, L_SHAPE, NEIGHBORS, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /**
@@ -29,8 +30,9 @@ const heroCls = (hero: SigHero | undefined, p: number) => (hero ? ' is-hero' + (
 
 export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
   if (slug === 'operations') return <OpsNetwork hero={hero} />
-  if (slug === 'integrations') return <IntegrationChannel hero={hero} />
-  if (slug === 'it') return <Switchover hero={hero} />
+  // IT and Integrations open on a building scene like the rest; their board and channel follow as the "how it works" section
+  if (slug === 'integrations') return hero ? <><JoiningNetwork hero={hero} /><IntegrationChannel /></> : <IntegrationChannel />
+  if (slug === 'it') return hero ? <><SwitchedOn hero={hero} /><Switchover /></> : <Switchover />
   if (slug === 'marketing') return <OnTheMap hero={hero} />
   if (slug === 'finance') return <Flashlights hero={hero} />
   if (slug === 'hr') return <Foundation hero={hero} />
