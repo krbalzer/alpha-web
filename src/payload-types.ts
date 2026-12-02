@@ -1367,8 +1367,17 @@ export interface Resource {
   format?: ('Guide' | 'Template' | 'Calculator' | 'Checklist' | 'Video') | null;
   gated?: boolean | null;
   summary?: string | null;
+  category?: ('M&A' | 'Marketing' | 'Growth' | 'Operations') | null;
+  /**
+   * Shown on the card, e.g. eBook, Template, Webinar.
+   */
+  kind?: string | null;
   cover?: (number | null) | Media;
   file?: (number | null) | Media;
+  link?: string | null;
+  value?: string | null;
+  order?: number | null;
+  featured?: boolean | null;
   /**
    * Off hides it everywhere on the site.
    */

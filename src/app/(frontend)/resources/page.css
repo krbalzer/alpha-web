@@ -531,3 +531,5 @@
 
 
 
+.pg-resources .rs_feat_v{position:relative;overflow:hidden}
+.pg-resources .rs_feat_v .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}

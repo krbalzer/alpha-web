@@ -37,6 +37,7 @@ export async function POST(req: Request) {
   })
   // Link to the admin on the host that took the lead (vercel.app now, partnerwithalpha.com after the move)
   const c = leadCard(new URL(req.url).origin, { id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers })
-  await slack('site', c.text, c.blocks)
+  // owners go to #alpha-site for screening; everything else (press, vendors, careers…) goes to Integrations (Liz and Katie)
+  await slack(kind === 'partner' ? 'site' : 'other', c.text, c.blocks)
   return Response.json({ ok: true })
 }

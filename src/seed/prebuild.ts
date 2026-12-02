@@ -64,6 +64,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // Alpha University training log, loaded once; Katie owns it in the CMS after that
   const { seedTraining } = await import('./training')
   await seedTraining(p, { covers: blobOk }).catch((e) => console.warn('training: seed skipped', e))
+  // the old site's Goodies, ported once each; files copied into our media
+  const { importResources } = await import('./resources')
+  await importResources(p, { files: blobOk }).catch((e) => console.warn('resources: port skipped', e))
   const { placeMedia } = await import('./place-media')
   if (blobOk) await placeMedia(p)
   else console.warn('media: placements skipped, Blob token cannot write')

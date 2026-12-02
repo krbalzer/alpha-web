@@ -28,6 +28,7 @@ import * as migration_20261202_190000_lead_screening from './20261202_190000_lea
 import * as migration_20261202_200000_team_portrait from './20261202_200000_team_portrait';
 import * as migration_20261202_210000_team_line from './20261202_210000_team_line';
 import * as migration_20261202_220000_team_yearbook from './20261202_220000_team_yearbook';
+import * as migration_20261202_230000_resources_port from './20261202_230000_resources_port';
 
 export const migrations = [
   {
@@ -179,5 +180,10 @@ export const migrations = [
     up: migration_20261202_220000_team_yearbook.up,
     down: migration_20261202_220000_team_yearbook.down,
     name: '20261202_220000_team_yearbook'
+  },
+  {
+    up: migration_20261202_230000_resources_port.up,
+    down: migration_20261202_230000_resources_port.down,
+    name: '20261202_230000_resources_port'
   },
 ];

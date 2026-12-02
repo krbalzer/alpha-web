@@ -345,6 +345,32 @@ def profile_engine(e):
     return e
 
 
+def resources_engine(e):
+    """Resources run from the CMS (the old site's Goodies, ported Dec 2026); the board list stays as the fallback."""
+    e = rep(e, "  data() {\n    return [", "  data() {\n    if (this.props.items && this.props.items.length) return this.props.items;\n    return [")
+    e = rep(e, "const R = this.data(), s = this.state || {}, f = s.f || 'All', set = (o) => this.setState(o);",
+            "const all = this.data(), R = all.filter((r) => !r.feat), feat = all.find((r) => r.feat) || null, s = this.state || {}, f = s.f || 'All', set = (o) => this.setState(o);\n"
+            "    if (s.ok == null && typeof window !== 'undefined') { try { if (localStorage.getItem('alpha_goods')) setTimeout(() => set({ ok: true })); } catch (e) {} } // one unlock per browser\n"
+            "    const open = (h) => { if (h) window.open(h, '_blank', 'noopener'); };")
+    e = rep(e, "cta: s.ok ? 'Download' : 'Get it', go: () => { if (!s.ok) set({ gate: r.t }); } })),",
+            "cta: !r.href ? 'Ask us' : s.ok ? (r.fmt === 'PDF' ? 'Download' : 'Open') : 'Get it', go: () => { if (!r.href) { window.location.href = '/talk'; return; } if (!s.ok) set({ gate: r.t, next: r.href }); else open(r.href); } })),\n"
+            "      feat: feat ? { kind: feat.type, t: feat.t, d: feat.d, img: feat.img || '', go: () => { if (!s.ok) set({ gate: feat.t, next: feat.href }); else open(feat.href); } } : null, hasFeat: !!feat,")
+    e = rep(e, "unlock: () => set({ ok: true, gate: null })",
+            "unlock: () => { try { localStorage.setItem('alpha_goods', '1'); } catch (e) {} open(s.next); set({ ok: true, gate: null, next: null }); }")
+    return e
+
+
+def resources_jsx(j):
+    a, b = j.find('<div className="rs_feat">'), j.find('<div className="split_head"')
+    if 0 <= a < b:
+        j = j[:a] + ('{v.hasFeat ? (<div className="rs_feat">\n<div className="rs_feat_v ph" style={{"color": "rgba(232,228,218,.6)"} as React.CSSProperties}>{v.feat.img ? <img className="ph_img" src={v.feat.img} alt="" loading="lazy" /> : null}</div>\n<div>\n'
+                     '<span className="k" style={{"color": "#9B978E"} as React.CSSProperties}>{v.feat.kind}</span>\n<h2>{v.feat.t}</h2>\n<p>{v.feat.d}</p>\n'
+                     '<button className="btn" onClick={v.feat.go} style={{"color": "#E8E4DA"} as React.CSSProperties}>Start the course</button>\n</div>\n</div>) : null}\n') + j[b:]
+    j = j.replace("<p>One form, every resource. We&#39;ll email the link too.</p>", "<p>One form unlocks every resource on this page.</p>", 1)
+    j = j.replace('<p className="ph" style={{"color": "#5C5952", "margin": "18px 0 0"} as React.CSSProperties}>Routes to GHL / alphacrm.io · Owner-tagged leads alert New Partnerships</p>', '', 1)
+    return j
+
+
 def about_jsx(j):
     """About opens on the wide shot (Dec 2026): the network scene carries the H1 and the three pillars, so the text hero and pillar cards go."""
     j = j.replace("import { AboutEngine } from './engine'", "import { AboutEngine } from './engine'\nimport { Network } from './Network'", 1)
@@ -1591,7 +1617,7 @@ PAGES = {
     # hand-built since Nov 2026 (path to partnership); do not re-port
     # 'Pathway': dict(dir='how-it-works', board='Pathway'),
     'Talk': dict(dir='talk', board='Talk', markup=talk_markup, engine=talk_engine, engine_imports="import { QUALIFIER } from '@/lib/qualifier'\n", jsx=qualifier_jsx),
-    'Resources': dict(dir='resources', board='Resources'),
+    'Resources': dict(dir='resources', board='Resources', engine=resources_engine, jsx=resources_jsx, css=IMG_CSS + '.rs_feat_v{position:relative;overflow:hidden}'),
     # 'Landing': campaign template, ported when the first campaign exists
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),

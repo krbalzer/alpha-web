@@ -21,10 +21,15 @@ export default function ResourcesView(props: any) {
 </section>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
-<div className="rs_feat">
-<div className="rs_feat_v ph" style={{"color": "rgba(232,228,218,.6)"} as React.CSSProperties}>Course trailer</div>
-<div><span className="k" style={{"color": "#9B978E"} as React.CSSProperties}>8-course masterclass</span><h2>Med Spa M&amp;A Blueprint</h2><p>A detailed picture of what to expect from the process of partnership, from first call to integration.</p><a className="btn" href="#landing" style={{"color": "#E8E4DA"} as React.CSSProperties}>Start the course</a></div>
+{v.hasFeat ? (<div className="rs_feat">
+<div className="rs_feat_v ph" style={{"color": "rgba(232,228,218,.6)"} as React.CSSProperties}>{v.feat.img ? <img className="ph_img" src={v.feat.img} alt="" loading="lazy" /> : null}</div>
+<div>
+<span className="k" style={{"color": "#9B978E"} as React.CSSProperties}>{v.feat.kind}</span>
+<h2>{v.feat.t}</h2>
+<p>{v.feat.d}</p>
+<button className="btn" onClick={v.feat.go} style={{"color": "#E8E4DA"} as React.CSSProperties}>Start the course</button>
 </div>
+</div>) : null}
 <div className="split_head" style={{"marginBottom": "14px"} as React.CSSProperties}><div className="chiprow">{(v.tabs || []).map((t: any, t_i: number) => (<React.Fragment key={t_i}><button className={t.cls} onClick={t.go}>{t.t}<span>{t.n}</span></button></React.Fragment>))}</div>{v.unlocked ? (<><div className="ok_bar"><i></i>Unlocked for {v.who}</div></>) : null}</div>
 <div className="rs_grid">
 {(v.items || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}>
@@ -35,10 +40,10 @@ export default function ResourcesView(props: any) {
 </section>
 {v.gateOpen ? (<>
 <div className="gate_bg" onClick={v.closeGate}><div className="gate" role="dialog" aria-modal="true" aria-label="Unlock resources" onClick={v.stop}>
-<span className="k">Unlock everything</span><h3>{v.gateTitle}</h3><p>One form, every resource. We&#39;ll email the link too.</p>
+<span className="k">Unlock everything</span><h3>{v.gateTitle}</h3><p>One form unlocks every resource on this page.</p>
 <div className="fields"><div className="field"><label htmlFor="g-n">Name</label><input id="g-n" type="text" autoComplete="name" value={v.gName} onInput={v.onName} /></div><div className="field"><label htmlFor="g-p">Practice</label><input id="g-p" type="text" autoComplete="organization" /></div><div className="field" style={{"gridColumn": "1 / -1"} as React.CSSProperties}><label htmlFor="g-e">Work email</label><input id="g-e" type="email" autoComplete="email" /></div></div>
 <div className="gate_nav"><button className="lnk k" onClick={v.closeGate}>Not now</button><button className="btn btn-fill" onClick={v.unlock}>Unlock and download</button></div>
-<p className="ph" style={{"color": "#5C5952", "margin": "18px 0 0"} as React.CSSProperties}>Routes to GHL / alphacrm.io · Owner-tagged leads alert New Partnerships</p>
+
 </div></div>
 </>) : null}
 

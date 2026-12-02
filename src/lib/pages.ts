@@ -632,3 +632,24 @@ export const getEpisodePage = cache(async (showSlug: string, slug: string) => {
     shows: shuffle6(shows.filter((x) => x.slug !== showSlug)).map((x) => showCard(x, count(x.slug))),
   }
 })
+
+/* ---------------- Resources (the goods) ---------------- */
+const RES_CATS = ['M&A', 'Marketing', 'Growth', 'Operations']
+/** What the card says it opens: a PDF, a Google Doc or Sheet, a video, a course page, or nothing yet (then the card asks them to talk to us). */
+const fmtOf = (file: string, link: string) => {
+  if (file) return 'PDF'
+  if (/docs\.google\.com\/spreadsheets/.test(link)) return 'Google Sheet'
+  if (/docs\.google\.com\/document/.test(link)) return 'Google Doc'
+  if (/vimeo\.com|youtube\.com|youtu\.be/.test(link)) return 'Video'
+  return link ? 'Course' : 'On request'
+}
+export const getResources = cache(async () => {
+  const p = await db()
+  const r = await p.find({ collection: 'resources', where: LIVE, sort: 'order', limit: 200, depth: 1 })
+  return (r.docs as import('@/payload-types').Resource[])
+    .sort((a, b) => RES_CATS.indexOf(a.category || '') - RES_CATS.indexOf(b.category || '') || (a.order ?? 99) - (b.order ?? 99))
+    .map((x) => {
+      const file = url(x.file) || '', link = (x.link || '').trim()
+      return { cat: x.category || 'Growth', t: x.title, type: x.kind || x.format || '', fmt: fmtOf(file, link), d: x.summary || '', href: file || link, feat: !!x.featured, img: url(x.cover, 'card') || '' }
+    })
+})
