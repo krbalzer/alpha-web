@@ -221,6 +221,24 @@ SIG_LINE = '<Signature slug={v.d.slug} />\n'
 DEPT_MARKS = ['HERO', 'RECURRING MODULE: ALPHA TIMELINE', 'WHAT COMES OFF YOUR PLATE', 'WHAT WE RUN', 'FIRST 90 DAYS', 'EVERY BRAND, WHERE IT STANDS', 'THE TEAM', 'FAQ', 'OTHER TEAMS', 'QUALIFIER (shared with home)']
 
 
+DEPT_V2_CSS = '''
+/* ===== Dept v2 (Dec 2026): dark nav, bigger H1, dark plate with mono rows, team padding, five across ===== */
+.dh_t{font-size:clamp(56px,7vw,128px)}
+.plate_sec{background:var(--map,#151513);color:var(--paper,#E8E4DA)}
+.plate_sec .plate{border-top-color:var(--line-d,rgba(232,228,218,.14))}
+.plate_sec .plate_h span{color:var(--muted-d,#9B978E)}
+.plate_sec .plate_h span+span,.plate_sec .plate_r b{border-left-color:var(--line-d,rgba(232,228,218,.14))}
+.plate_sec .plate_r{border-bottom-color:var(--line-d,rgba(232,228,218,.14))}
+.plate_sec .plate_r s,.plate_sec .plate_r b{font-family:var(--mono);font-weight:400;font-size:13px;line-height:1.5;letter-spacing:.01em}
+.plate_sec .plate_r s{color:var(--muted-d,#9B978E);text-decoration-color:rgba(232,228,218,.5)}
+.plate_sec .plate_r b{color:var(--paper,#E8E4DA)}
+.plate_sec .plate_p{color:var(--muted-d,#9B978E)}
+#team{padding-top:clamp(90px,10vw,150px)}
+.team4{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:860px){.team4{grid-template-columns:1fr 1fr}.plate_sec .plate_r s,.plate_sec .plate_r b{font-size:12px}}
+'''
+
+
 def dept_flow_jsx(j):
     """Reorders the department page and folds "What we run" into the team. Signature heroes replace the text hero."""
     if 'v.heroSig ?' in j:
@@ -241,7 +259,9 @@ def dept_flow_jsx(j):
     order = ('{v.heroSig ? (<><Signature slug={v.d.slug} hero={v.hero} /></>) : (<>' + hero + SIG_LINE + '</>)}\n'
              + blk['WHAT COMES OFF YOUR PLATE'] + blk['RECURRING MODULE: ALPHA TIMELINE'] + blk['FIRST 90 DAYS']
              + team + blk['EVERY BRAND, WHERE IT STANDS'] + blk['FAQ'] + blk['OTHER TEAMS'])
-    head = head.replace('<Nav></Nav>', '<div className={v.heroSig ? "dh_dark" : ""}><Nav dark={!!v.heroSig}></Nav></div>', 1)
+    head = head.replace('<Nav></Nav>', '<div className={v.heroSig ? "dh_dark" : ""}><Nav dark></Nav></div>', 1)
+    plate = blk['WHAT COMES OFF YOUR PLATE']
+    order = order.replace(plate, plate.replace('<section className="sec">', '<section className="sec plate_sec">', 1), 1)
     return head + order + tail
 
 
@@ -1544,7 +1564,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n'
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'

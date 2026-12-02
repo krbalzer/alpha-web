@@ -368,3 +368,18 @@
 @media (max-width:760px){.pg-dept .dg_r{grid-template-columns:1fr;gap:6px}
 .pg-dept .dg_w{justify-self:start}}
 
+
+/* ===== Dept v2 (Dec 2026): dark nav, bigger H1, dark plate with mono rows, team padding, five across ===== */
+.pg-dept .dh_t{font-size:clamp(56px,7vw,128px)}
+.pg-dept .plate_sec{background:var(--map,#151513);color:var(--paper,#E8E4DA)}
+.pg-dept .plate_sec .plate{border-top-color:var(--line-d,rgba(232,228,218,.14))}
+.pg-dept .plate_sec .plate_h span{color:var(--muted-d,#9B978E)}
+.pg-dept .plate_sec .plate_h span+span,.pg-dept .plate_sec .plate_r b{border-left-color:var(--line-d,rgba(232,228,218,.14))}
+.pg-dept .plate_sec .plate_r{border-bottom-color:var(--line-d,rgba(232,228,218,.14))}
+.pg-dept .plate_sec .plate_r s,.pg-dept .plate_sec .plate_r b{font-family:var(--mono);font-weight:400;font-size:13px;line-height:1.5;letter-spacing:.01em}
+.pg-dept .plate_sec .plate_r s{color:var(--muted-d,#9B978E);text-decoration-color:rgba(232,228,218,.5)}
+.pg-dept .plate_sec .plate_r b{color:var(--paper,#E8E4DA)}
+.pg-dept .plate_sec .plate_p{color:var(--muted-d,#9B978E)}
+.pg-dept #team{padding-top:clamp(90px,10vw,150px)}
+.pg-dept .team4{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:860px){.pg-dept .team4{grid-template-columns:1fr 1fr}.pg-dept .plate_sec .plate_r s,.pg-dept .plate_sec .plate_r b{font-size:12px}}

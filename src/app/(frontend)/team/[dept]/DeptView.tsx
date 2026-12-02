@@ -13,7 +13,7 @@ export default function DeptView(props: any) {
   return (
     <div className="pg-dept">
 
-<div className={v.heroSig ? "dh_dark" : ""}><Nav dark={!!v.heroSig}></Nav></div>
+<div className={v.heroSig ? "dh_dark" : ""}><Nav dark></Nav></div>
 
 {v.heroSig ? (<><Signature slug={v.d.slug} hero={v.hero} /></>) : (<>{/* ============ HERO ============ */}
 <section className="dh">
@@ -33,7 +33,7 @@ export default function DeptView(props: any) {
 <Signature slug={v.d.slug} />
 </>)}
 {/* ============ WHAT COMES OFF YOUR PLATE ============ */}{v.hasPlate ? (<>
-<section className="sec">
+<section className="sec plate_sec">
 <div className="wrap">
 <h2 className="display h2" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties}>{v.d.plateH1}<br />{v.d.plateH2}</h2>{v.d.plateP ? (<><p className="body plate_p">{v.d.plateP}</p></>) : null}
 <div className="plate">
