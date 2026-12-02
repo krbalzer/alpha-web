@@ -574,7 +574,8 @@
 .sg.is-hero.is-lead .sg_fdnote{display:none} /* HR's card, held back on the first frame like the others */
 /* HR hero: on the first frame the building steps back and right, clear of the H1; it settles in as the steps begin */
 @media (min-width:861px){
-.sg_fd0.is-hero .sg_bg>*{transition:translate .9s var(--ease,cubic-bezier(.22,.66,.16,1)),scale .9s var(--ease,cubic-bezier(.22,.66,.16,1))}
-.sg_fd0.is-hero.is-lead .sg_bg>*{translate:12vw 16vh;scale:.86}
+.sg_fd0.is-hero .sg_bg>.sg_svg{transition:translate .9s var(--ease,cubic-bezier(.22,.66,.16,1)),scale .9s var(--ease,cubic-bezier(.22,.66,.16,1))}
+.sg_fd0.is-hero.is-lead .sg_bg>.sg_svg{translate:12vw 16vh;scale:.86}
 }
-@media (prefers-reduced-motion:reduce){.sg_fd0.is-hero .sg_bg>*{transition:none}}
+@media (prefers-reduced-motion:reduce){.sg_fd0.is-hero .sg_bg>.sg_svg{transition:none}}
+.sg.is-hero .sg_fdnote{max-width:27rem} /* HR's card keeps the same column as the others */
