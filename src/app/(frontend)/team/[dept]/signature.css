@@ -461,3 +461,37 @@
 .sg_mkp.is-back .sg_mkhalo{display:inline}
 .sg_mkp.is-past .sg_mkdot,.sg_mkp.is-lapsed .sg_mkdot{fill:#8A867E}
 .sg_mkgrid{transition:stroke .8s}.sg_mkgrid.is-pull{stroke:rgba(232,228,218,.2)}
+
+/* ===== Pinned scenes (Ops, Finance, HR, Marketing): one behavior =====
+ * The copy is pinned to the top of the frame, not centered, so the headline never moves; only the card under it changes.
+ * Phones: copy on top, the scene below it, so the mini player (bottom of the screen) never covers the words. */
+.sg_fl,.sg_fd0{height:440vh}
+.sg_bg,.sg_flfg{height:100vh;height:100svh}
+.sg_flfg{align-items:flex-start;padding-top:clamp(110px,17vh,190px)}
+.sg_flnow.sg_step,.sg_fdnote.sg_step{min-height:10.5rem}
+.sg_fl .sg_flnow.sg_step b,.sg_fd0 .sg_fdnote.sg_step b{display:block;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-.01em;color:var(--paper,#E8E4DA)}
+@media (max-width:860px){
+  .sg_fl,.sg_fd0{height:420vh}
+  .sg_flfg{align-items:flex-start;padding-top:clamp(28px,6svh,56px);padding-bottom:0}
+  .sg_flcopy .sg_h{font-size:30px;line-height:1;margin-bottom:0}
+  .sg_flcopy .eyebrow{margin-bottom:10px}
+  .sg_flnow.sg_step,.sg_fdnote.sg_step{min-height:0;margin-top:16px;padding-top:14px}
+  .sg_fl .sg_flnow.sg_step b,.sg_fd0 .sg_fdnote.sg_step b{font-size:20px}
+  .sg_flnow.sg_step p,.sg_fdnote.sg_step p{font-size:14px;margin-top:6px}
+  .sg_flcopy .sg_icnote{display:none}
+  .sg_fl .sg_grad,.sg_fd0 .sg_grad{background:linear-gradient(180deg,var(--map,#151513) 0%,rgba(21,21,19,.94) 34%,rgba(21,21,19,0) 52%,rgba(21,21,19,0) 88%,var(--map,#151513) 100%)}
+  .sg_flend{margin-top:16px}
+}
+@media (max-width:860px){.sg_fl .sg_tag.is-new,.sg_fd0 .sg_ask{display:none}} /* phones: the card above already says it */
+
+/* ===== Phones, the split scenes (Integrations, IT, New Partnerships): copy pinned to the top like the others,
+ * the mock sized to what's left, and room kept for the mini player when a podcast is playing ===== */
+@media (max-width:860px){
+  .sg_icpin,.sg_itpin,.sg_nppin{height:100svh;align-items:flex-start;padding-top:clamp(28px,6svh,56px)}
+  .sg_iccopy .sg_h,.sg_itcopy .sg_h,.sg_npcopy .sg_h{font-size:30px;line-height:1;margin-bottom:0}
+  .sg_win{height:min(64vh,calc(100svh - 250px))}
+  .sg_np .sg_pt{max-height:calc(100svh - 350px);overflow:hidden}
+  body.has-mpp .sg_win{height:calc(100svh - 330px)}
+  body.has-mpp .sg_np .sg_pt{max-height:calc(100svh - 430px)}
+}
+@media (max-width:860px){.sg_fd0 .sg_fdl,.sg_fd0 .sg_fdl.is-new{display:none}}

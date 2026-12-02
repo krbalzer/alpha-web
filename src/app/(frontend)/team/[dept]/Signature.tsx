@@ -24,7 +24,7 @@ export function Signature({ slug }: { slug: string }) {
  * Plain SVG with our own projection (no WebGL, no libraries); it only animates while on screen. */
 
 const TILT = 1.0 // radians from straight down
-const VIEW = { desk: { ox: 820, oy: 380, s: 14 }, phone: { ox: 600, oy: 270, s: 6.6 } } // centre and px per unit, in a 1200 x 700 full-bleed frame
+const VIEW = { desk: { ox: 820, oy: 380, s: 14 }, phone: { ox: 600, oy: 470, s: 6.6 } } // centre and px per unit, in a 1200 x 700 full-bleed frame
 const FIELD: V3 = [12, 11, 19]
 const TEAM_KEYS = ['hr', 'fin', 'it', 'mkt', 'legal', 'uni']
 const TEAM_T: Record<string, string> = { hr: 'HR', fin: 'Finance', it: 'IT', mkt: 'Marketing', legal: 'Compliance', uni: 'University' }
@@ -42,19 +42,10 @@ const STEPS: { room: string; to: string[]; t: string; r: string }[] = [
 ]
 
 function OpsNetwork() {
-  const [on, setOn] = useState(0)
+  const [sec, p] = useScrollProgress(112, 3)
   const [ang, stage] = useTurn(-0.7)
-  const refs = useRef<(HTMLDivElement | null)[]>([])
   const vw = useView(VIEW.desk, VIEW.phone)
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) setOn(Number((e.target as HTMLElement).dataset.i)) })
-    }, { rootMargin: window.matchMedia('(max-width: 860px)').matches ? '-72% 0px -18% 0px' : '-45% 0px -45% 0px' }) // on phones the drawing is pinned on top
-    refs.current.forEach((el) => el && io.observe(el))
-    return () => io.disconnect()
-  }, [])
+  const on = Math.min(STEPS.length - 1, Math.max(0, Math.floor((p / 96) * STEPS.length))) // one step per slice of the scroll
 
   const { P, pts, line } = camera(ang, TILT, vw)
   const faces = solids(camera(ang, TILT, vw))
@@ -67,7 +58,7 @@ function OpsNetwork() {
   const [px, py] = P(rc)
 
   return (
-    <section className="sg sg_ops">
+    <section className="sg sg_fl sg_ops" ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label={s.t + ' ' + s.r}>
             <defs>
@@ -99,22 +90,18 @@ function OpsNetwork() {
         <div className="sg_grad" />
         <p className="mono sg_now"><span>{String(on + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}</span><span>{s.t}</span></p>
       </div></div>
-      <div className="wrap sg_fg">
-        <div className="sg_copy">
+      <div className="sg_flfg"><div className="wrap">
+        <div className="sg_flcopy">
           <p className="eyebrow">Working with Operations</p>
           <h2 className="display h2 sg_h">The nervous system of your practice.</h2>
           <p className="sg_lede">Ops connects your practice to everything Alpha has. When something comes up, it reaches the right team. When the numbers move, we bring it to you first.</p>
-          <div className="sg_steps">
-            {STEPS.map((x, i) => (
-              <div key={i} data-i={i} ref={(el) => { refs.current[i] = el }} className={'sg_step' + (i === on ? ' is-on' : '')}>
-                <span className="mono sg_n">{String(i + 1).padStart(2, '0')}</span>
-                <b>{x.t}</b>
-                <p>{x.r}</p>
-              </div>
-            ))}
+          <div className="sg_flnow sg_step is-on" key={on}>
+            <span className="mono sg_n">{String(on + 1).padStart(2, '0')}</span>
+            <b>{s.t}</b>
+            <p>{s.r}</p>
           </div>
         </div>
-      </div>
+      </div></div>
     </section>
   )
 }
@@ -414,7 +401,7 @@ const ease3 = (k: number) => k * k * (3 - 2 * k)
 
 function OnTheMap() {
   const [sec, p] = useScrollProgress(112, 3)
-  const vw = useView({ ox: 830, oy: 360, s: 9.5 }, { ox: 600, oy: 250, s: 5.2 })
+  const vw = useView({ ox: 830, oy: 360, s: 9.5 }, { ox: 600, oy: 470, s: 5.2 })
   const [ang, stage] = useTurn(-0.6)
   const ci = Math.max(0, MK_BEATS.filter((b) => p >= b.at).length - 1), cur = MK_BEATS[ci]
   const lvl = MK_ORDER.indexOf(cur.mode), brand = lvl >= 1
@@ -574,7 +561,7 @@ const FL_N = FL_BEATS.length - 1
 
 function Flashlights() {
   const [sec, p] = useScrollProgress(112, 3)
-  const vw = useView({ ox: 810, oy: 430, s: 14 }, { ox: 600, oy: 290, s: 6.8 })
+  const vw = useView({ ox: 810, oy: 430, s: 14 }, { ox: 600, oy: 480, s: 6.8 })
   const [ang, stage] = useTurn(-0.55)
   const cam = camera(ang, 0.95, vw)
   const faces = solids(cam)
@@ -664,7 +651,7 @@ const FD_AT = [0, 9, 18, 27, 36, 45, 54, 63, 72, 82, 93] // the team, one need e
 
 function Foundation() {
   const [sec, p] = useScrollProgress(112, 3)
-  const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 210, s: 6.6 })
+  const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 420, s: 6.6 })
   const [ang, stage] = useTurn(-0.5, 0.00007)
   const cam = camera(ang, 1.12, vw)
   const step = FD_AT.filter((b) => p >= b).length - 1 // 0 team, 1..n needs, n+1 running, n+2 quote
