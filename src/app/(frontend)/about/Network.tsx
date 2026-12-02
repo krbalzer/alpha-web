@@ -7,7 +7,7 @@ import './network.css'
 /* ---------- About: the wide shot ----------
  * Every department page zooms into one floor of one practice. This pulls back:
  * your practice, then the network rising around it, then the shared back office under all of it
- * (one floor per department), then a line from every practice up into one ring: owners of the whole.
+ * (one floor per department), then every practice lights up, tied to its neighbours: owners of the whole.
  * Copy is the About page's own three pillars and each department's line, verbatim. */
 
 export type NetDept = { slug: string; name: string; line: string; href: string }
@@ -95,29 +95,32 @@ export function Network({ count, depts, h1, lede }: { count: number; depts: NetD
   }
   fl.sort((a, b) => a.d - b.d)
 
+  const lit = owners ? ' is-lit' : ''
   // partner practices rise out of the ground, each its own shape
   L.forEach((b) => {
     const h = b.h * rise(b.k)
     if (h < 0.05) return
-    box(b.x, b.y, b.x + b.w, b.y + b.d, 0, h, 'sg_blk sg_abp', 'p' + b.k)
+    box(b.x, b.y, b.x + b.w, b.y + b.d, 0, h, 'sg_blk sg_abp' + lit, 'p' + b.k)
     const t: V3[] = [[b.x, b.y, h], [b.x + b.w, b.y, h], [b.x + b.w, b.y + b.d, h], [b.x, b.y + b.d, h]]
-    extra.push({ d: cam.depth(t) + 0.01, pts: cam.pts(t), cls: 'sg_blk top sg_abp', k: 'pt' + b.k })
+    extra.push({ d: cam.depth(t) + 0.01, pts: cam.pts(t), cls: 'sg_blk top sg_abp' + lit, k: 'pt' + b.k })
     if (b.wing) {
       const g = b.wing, wh = g.h * rise(b.k), wx = g.side ? b.x + b.w : b.x - g.w * 0.6, wy = b.y + (b.d - g.d) / 2
       if (wh > 0.05) {
-        box(wx, wy, wx + g.w * 0.6, wy + g.d, 0, wh, 'sg_blk sg_abp', 'w' + b.k)
+        box(wx, wy, wx + g.w * 0.6, wy + g.d, 0, wh, 'sg_blk sg_abp' + lit, 'w' + b.k)
         const u: V3[] = [[wx, wy, wh], [wx + g.w * 0.6, wy, wh], [wx + g.w * 0.6, wy + g.d, wh], [wx, wy + g.d, wh]]
-        extra.push({ d: cam.depth(u) + 0.01, pts: cam.pts(u), cls: 'sg_blk top sg_abp', k: 'wt' + b.k })
+        extra.push({ d: cam.depth(u) + 0.01, pts: cam.pts(u), cls: 'sg_blk top sg_abp' + lit, k: 'wt' + b.k })
       }
     }
   })
   const faces = solids(cam, { neighbors: false, extra })
 
-  // one ring above the whole network: every partner an owner
-  const RZ = 62, RR = Math.max(X1 - X0, Y1 - Y0) * 0.2, RC: V3 = [(X0 + X1) / 2, (Y0 + Y1) / 2, RZ]
-  const ring = Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2; return [RC[0] + Math.cos(a) * RR, RC[1] + Math.sin(a) * RR, RZ] as V3 })
   const ownT = ease((p - 80) / 10)
   const roofs: V3[] = [[12, 11, 4.2], ...L.map((b) => [b.x + b.w / 2, b.y + b.d / 2, b.h] as V3)]
+  // every practice tied to its two nearest, so the network reads as one mesh, not spokes to a centre
+  const links: [number, number][] = []
+  roofs.forEach((r, i) => roofs.map((q, j) => [j, Math.hypot(q[0] - r[0], q[1] - r[1])] as [number, number]).filter(([j]) => j !== i).sort((x, y) => x[1] - y[1]).slice(0, 2)
+    .forEach(([j]) => { if (!links.some(([u, v]) => (u === i && v === j) || (u === j && v === i))) links.push([i, j]) }))
+  const arc = (a: V3, b: V3) => { const lift = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.28; return cam.line(Array.from({ length: 13 }, (_, k) => { const s = k / 12; return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s + Math.sin(Math.PI * s) * lift] as V3 })) }
 
   const near = ([[X1, Y1], [X1, Y0], [X0, Y1], [X0, Y0]] as [number, number][]).reduce((m, c) => (cam.P([c[0], c[1], 0])[1] > cam.P([m[0], m[1], 0])[1] ? c : m)) // the lowest corner on screen
 
@@ -145,12 +148,9 @@ export function Network({ count, depts, h1, lede }: { count: number; depts: NetD
             return <line key={step + '-' + i} className="sg_abtie" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} style={{ animationDelay: `${i * 25}ms` }} />
           }) : null}
           {owners ? (
-            <g className="sg_abown" style={{ opacity: ownT }}>
-              {roofs.map((r, i) => {
-                const a = cam.P(r), t = i ? Math.atan2(r[1] - RC[1], r[0] - RC[0]) : -Math.PI / 2, e = cam.P([RC[0] + Math.cos(t) * RR, RC[1] + Math.sin(t) * RR, RZ]) // straight out to its own point on the ring, so no line crosses
-                return <line key={i} x1={a[0]} y1={a[1]} x2={e[0]} y2={e[1]} pathLength={100} style={{ strokeDashoffset: 100 - ownT * 100 }} />
-              })}
-              <polygon className="sg_abring" points={cam.pts(ring)} />
+            <g className="sg_abown">
+              {links.map(([i, j], k) => <path key={'l' + k} d={arc(roofs[i], roofs[j])} pathLength={100} style={{ strokeDashoffset: 100 - ownT * 100 }} />)}
+              {ownT > 0.95 ? links.map(([i, j], k) => <path key={'q' + k} className="sg_abpulse" d={arc(roofs[i], roofs[j])} pathLength={100} style={{ animationDelay: `${-(k * 0.37) % 3}s` }} />) : null}
             </g>
           ) : null}
           {(!phone && slabOn > 0.5) ? depts.map((x, i) => {
