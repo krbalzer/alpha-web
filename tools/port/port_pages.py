@@ -241,6 +241,8 @@ DEPT_V2_CSS = '''
 
 
 PROFILE_V2_CSS = '''
+.yb_photo{position:relative;overflow:hidden}
+.yb_photo .yb_cap{position:relative;z-index:1}
 /* Profile hero (Dec 2026): a full-length cutout stands on the hero, whole, with no arch; the nav matches the hero */
 .b_top{background:#D3CFC5}
 .ph_cut.is-full{width:100%;height:100%;border-radius:0;overflow:visible}
@@ -1588,7 +1590,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: j.replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: j.replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),

@@ -50,6 +50,12 @@ export const Team: CollectionConfig = {
     { name: 'executive', label: 'Executive team', type: 'checkbox', defaultValue: false, admin: { description: 'Shows on the Leadership row of the network timeline, which starts at Signed LOI.' } },
     img('headshot'),
     { ...img('portrait', 'Full-length cutout'), admin: { description: 'Optional. A full-length photo on the hero background (#D3CFC5) for the profile hero, shown whole. The headshot is used when empty.' } } as never,
+    { name: 'yearbook', label: 'Off the clock (yearbook)', type: 'group', admin: { description: 'The yearbook card on their profile. Shows when there is a quote.' }, fields: [
+      img('photo', 'Yearbook photo'),
+      { type: 'row', fields: [{ name: 'quote', type: 'text' }, { name: 'year', label: 'Class of', type: 'text' }] },
+      { type: 'row', fields: [{ name: 'hometown', type: 'text' }, { name: 'coffee', label: 'Coffee order', type: 'text' }] },
+      { type: 'row', fields: [{ name: 'animal', label: 'Spirit animal', type: 'text' }, { name: 'hobbies', label: 'Off the clock', type: 'text' }] },
+    ] },
     { name: 'line', label: 'One-liner', type: 'text', admin: { description: 'What they do for a partner, in one sentence. Shows under their title on the profile.' } },
     { name: 'askAbout', label: 'Ask me about', type: 'text', admin: { description: 'Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".' } },
     { name: 'bio', type: 'richText' },

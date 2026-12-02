@@ -1089,6 +1089,18 @@ export interface Team {
    */
   line?: string | null;
   /**
+   * The yearbook card on their profile. Shows when there is a quote.
+   */
+  yearbook?: {
+    photo?: (number | null) | Media;
+    quote?: string | null;
+    year?: string | null;
+    hometown?: string | null;
+    coffee?: string | null;
+    animal?: string | null;
+    hobbies?: string | null;
+  };
+  /**
    * Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".
    */
   askAbout?: string | null;

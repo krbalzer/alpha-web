@@ -95,12 +95,19 @@ export const getTeamIndex = cache(async () => {
 /** Departments whose page opens on their signature scene instead of the text hero (all of them, Dec 2026). */
 const HERO_SIG = ['operations', 'integrations', 'it', 'marketing', 'finance', 'hr', 'new-partnerships']
 
+/** Leadership is the executive team (the Executive team box in the CMS), wherever their department sits: CEO, COO, CFO, CHRO, then the rest. */
+const execs = (people: Awaited<ReturnType<typeof getTeamAll>>['people']) => {
+  const rank = (m: { title: string }) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
+  return people.filter((m) => m.executive).sort((a, b) => rank(a) - rank(b))
+}
+const membersOf = (people: Awaited<ReturnType<typeof getTeamAll>>['people'], slug: string) => (slug === 'leadership' ? execs(people) : people.filter((m) => m.dept === slug))
+
 export const getDept = cache(async (slug: string) => {
   const { depts, people } = await getTeamAll()
   const dep = depts.find((d) => d.slug === slug)
-  if (!dep || slug === 'leadership') return null
+  if (!dep) return null
   const x = DEPT_EXTRA[slug] || {}
-  const team = people.filter((m) => m.dept === slug).map((m) => ({ name: m.name, role: m.title, init: m.init, ask: m.ask, img: m.img, href: m.href }))
+  const team = membersOf(people, slug).map((m) => ({ name: m.name, role: m.title, init: m.init, ask: m.ask, img: m.img, href: m.href }))
   return {
     marks: MARKS, depts: bars(depts, people),
     d: { slug, name: dep.name, h1a: dep.name, h1b: x.h1b || '', h1c: x.h1c || '', line: lineOf(dep), intro: html(dep.intro),
@@ -125,7 +132,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
   const { depts, people } = await getTeamAll()
   const dep = depts.find((d) => d.slug === deptSlug)
   if (!dep) return null
-  const members = people.filter((m) => m.dept === deptSlug)
+  const members = membersOf(people, deptSlug)
   const i = members.findIndex((m) => m.slug === person)
   if (i < 0) return null
   const team = members.map((m) => {
@@ -138,7 +145,8 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
       slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA',
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: (r.metrics || []).map((s) => ({ n: s.value || '', l: s.label || '' })),
-      before, work: [], partnerCount: '', attrs: [], quotes, pods: [], yb: null,
+      before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
+      yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote, home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
     }
   })
   const everyone = people.map((m) => ({ first: m.name.split(' ')[0], last: m.name.split(' ').slice(1).join(' '), init: m.init, title: m.title, dept: m.dept || 'lead', img: m.img, href: m.href, slug: m.slug }))
@@ -147,7 +155,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
 
 export const getTeamParams = async () => {
   const { depts, people } = await getTeamAll()
-  return { depts: depts.filter((d) => d.slug !== 'leadership').map((d) => d.slug), people: people.map((m) => ({ dept: m.dept, person: m.slug })) }
+  return { depts: depts.map((d) => d.slug), people: [...people.map((m) => ({ dept: m.dept, person: m.slug })), ...execs(people).filter((m) => m.dept !== 'leadership').map((m) => ({ dept: 'leadership', person: m.slug }))] }
 }
 
 /** About page leadership row: department leads plus Leadership, in CMS order. */

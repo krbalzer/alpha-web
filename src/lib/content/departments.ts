@@ -170,6 +170,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
   },
   leadership: {
+    line: 'A direct line to the top.', // DRAFT until a leadership interview; echoes the timeline line Kevin approved
     span: [33.3, 101],
     phases: [
       'Not involved yet.',

@@ -793,7 +793,7 @@ async function deptPasses(p: Payload) {
  * Leadership row on the network timeline (Dec 1 2026, Kevin): the executive team shows from Signed LOI.
  * They're involved earlier, but the page shows them from the LOI. Flags the four executives once, if nobody is flagged yet.
  */
-const EXECUTIVES = ['John Wheeler', 'Jeff Peel', 'Henry Neely', 'Karin Durham', 'Karin Bond Durham']
+const EXECUTIVES = ['John Wheeler', 'Jeff Peel', 'Henry Neely', 'Karin Durham', 'Karin Bond Durham', 'Andrew Goldfein']
 const LEAD_PHASES = DEPT_EXTRA.leadership.phases!
 async function leadershipPass(p: Payload) {
   const flagged = await p.find({ collection: 'team', where: { executive: { equals: true } }, limit: 1, depth: 0, overrideAccess: true })
@@ -834,7 +834,37 @@ async function loopCounts(p: Payload) {
   p.logger.info('copy: Loop member counts set')
 }
 
+/** Leadership is John, Jeff, Henry, Karin and Andrew (Kevin, Dec 2 2026). Andrew joins the original four once. */
+async function andrewExecutive(p: Payload) {
+  const flagged = (await p.find({ collection: 'team', where: { executive: { equals: true } }, limit: 20, depth: 0, overrideAccess: true })).docs
+  if (flagged.length !== 4 || flagged.some((m) => m.name === 'Andrew Goldfein')) return
+  const a = (await p.find({ collection: 'team', where: { name: { equals: 'Andrew Goldfein' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (a) { await p.update({ collection: 'team', id: a.id, overrideAccess: true, data: { executive: true } as never }); p.logger.info('copy: Andrew Goldfein flagged as an executive') }
+}
+
+/** John Wheeler's profile, from his Team Members entry on the current Webflow site (Dec 2 2026). Once, while his bio is empty. */
+async function johnProfile(p: Payload) {
+  const j = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!j || plain(j.bio).trim()) return
+  await p.update({ collection: 'team', id: j.id, overrideAccess: true, data: {
+    line: 'Partner obsession is his top priority, every day.', // adapted from his bio: "dedicated to partner obsession, making it his top priority and motivation each day"
+    bio: prose([
+      'John Wheeler, the Chief Executive Officer of Alpha, is dedicated to partner obsession, making it his top priority and motivation each day. He focuses on ensuring the business operates smoothly and that partners have the best experience possible. In his role, John meets with each partner monthly for a 360-degree check-in, working to build and maintain Alpha’s vibrant culture.',
+      'John spent seven years as a pastor before co-founding Esthetics Center, Alpha’s first partner. There he helped build a great team, fostered an exceptional patient experience, and cultivated a positive culture.',
+      'He considers leading the team at Alpha Aesthetics Partners one of the greatest honors of his life, and finds it humbling to be at the forefront of such a dedicated and passionate group of partners.',
+    ]),
+    ownsForYou: [{ item: 'A monthly 360-degree check-in with every partner' }, { item: 'The business running smoothly' }, { item: 'The best partner experience possible' }, { item: 'Alpha’s culture' }],
+    metrics: [{ value: '6', label: 'Years of experience' }, { value: 'Monthly', label: '360 check-in with every partner' }, { value: 'No. 1', label: 'Co-founded Alpha’s first partner' }],
+    background: [{ org: 'Esthetics Center', role: 'Co-founder', years: '' }],
+    linkedin: j.linkedin || 'https://www.linkedin.com/in/wheelerjohn/',
+    yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Skiing, the lake, Notre Dame football' },
+  } as never })
+  p.logger.info('copy: John Wheeler profile filled from the current site')
+}
+
 export async function applyCopyPasses(p: Payload) {
+  await andrewExecutive(p).catch((e) => p.logger.warn(`copy: Andrew executive failed (${(e as Error).message})`))
+  await johnProfile(p).catch((e) => p.logger.warn(`copy: John profile failed (${(e as Error).message})`))
   await loopCounts(p).catch((e) => p.logger.warn(`copy: Loop counts failed (${(e as Error).message})`))
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
   await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))
