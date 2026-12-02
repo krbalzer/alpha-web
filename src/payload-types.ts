@@ -1081,6 +1081,10 @@ export interface Team {
   executive?: boolean | null;
   headshot?: (number | null) | Media;
   /**
+   * Optional. A taller 2:3 portrait for the profile hero; the headshot is used when empty.
+   */
+  portrait?: (number | null) | Media;
+  /**
    * Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".
    */
   askAbout?: string | null;

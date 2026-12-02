@@ -31,7 +31,7 @@ export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
   if (slug === 'marketing') return <OnTheMap />
   if (slug === 'finance') return <Flashlights hero={hero} />
   if (slug === 'hr') return <Foundation />
-  if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
+  if (slug === 'new-partnerships') return <><SellingIn /><PartnerFit /><PortalPath /></>
   return null
 }
 
@@ -522,6 +522,97 @@ function OnTheMap() {
             </div>
           )}
           <p className="mono sg_icnote">Example practice. The patients are made up.</p>
+        </div>
+      </div></div>
+    </section>
+  )
+}
+
+/* ---------- New Partnerships: selling in (Andrew Goldfein, Dec 2 2026) ----------
+ * "Selling in, not selling out... bringing as much to Alpha as Alpha brings to you." The practice starts on its own,
+ * inside a ring of partner practices that already work together. Each step of the path lights from its door outward;
+ * partner calls reach across the ring; at close the practice is linked to every partner, and support runs both ways.
+ * Steps and who leads them are from Andrew's call. The practice and the ring are illustrations. */
+
+const NP_RING = 9, NP_R = 34
+const NP_PARTNERS: [number, number, number][] = Array.from({ length: NP_RING }, (_, k) => {
+  const a = (k / NP_RING) * Math.PI * 2 + 0.3
+  return [C[0] + Math.cos(a) * NP_R, C[1] + Math.sin(a) * NP_R, 3 + ((k * 7) % 4)]
+})
+const NP_STEPS = ['Intro call', 'NDA', 'Financials', 'Pro forma call', 'Partner calls', 'Offer and LOI', 'Diligence', 'Contract negotiation', 'Integration planning', 'Close']
+const NP_BEATS: { at: number; lit: number; k: string; t: string; calls?: boolean; joined?: boolean; end?: boolean }[] = [
+  { at: 0, lit: -1, k: 'You’ve likely never done this before.', t: 'Most owners have never sold a business. You won’t be figuring it out alone.' }, // Andrew
+  { at: 11, lit: 1, k: 'A first call, then a mutual NDA.', t: 'You’ll hear from Tyler within a day. Your portal opens right after the intro call.' },
+  { at: 23, lit: 3, k: 'Your numbers, explained.', t: 'Six reports, then Preston builds your pro forma with you, live on the call.' },
+  { at: 35, lit: 4, calls: true, k: 'Meet the people.', t: 'Talk to partners who’ve been through it, and to the Alpha team. Ask them anything.' },
+  { at: 46, lit: 5, calls: true, k: 'An offer, walked through together.', t: 'We go through it on a call. If it works, you sign the letter of intent in your portal.' },
+  { at: 57, lit: 7, k: 'Andrew and Preston take it from here.', t: 'Diligence, then the contract, worked through together until both sides are ready to sign.' },
+  { at: 68, lit: 8, k: 'Meet your next team.', t: 'Before you close, Integrations plans your first weeks with Alpha.' },
+  { at: 79, lit: 9, joined: true, k: 'You’re officially a partner.', t: 'Selling in, not selling out. You bring as much to Alpha as Alpha brings to you.' }, // Andrew
+  { at: 91, lit: 9, joined: true, end: true, k: '', t: '' },
+]
+
+function SellingIn() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const vw = useView({ ox: 840, oy: 360, s: 8.6 }, { ox: 600, oy: 470, s: 4.6 })
+  const [ang, stage] = useTurn(-0.6)
+  const cam = camera(ang, 0.95, vw)
+  const ci = Math.max(0, NP_BEATS.filter((b) => p >= b.at).length - 1), cur = NP_BEATS[ci]
+  // the partners: their own blocks, on the same ground
+  const extra: Face[] = []
+  NP_PARTNERS.forEach(([x, y, h], k) => {
+    const c: [number, number][] = [[x - 3.5, y - 3.5], [x + 3.5, y - 3.5], [x + 3.5, y + 3.5], [x - 3.5, y + 3.5]]
+    const cls = 'sg_nppt' + (cur.joined ? ' is-on' : '') + (cur.calls && k % 3 === 0 ? ' is-call' : '')
+    c.forEach((q, i) => { const r = c[(i + 1) % 4], f: V3[] = [[q[0], q[1], 0], [r[0], r[1], 0], [r[0], r[1], h], [q[0], q[1], h]]; extra.push({ d: cam.depth(f), pts: cam.pts(f), cls }) })
+    const top: V3[] = c.map(([px, py]) => [px, py, h]); extra.push({ d: cam.depth(top) + 0.01, pts: cam.pts(top), cls: cls + ' top' })
+  })
+  let wi = 0
+  const faces = solids(cam, { neighbors: false, extra }).map((f) => f.cls.startsWith('sg_wall') ? { ...f, cls: f.cls + (cur.joined ? ' sg_mkbrand' : ' sg_mkplain'), i: wi++ } : { ...f, i: -1 })
+  // the ring: partners already linked to each other
+  const ring = NP_PARTNERS.map((a, k) => { const b = NP_PARTNERS[(k + 1) % NP_RING], c2 = NP_PARTNERS[(k + 3) % NP_RING]; return [cam.line([[a[0], a[1], 0.3], [b[0], b[1], 0.3]]), cam.line([[a[0], a[1], 0.3], [c2[0], c2[1], 0.3]])] }).flat()
+  // the path: from the practice's door, one stop per step, out to the ring
+  const a0 = 0.3 + Math.PI / NP_RING
+  const stops: V3[] = NP_STEPS.map((_, i) => { const r = 12 + (i * (NP_R - 16)) / (NP_STEPS.length - 1), a = a0 - 0.5 + i * 0.12; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r, 0.4] })
+  const lit = cur.lit
+  const now = cur.lit >= 0 ? cam.P(stops[cur.lit]) : null
+  const spokes = NP_PARTNERS.map(([x, y]) => cam.line([[C[0], C[1], 0.5], [x, y, 0.5]]))
+  return (
+    <section className={'sg sg_fl sg_npx' + (cur.joined ? ' is-joined' : '')} ref={sec}>
+      <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
+        <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sg_npfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 66}><stop offset="45%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
+          </defs>
+          <polygon className="sg_road" points={cam.pts([[C[0] - 60, C[1] - 60, 0], [C[0] + 60, C[1] - 60, 0], [C[0] + 60, C[1] + 60, 0], [C[0] - 60, C[1] + 60, 0]])} style={{ opacity: 0.35 }} />
+          {ring.map((d, i) => <path key={'r' + i} className="sg_npring" d={d} />)}
+          {cur.calls ? NP_PARTNERS.map((_, k) => k % 3 === 0 ? <path key={'c' + k} className="sg_npcall" d={spokes[k]} pathLength={1} /> : null) : null}
+          {cur.joined ? spokes.map((d, k) => <g key={'s' + k}><path className="sg_npspoke" d={d} /><path className="sg_npflow" d={d} pathLength={100} style={{ animationDelay: `${-k * 0.35}s` }} /><path className="sg_npflow is-back" d={d} pathLength={100} style={{ animationDelay: `${-k * 0.5}s` }} /></g>) : null}
+          <path className="sg_nppath" d={cam.line(stops)} />
+          {lit >= 0 ? <path className="sg_nppath is-lit" d={cam.line(stops.slice(0, lit + 1))} /> : null}
+          <polygon className="sg_floor" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
+          {faces.map((f, i) => <polygon key={i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.05}s` } : undefined} points={f.pts} />)}
+          {stops.map((s, i) => { const [x, y] = cam.P(s); return <circle key={'n' + i} className={'sg_npstop' + (i <= lit ? ' is-on' : '') + (i === lit ? ' is-now' : '')} cx={x} cy={y} r={i === lit ? 5 : 3.2} /> })}
+          <rect x="0" y="0" width="1200" height="700" fill="url(#sg_npfade)" />
+          {now && !cur.joined ? <text key={'t' + lit} className="sg_tag is-new" x={now[0]} y={now[1] - 14} textAnchor="middle">{String(lit + 1).padStart(2, '0')} / {NP_STEPS[lit]}</text> : null}
+        </svg>
+        <div className="sg_grad" />
+        <p className="mono sg_now"><span>{String(Math.min(ci, NP_BEATS.length - 2) + 1).padStart(2, '0')} / {String(NP_BEATS.length - 1).padStart(2, '0')}</span><span>{cur.end ? 'Officially a partner' : cur.k}</span></p>
+      </div></div>
+      <div className="sg_flfg"><div className="wrap">
+        <div className="sg_flcopy">
+          <p className="eyebrow">Working with New Partnerships</p>
+          <h2 className="display h2 sg_h">Selling in, not selling out.</h2>
+          <p className="sg_lede">Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.</p>
+          {cur.end ? (
+            <blockquote className="sg_flq">“Partnership is something we do together. It’s not something done to you.”<span className="mono">Andrew Goldfein / New Partnerships</span></blockquote>
+          ) : (
+            <div className="sg_flnow sg_step is-on" key={cur.at}>
+              <span className="mono sg_n">{String(ci + 1).padStart(2, '0')}</span>
+              <b>{cur.k}</b>
+              <p>{cur.t}</p>
+            </div>
+          )}
+          <p className="mono sg_icnote">Example practice. The partners shown are illustrations.</p>
         </div>
       </div></div>
     </section>

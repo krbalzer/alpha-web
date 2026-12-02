@@ -25,6 +25,7 @@ import * as migration_20261130_180000_portal_profile from './20261130_180000_por
 import * as migration_20261201_180000_team_executive from './20261201_180000_team_executive';
 import * as migration_20261202_180000_university_labs from './20261202_180000_university_labs';
 import * as migration_20261202_190000_lead_screening from './20261202_190000_lead_screening';
+import * as migration_20261202_200000_team_portrait from './20261202_200000_team_portrait';
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20261202_190000_lead_screening.up,
     down: migration_20261202_190000_lead_screening.down,
     name: '20261202_190000_lead_screening'
+  },
+  {
+    up: migration_20261202_200000_team_portrait.up,
+    down: migration_20261202_200000_team_portrait.down,
+    name: '20261202_200000_team_portrait'
   },
 ];

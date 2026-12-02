@@ -25,6 +25,10 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/bear-beltz.jpg', alt: 'Bear Beltz', apply: (p, id) => teamShot(p, 'bear-beltz', id) },
   { file: 'team/eric-redd.jpg', alt: 'Eric Redd', apply: (p, id) => teamShot(p, 'eric-redd', id) },
   { file: 'team/sarah-kiser.jpg', alt: 'Sarah Kiser', apply: (p, id) => teamShot(p, 'sarah-kiser', id) },
+  // John Wheeler, studio set (Dec 2026): square headshot everywhere, 2:3 portrait on his profile, full length in the library for later
+  { file: 'team/john-wheeler.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { headshot: id }) },
+  { file: 'team/john-wheeler-portrait.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { portrait: id }) },
+  { file: 'team/john-wheeler-full.jpg', alt: 'John Wheeler, full length', apply: async () => {} },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
@@ -405,6 +409,11 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'atam/inside-bonita-exam-room.jpg', alt: 'An exam room at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Exam room / Bonita Springs') },
   { file: 'atam/inside-bonita-retail.jpg', alt: 'The skincare wall at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Skincare / Bonita Springs') },
 ]
+
+async function teamByName(p: Payload, name: string, data: Record<string, unknown>) {
+  const m = (await p.find({ collection: 'team', where: { name: { equals: name } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })
+}
 
 async function teamShot(p: Payload, slug: string, id: number) {
   const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]

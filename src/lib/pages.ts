@@ -136,7 +136,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     const quotes = r.quote?.text ? [{ q: r.quote.text, who: r.quote.source || '', role: '', init: '' }] : []
     return {
       slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA',
-      img: url(r.headshot as Media, 'wide') || '', line: '', owns: owns.join(' · '), bioHtml: html(r.bio),
+      img: url((r.portrait || r.headshot) as Media, 'wide') || '', line: '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: (r.metrics || []).map((s) => ({ n: s.value || '', l: s.label || '' })),
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [], yb: null,
     }

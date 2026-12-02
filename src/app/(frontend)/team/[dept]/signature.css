@@ -542,3 +542,24 @@
 .pg-dept .sg.is-hero .sg_flcopy{max-width:none}
 .pg-dept .sg.is-hero .sg_h.sg_h1{max-width:10.4em}
 @media (max-width:860px){.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:5.2em}}
+
+/* New Partnerships: selling in */
+.sg_nppt{fill:#24231F;stroke:rgba(232,228,218,.14);stroke-width:.6;transition:fill .8s,stroke .8s}
+.sg_nppt.top{fill:#2E2D29}
+.sg_nppt.is-call{stroke:rgba(232,228,218,.55)}
+.sg_nppt.is-on{fill:rgba(232,228,218,.1);stroke:rgba(232,228,218,.7)}
+.sg_nppt.is-on.top{fill:rgba(232,228,218,.16)}
+.sg_npring{fill:none;stroke:rgba(232,228,218,.16);stroke-width:.8}
+.sg_npx.is-joined .sg_npring{stroke:rgba(232,228,218,.3)}
+.sg_nppath{fill:none;stroke:rgba(232,228,218,.22);stroke-width:1.2;stroke-dasharray:2 5}
+.sg_nppath.is-lit{stroke:var(--paper,#E8E4DA);stroke-dasharray:none;stroke-width:1.6;transition:all .4s}
+.sg_npstop{fill:#151513;stroke:rgba(232,228,218,.35);stroke-width:1}
+.sg_npstop.is-on{fill:var(--paper,#E8E4DA);stroke:var(--paper,#E8E4DA)}
+.sg_npstop.is-now{filter:drop-shadow(0 0 6px rgba(232,228,218,.7))}
+.sg_npcall{fill:none;stroke:rgba(232,228,218,.5);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:sg_draw 1.2s var(--ease,cubic-bezier(.22,.66,.16,1)) forwards}
+@keyframes sg_draw{to{stroke-dashoffset:0}}
+.sg_npspoke{fill:none;stroke:rgba(232,228,218,.25);stroke-width:1}
+.sg_npflow{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 97;animation:sg_npf 2.4s linear infinite}
+.sg_npflow.is-back{stroke-width:1.4;opacity:.7;animation-direction:reverse;animation-duration:3s}
+@keyframes sg_npf{to{stroke-dashoffset:-100}}
+@media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}

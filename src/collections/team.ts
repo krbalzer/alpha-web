@@ -49,6 +49,7 @@ export const Team: CollectionConfig = {
     ] },
     { name: 'executive', label: 'Executive team', type: 'checkbox', defaultValue: false, admin: { description: 'Shows on the Leadership row of the network timeline, which starts at Signed LOI.' } },
     img('headshot'),
+    { ...img('portrait'), admin: { description: 'Optional. A taller 2:3 portrait for the profile hero; the headshot is used when empty.' } } as never,
     { name: 'askAbout', label: 'Ask me about', type: 'text', admin: { description: 'Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".' } },
     { name: 'bio', type: 'richText' },
     { name: 'ownsForYou', label: 'What they own for a partner', type: 'array', fields: [{ name: 'item', type: 'text' }] },
