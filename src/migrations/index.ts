@@ -26,6 +26,7 @@ import * as migration_20261201_180000_team_executive from './20261201_180000_tea
 import * as migration_20261202_180000_university_labs from './20261202_180000_university_labs';
 import * as migration_20261202_190000_lead_screening from './20261202_190000_lead_screening';
 import * as migration_20261202_200000_team_portrait from './20261202_200000_team_portrait';
+import * as migration_20261202_210000_team_line from './20261202_210000_team_line';
 
 export const migrations = [
   {
@@ -167,5 +168,10 @@ export const migrations = [
     up: migration_20261202_200000_team_portrait.up,
     down: migration_20261202_200000_team_portrait.down,
     name: '20261202_200000_team_portrait'
+  },
+  {
+    up: migration_20261202_210000_team_line.up,
+    down: migration_20261202_210000_team_line.down,
+    name: '20261202_210000_team_line'
   },
 ];

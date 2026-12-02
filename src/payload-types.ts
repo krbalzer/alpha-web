@@ -1081,9 +1081,13 @@ export interface Team {
   executive?: boolean | null;
   headshot?: (number | null) | Media;
   /**
-   * Optional. A taller 2:3 portrait for the profile hero; the headshot is used when empty.
+   * Optional. A full-length photo on the hero background (#D3CFC5) for the profile hero, shown whole. The headshot is used when empty.
    */
   portrait?: (number | null) | Media;
+  /**
+   * What they do for a partner, in one sentence. Shows under their title on the profile.
+   */
+  line?: string | null;
   /**
    * Two to four words. Shows on hover on the Team page, e.g. "the 90-day plan".
    */

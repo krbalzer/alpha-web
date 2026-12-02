@@ -22,7 +22,7 @@ export default function ProfileView(props: any) {
 </div>
 <div className="wrap ph_grid">
 <div className={v.figCls} style={{"--dx": `${v.dx}px`} as React.CSSProperties}>
-<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>{v.p.img ? (<><img className="ph_img" src={v.p.img} alt="" loading="lazy" /></>) : null}{v.p.noImg ? (<><span className="ph_init">{v.p.init}</span></>) : null}</div>
+<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>{v.p.img ? (<><img className="ph_img" src={v.p.img} alt="" loading="lazy" /></>) : null}{v.p.noImg ? (<><span className="ph_init">{v.p.init}</span></>) : null}</div>
 <i className="ph_shadow" aria-hidden="true"></i>
 </div>
 <div className={v.txtCls} style={{"--dx": `${v.dx}px`} as React.CSSProperties}>

@@ -446,3 +446,8 @@
 .pg-profile .tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pg-profile .tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}
 
+
+/* Profile hero (Dec 2026): a full-length cutout stands on the hero, whole, with no arch; the nav matches the hero */
+.pg-profile .b_top{background:#D3CFC5}
+.pg-profile .ph_cut.is-full{width:100%;height:100%;border-radius:0;overflow:visible}
+.pg-profile .ph_cut.is-full .ph_img{object-fit:contain;object-position:50% 100%}

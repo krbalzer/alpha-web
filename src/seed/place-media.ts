@@ -25,10 +25,9 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/bear-beltz.jpg', alt: 'Bear Beltz', apply: (p, id) => teamShot(p, 'bear-beltz', id) },
   { file: 'team/eric-redd.jpg', alt: 'Eric Redd', apply: (p, id) => teamShot(p, 'eric-redd', id) },
   { file: 'team/sarah-kiser.jpg', alt: 'Sarah Kiser', apply: (p, id) => teamShot(p, 'sarah-kiser', id) },
-  // John Wheeler, studio set (Dec 2026): square headshot everywhere, 2:3 portrait on his profile, full length in the library for later
+  // John Wheeler, studio set (Dec 2026): square headshot everywhere; the full-length cutout is his profile hero
   { file: 'team/john-wheeler.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { headshot: id }) },
-  { file: 'team/john-wheeler-portrait.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { portrait: id }) },
-  { file: 'team/john-wheeler-full.jpg', alt: 'John Wheeler, full length', apply: async () => {} },
+  { file: 'team/john-wheeler-full-length.jpg', alt: 'John Wheeler', apply: (p, id) => teamByName(p, 'John Wheeler', { portrait: id }) },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
