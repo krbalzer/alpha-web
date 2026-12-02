@@ -146,7 +146,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: (r.metrics || []).map((s) => ({ n: s.value || '', l: s.label || '' })),
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
-      yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote, home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
+      yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim(), home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
     }
   })
   const everyone = people.map((m) => ({ first: m.name.split(' ')[0], last: m.name.split(' ').slice(1).join(' '), init: m.init, title: m.title, dept: m.dept || 'lead', img: m.img, href: m.href, slug: m.slug }))

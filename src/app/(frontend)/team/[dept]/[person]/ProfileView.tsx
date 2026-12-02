@@ -109,7 +109,7 @@ export default function ProfileView(props: any) {
 <div className="wrap">
 <p className="eyebrow">05 / Off the clock</p>
 <div className="yb">
-<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}<span className="yb_cap mono">{v.p.first}{v.p.yb.year ? `, class of ${v.p.yb.year}` : ""}</span></div>
+<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>
 <div className="yb_txt">
 <blockquote className="yb_q">“{v.p.yb.quote}”</blockquote>
 <span className="mono yb_k">Yearbook quote</span>
