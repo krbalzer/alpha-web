@@ -73,6 +73,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // reviewed partner-page copy (copy inventory); applies only over the copy it replaces
   const { applyCopyPasses } = await import('./copy-passes')
   await applyCopyPasses(p).catch((e) => console.warn('copy: pass skipped', e))
+  // everyone's profile (bio, LinkedIn, yearbook card) from the current site, after the hand-written passes (John's); fills only what is empty
+  const { fillTeamFromWebflow } = await import('./team-webflow')
+  await fillTeamFromWebflow(p, { photos: blobOk }).catch((e) => console.warn('team: fill skipped', e))
   // partner portal test leads (made-up, never synced); TEST_LEADS=clear removes them
   const { seedTestLeads } = await import('./test-leads')
   await seedTestLeads(p, { files: blobOk }).catch((e) => console.warn('test leads: skipped', e))
