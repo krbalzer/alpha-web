@@ -538,3 +538,7 @@
 .sg.is-hero.is-lead .sg_flnow,.sg.is-hero.is-lead .sg_icnote{display:none}
 @media (max-width:860px){.pg-dept .sg.is-hero:not(.is-lead) .sg_h.sg_h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.pg-dept .sg.is-hero .sg_h.sg_h1{transition:none}}
+/* The H1's width is set in em, so it shrinks with the type and the line breaks never change between the two sizes */
+.pg-dept .sg.is-hero .sg_flcopy{max-width:none}
+.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:10.4em}
+@media (max-width:860px){.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:5.2em}}
