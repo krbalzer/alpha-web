@@ -563,3 +563,4 @@
 .sg_npflow.is-back{stroke-width:1.4;opacity:.7;animation-direction:reverse;animation-duration:3s}
 @keyframes sg_npf{to{stroke-dashoffset:-100}}
 @media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}
+@media (max-width:860px){.pg-dept .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */

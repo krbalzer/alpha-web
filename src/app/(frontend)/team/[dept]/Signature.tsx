@@ -31,7 +31,7 @@ export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
   if (slug === 'marketing') return <OnTheMap />
   if (slug === 'finance') return <Flashlights hero={hero} />
   if (slug === 'hr') return <Foundation />
-  if (slug === 'new-partnerships') return <><SellingIn /><PartnerFit /><PortalPath /></>
+  if (slug === 'new-partnerships') return <><SellingIn hero={hero} /><PartnerFit /><PortalPath /></>
   return null
 }
 
@@ -552,7 +552,7 @@ const NP_BEATS: { at: number; lit: number; k: string; t: string; calls?: boolean
   { at: 91, lit: 9, joined: true, end: true, k: '', t: '' },
 ]
 
-function SellingIn() {
+function SellingIn({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
   const vw = useView({ ox: 840, oy: 360, s: 8.6 }, { ox: 600, oy: 470, s: 4.6 })
   const [ang, stage] = useTurn(-0.6)
@@ -577,7 +577,7 @@ function SellingIn() {
   const now = cur.lit >= 0 ? cam.P(stops[cur.lit]) : null
   const spokes = NP_PARTNERS.map(([x, y]) => cam.line([[C[0], C[1], 0.5], [x, y, 0.5]]))
   return (
-    <section className={'sg sg_fl sg_npx' + (cur.joined ? ' is-joined' : '')} ref={sec}>
+    <section className={'sg sg_fl sg_npx' + (cur.joined ? ' is-joined' : '') + (hero ? ' is-hero' + (p < 4 ? ' is-lead' : '') : '')} ref={sec}>
       <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
         <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -596,13 +596,14 @@ function SellingIn() {
           {now && !cur.joined ? <text key={'t' + lit} className="sg_tag is-new" x={now[0]} y={now[1] - 14} textAnchor="middle">{String(lit + 1).padStart(2, '0')} / {NP_STEPS[lit]}</text> : null}
         </svg>
         <div className="sg_grad" />
+        {hero ? <HeroFoot hero={hero} /> : null}
         <p className="mono sg_now"><span>{String(Math.min(ci, NP_BEATS.length - 2) + 1).padStart(2, '0')} / {String(NP_BEATS.length - 1).padStart(2, '0')}</span><span>{cur.end ? 'Officially a partner' : cur.k}</span></p>
       </div></div>
       <div className="sg_flfg"><div className="wrap">
         <div className="sg_flcopy">
-          <p className="eyebrow">Working with New Partnerships</p>
-          <h2 className="display h2 sg_h">Selling in, not selling out.</h2>
-          <p className="sg_lede">Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.</p>
+          <p className="eyebrow">{hero ? hero.name : 'Working with New Partnerships'}</p>
+          {hero ? <h1 className="display h2 sg_h sg_h1">Upholding the standard of Alpha partnership.</h1> : <h2 className="display h2 sg_h">Selling in, not selling out.</h2>}
+          <p className="sg_lede">{hero ? 'Selling in, not selling out. Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.' : 'Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.'}</p>
           {cur.end ? (
             <blockquote className="sg_flq">“Partnership is something we do together. It’s not something done to you.”<span className="mono">Andrew Goldfein / New Partnerships</span></blockquote>
           ) : (

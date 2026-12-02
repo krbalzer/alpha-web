@@ -93,7 +93,7 @@ export const getTeamIndex = cache(async () => {
 })
 
 /** Departments whose page opens on their signature scene instead of the text hero (rolling out from Finance). */
-const HERO_SIG = ['finance']
+const HERO_SIG = ['finance', 'new-partnerships']
 
 export const getDept = cache(async (slug: string) => {
   const { depts, people } = await getTeamAll()
