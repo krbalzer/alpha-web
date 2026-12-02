@@ -263,9 +263,9 @@
 .pg-team .qual_grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,4vw,64px);align-items:start}
 .pg-team .form{border:1px solid rgba(232,228,218,.22);padding:clamp(24px,3vw,44px);min-height:460px;display:flex;flex-direction:column}
 .pg-team .form_top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d)}
-.pg-team .form_prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 40px}
+.pg-team .form_prog{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0 40px}
 .pg-team .form_prog i{height:2px;background:rgba(232,228,218,.18);display:block}
-.pg-team .form_prog i.is-on{background:var(--gold)}
+.pg-team .form_prog i.is-on{background:var(--paper,#E8E4DA)}
 .pg-team .form_q{font-family:var(--h3);font-weight:700;font-size:clamp(24px,2.4vw,34px);line-height:1.05;margin:0 0 8px;text-transform:none}
 .pg-team .form_hint{color:var(--muted-d);font-size:14px;margin:0 0 28px}
 .pg-team .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -277,10 +277,10 @@
 .pg-team .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pg-team .field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d);margin-bottom:8px}
 .pg-team .field input{width:100%;height:46px;background:transparent;border:0;border-bottom:1px solid rgba(232,228,218,.35);color:var(--paper);font:15px var(--sf);padding:0}
-.pg-team .field input:focus{outline:none;border-bottom-color:var(--gold)}
+.pg-team .field input:focus{outline:none;border-bottom-color:var(--paper,#E8E4DA)}
 .pg-team .form_nav{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:40px}
 .pg-team .btn-fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.pg-team .btn-fill:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.pg-team .btn-fill:hover{background:transparent;border-color:var(--paper,#E8E4DA);color:var(--paper,#E8E4DA)}
 @media (max-width:900px){.pg-team .qual_grid{grid-template-columns:1fr}
 .pg-team .opts{grid-template-columns:1fr}
 .pg-team .fields{grid-template-columns:1fr}}
