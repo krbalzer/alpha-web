@@ -77,6 +77,7 @@ def legal_engine(e):
 
 
 def talk_markup(b):
+    b = b.replace('Tyler or Andrew from New Partnerships calls. Thirty minutes, your questions first.', 'You’ll hear from Tyler within a day to set up a call. Thirty minutes, your questions first.')  # Andrew, Dec 2 2026
     b = rep(b, '<div class="form_nav"><span></span><button class="btn btn-fill">Send</button></div>',
             '<div class="form_nav"><span class="form_hint" style="margin: 0">{{ otherNote }}</span><button class="btn btn-fill" onClick="{{ sendOther }}" disabled="{{ otherBusy }}">{{ otherLabel }}</button></div>')
     return qualifier_markup(b)

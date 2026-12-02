@@ -44,7 +44,7 @@ export default function TalkView(props: any) {
 <section className="sec">
 <div className="wrap">
 <p className="eyebrow">What happens next</p>
-<div className="next3"><div><span className="k">01 / Within a day</span><b>A real conversation</b><p>Tyler or Andrew from New Partnerships calls. Thirty minutes, your questions first.</p></div><div><span className="k">02 / Within two weeks</span><b>Meet the people</b><p>Talk with founders who have partnered, and the team you would work with.</p></div><div><span className="k">03 / When you&#39;re ready</span><b>See the numbers</b><p>A clear picture of what partnering means for your practice, in writing.</p></div></div>
+<div className="next3"><div><span className="k">01 / Within a day</span><b>A real conversation</b><p>You’ll hear from Tyler within a day to set up a call. Thirty minutes, your questions first.</p></div><div><span className="k">02 / Within two weeks</span><b>Meet the people</b><p>Talk with founders who have partnered, and the team you would work with.</p></div><div><span className="k">03 / When you&#39;re ready</span><b>See the numbers</b><p>A clear picture of what partnering means for your practice, in writing.</p></div></div>
 </div>
 </section>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>

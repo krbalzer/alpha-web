@@ -18,6 +18,8 @@ export type DeptExtra = {
   /** Bespoke departments: what every partner gets, and what shifts with the hands-on / shared / hands-off dial. Replaces scope. */
   dial?: { fixed: { a: string; d: string }[]; shaped: { a: string; d: string; who: ('you' | 'both' | 'us')[] }[] }
   /** One verbatim partner line, with its source in a comment */
+  /** Earlier drafts of `line` that were written to the CMS; a new draft replaces them too. */
+  drafts?: string[]
   quote?: { q: string; who: string }
   stats?: { n: string; l: string }[]
   plate?: { stop: string; get: string }[]
@@ -177,36 +179,43 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   },
   // New Partnerships: from the portal (lib/portal.ts), Preston and Tyler (Nov 2026). Timing line pending sign-off (#40).
   'new-partnerships': {
-    line: 'Your guide from the first call to close.', was: 'Building and nurturing strong relationships',
+    // From the Dec 2 2026 call with Andrew Goldfein. Lines marked Andrew are his words, filler removed.
+    line: 'Upholding the standard of Alpha partnership.', was: 'Building and nurturing strong relationships', drafts: ['Your guide from the first call to close.'], // Andrew: "We love to say we're upholding the standard of Alpha Partnership."
     span: [0, 43.75],
-    tlLede: 'From your first call until the day you close.',
+    tlLede: 'From your first call until the day you’re officially a partner.',
     phases: [
-      'Your guide from the first call. Intro call, NDA, your six financials and a pro forma call with Preston, all tracked in your portal.',
-      'We walk you through the offer, then diligence: quality of earnings, legal and insurance, with our advisors and yours.',
-      'Not involved. Integrations has it from here.',
+      'Tyler reaches out, usually within a day. Your financials, a pro forma call with Preston and a conversation with Andrew, all tracked in your portal.',
+      'Andrew and Preston lead from the LOI: diligence, contract negotiation and integration planning, then close.',
+      'You’re officially a partner. Integrations has it from here.',
       'Not involved.',
     ],
     scopeH: 'The whole path, first call to close.',
-    scopeP: 'One guide from your first call. Every step lives in your portal, and nothing moves forward without you.',
+    scopeP: 'Every step lives in your portal, and nothing moves forward without you.',
     scopeYou: 'You sign off',
     scope: [
-      { a: 'Intro call', d: 'A first conversation about your practice and what you want next.', you: false },
+      { a: 'Intro call', d: 'A first conversation with Tyler about your practice and what you want next.', you: false },
       { a: 'NDA', d: 'Mutual, signed electronically. Your financials checklist opens the moment it’s done.', you: true },
       { a: 'Financials', d: 'Six reports. Most come straight out of QuickBooks or your EMR.', you: false },
       { a: 'Pro forma call', d: 'Preston walks you through the model and changes it live, on the call.', you: false },
-      { a: 'Partner calls', d: 'Talk to partners who’ve been through it. Ask them anything.', you: false },
+      { a: 'Partner calls', d: 'Talk to partners who’ve been through it, and to the Alpha team. Ask them anything.', you: false },
       { a: 'Offer and LOI', d: 'We go through the offer together. If it works, you sign the letter of intent in your portal.', you: true },
-      { a: 'Diligence and close', d: 'Quality of earnings, legal and insurance, tracked step by step until signing day.', you: true },
+      { a: 'Diligence', d: 'Quality of earnings, legal and insurance, tracked step by step.', you: false },
+      { a: 'Contract negotiation', d: 'The legal documents, worked through together until both sides are ready to sign.', you: true },
+      { a: 'Integration planning', d: 'Before you close, you meet the Integrations team and plan your first weeks with Alpha.', you: false },
+      { a: 'Close', d: 'You’re officially a partner.', you: true },
     ],
     faq: [
-      { q: 'How long does it take?', a: 'Most partnerships take about 15 weeks. The fastest took 70 days.' },
+      { q: 'How long does it take?', a: 'From your first call to a signed LOI, about a month if we’re both moving quickly. Some owners take a year or more, and that’s fine. From LOI to close, typically 75 to 90 days.' }, // Andrew
+      { q: 'What do I control, and what does Alpha control?', a: 'You keep full clinical autonomy. We’re not providers, and we won’t tell you how to inject or care for patients. On the business, you know your practice better than anyone, so we make decisions with you, not for you.' }, // Andrew
+      { q: 'What happens to my equity?', a: 'The idea is simple: the best practices in the specialty working together, training each other and supported by a 40-plus person Alpha team, build something more valuable than any one practice alone, and you share in it. We walk you through what that means for you before any offer.' }, // Andrew, DRAFT: needs Andrew/legal sign-off before launch
       { q: 'When do I get my portal?', a: 'Right after your intro call. It’s private, and it shows where you are, what’s next and who’s guiding you.' },
       { q: 'What do I need to send?', a: 'Six financial reports. Most come straight out of QuickBooks or your EMR, and every one has steps if you’ve never pulled it.' },
-      { q: 'Who sees my financials?', a: 'Only the team working on your partnership. Everything happens under a mutual NDA, inside your private portal.' },
-      { q: 'Can I talk to a partner first?', a: 'Yes. We’ll connect you with a partner who’s been through it, and you can ask them anything.' },
-      { q: 'What if the offer doesn’t work for me?', a: 'We walk you through it on a call. If it doesn’t work, we talk about the number.' },
-      { q: 'Do I need my own advisors?', a: 'For diligence, yes. Quality of earnings, legal and insurance run with our advisors and yours.' },
+      { q: 'Who sees my financials?', a: 'Only the team working on your partnership. Everything happens under a mutual NDA, inside your private portal.' }, // Andrew: confirmed
+      { q: 'Can I talk to a partner first?', a: 'Yes. We’ll connect you with a partner who’s been through it, and you can ask them anything.' }, // Andrew: confirmed
+      { q: 'What if the offer doesn’t work for me?', a: 'We go through it together on a call. If it doesn’t work for you, we talk it through. Nothing moves forward without you.' },
+      { q: 'Do I need an attorney?', a: 'Yes, you’ll want your own attorney for the legal documents. We walk you through everything else, step by step.' }, // Andrew: "they'll need an attorney"
     ],
+    quote: { q: 'Partnership is something we do together. It’s not something done to you.', who: 'Andrew Goldfein / New Partnerships' }, // Andrew, cleaned: "Partnership, something that we do together. It's not something done to you."
   },
   // Finance: from the Dec 1 2026 call with Henry Neely (CFO). Lines marked Henry are his words, filler removed.
   finance: {

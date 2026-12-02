@@ -354,15 +354,16 @@ function PortalPath() {
  * Deal lines follow the portal's own copy (lib/portal.ts: pro forma, valuation, offer).
  * Quotes: Becky McDonald, Privé interview, verbatim with the leading word trimmed (pk 00:29:23 "But…", pk 00:30:27 "So…"). */
 
+// From the Dec 2 2026 call with Andrew Goldfein (lines marked Andrew are his words)
 const FIT = [
-  { t: 'A practice people trust.', d: 'Patients come back and send their friends. The reputation was built one appointment at a time.' },
-  { t: 'A team worth keeping.', d: 'The people are the practice. We look for teams that want to stay, and grow with what comes next.' },
-  { t: 'Patients before volume.', d: 'Natural results, honest consults, and a willingness to say no when no is right.' },
-  { t: 'Somewhere to go next.', d: 'A second location, new providers, a bigger room. A founder who still has plans.' },
+  { t: 'Selling in, not selling out.', d: 'You bring as much to Alpha as Alpha brings to you, and everyone grows because of it.' }, // Andrew
+  { t: 'Ambitious, and still building.', d: 'A new location, a bigger one, or new service lines. We’re not partnering with practices to stand still.' }, // Andrew
+  { t: 'A practice running well.', d: 'Great clinical outcomes, a patient experience people come back for, and a healthy business underneath.' }, // Andrew: "Great clinical outcomes", "patient experience", "good margin"
+  { t: 'Ready to raise the standard.', d: 'You want to make a positive impact on the specialty, alongside like-minded peers.' }, // Andrew
 ]
 const HOW = [
-  { k: 'We get to know you first', t: 'Before any numbers, we learn how your practice runs and what you want from the next chapter. Some practices aren’t a fit, and we’ll say so early.' },
-  { k: 'The numbers, explained', t: 'Your pro forma is built with you, line by line, and leadership reviews it with care. We walk you through the offer on a call, and if it doesn’t work, we talk about it.' },
+  { k: 'We get to know you first', t: 'Owners tell us everyone else asks for numbers right away. We start with how your practice runs and what you want from the next chapter. Some practices aren’t a fit, and we’ll say so early.' }, // Andrew
+  { k: 'The numbers, explained', t: 'Your pro forma is built with you, line by line, and leadership reviews it with care. We walk you through the offer together, on a call.' },
   { k: 'The relationship comes first', t: 'You’ll talk to partners who’ve been through it. Every deal we close becomes someone we work with for years, so we treat it that way.' },
 ]
 

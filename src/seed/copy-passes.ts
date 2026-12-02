@@ -775,7 +775,7 @@ async function refinedYears(p: Payload) {
  */
 const DEPT_PASSES = Object.entries(DEPT_EXTRA)
   .filter(([slug, x]) => slug !== 'leadership' && x.line && x.phases && x.span)
-  .map(([slug, x]) => ({ slug, was: (l: string) => !l.trim() || (!!x.was && l.startsWith(x.was)), line: x.line!, start: x.span![0], end: x.span![1], phases: x.phases! }))
+  .map(([slug, x]) => ({ slug, was: (l: string) => !l.trim() || (!!x.was && l.startsWith(x.was)) || (x.drafts || []).includes(l.trim()), line: x.line!, start: x.span![0], end: x.span![1], phases: x.phases! }))
 
 async function deptPasses(p: Payload) {
   for (const x of DEPT_PASSES) {

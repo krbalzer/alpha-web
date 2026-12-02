@@ -60,7 +60,7 @@ const facesOf = (people: Person[], slug: string) => {
 /** One-liner: the CMS once someone has written it, otherwise lib/content/departments.ts */
 const lineOf = (x: { slug: string; line?: string | null }) => {
   const e = DEPT_EXTRA[x.slug], cms = (x.line || '').trim()
-  return e?.line && (!cms || (e.was && cms.startsWith(e.was))) ? e.line : cms
+  return e?.line && (!cms || (e.was && cms.startsWith(e.was)) || (e.drafts || []).includes(cms)) ? e.line : cms
 }
 
 /** Stage lines and span: the CMS when it has them, otherwise lib/content/departments.ts */
