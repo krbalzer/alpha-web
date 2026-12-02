@@ -58,10 +58,15 @@ async function upload(p: Payload, name: string, alt: string) {
 }
 
 /** Artwork for existing shows, by slug. Files in src/seed/media/podcasts; a new filename swaps the art on the next build. */
+/** Show colors that ride along with an art swap (set once, when that art lands; the CMS wins after). */
+const SHOW_COLORS: Record<string, { bg: string; fg: string }> = {
+  'the-great-friends-podcast': { bg: '#444446', fg: '#F5EDDE' },
+}
+
 const SHOW_ART: Record<string, string> = {
   'holding-time-back': 'htb-art-3.jpg',
   'dear-tiffany': 'dt-art-2.jpg',
-  'the-great-friends-podcast': 'gf-art-2.jpg',
+  'the-great-friends-podcast': 'gf-art-3.jpg',
 }
 
 async function syncArt(p: Payload) {
@@ -69,7 +74,7 @@ async function syncArt(p: Payload) {
     const s = (await p.find({ collection: 'shows', where: { slug: { equals: slug } }, limit: 1, depth: 1 })).docs[0] as { id: number; name: string; artwork?: { filename?: string } | null } | undefined
     if (!s || s.artwork?.filename === art) continue
     const artwork = await upload(p, art, s.name)
-    if (artwork) { await p.update({ collection: 'shows', id: s.id, data: { artwork } as never }); p.logger.info(`episodes: new artwork for ${s.name}`) }
+    if (artwork) { await p.update({ collection: 'shows', id: s.id, data: { artwork, ...(SHOW_COLORS[slug] || {}) } as never }); p.logger.info(`episodes: new artwork for ${s.name}`) }
   }
 }
 

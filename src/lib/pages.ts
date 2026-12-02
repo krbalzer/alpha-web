@@ -489,8 +489,8 @@ export const getEpisodes = cache(async () => {
 /** Show logos (white SVG, used as a mask so they take each surface's color) and hero photography.
  *  Files live in /public/podcasts. Static until Shows gets logo + hero upload fields in the CMS. */
 /* light: a pale studio photo. Cards drop the dark scrim and take the logo in the show color; name the file *-light.jpg (tune.css keys off it). */
-const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; heroSide?: 'right'; light?: boolean }> = {
-  'the-great-friends-podcast': { logo: '/podcasts/the-great-friends-podcast-logo.svg', ar: 1460.06 / 1470.4, hero: '/podcasts/the-great-friends-podcast-hero.jpg', heroSide: 'right' },
+const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; heroSide?: 'right'; light?: boolean; ink?: string }> = {
+  'the-great-friends-podcast': { logo: '/podcasts/the-great-friends-podcast-logo.svg', ar: 1460.06 / 1470.4, hero: '/podcasts/the-great-friends-podcast-hero.jpg', ink: '#F5EDDE' },
   'dear-tiffany': { logo: '/podcasts/dear-tiffany-logo.svg', ar: 252.38 / 196.71, hero: '/podcasts/dear-tiffany-hero.jpg' },
   'holding-time-back': { logo: '/podcasts/holding-time-back-logo.svg', ar: 728.02 / 211.03, hero: '/podcasts/holding-time-back-hero.jpg' },
   'the-beauty-filter': { logo: '/podcasts/the-beauty-filter-logo.svg', ar: 480.75 / 91.36, hero: '/podcasts/the-beauty-filter-hero.jpg', heroSide: 'right' },
@@ -551,7 +551,7 @@ const shuffle6 = <T,>(xs: T[]) => xs.map((x) => [Math.random(), x] as const).sor
 const showCard = (s: Awaited<ReturnType<typeof getShows>>[number], n: number) => {
   const m = SHOW_MEDIA[s.slug] || {}
   // hero photo + white logo bottom-left; no hero falls back to the show color + logo, no logo falls back to the cover art
-  return { name: s.name, href: s.href, bg: s.bg, fg: m.hero ? (m.light ? s.bg : '#fff') : s.fg, art: m.logo ? '' : s.art, noArt: !s.art, hero: m.hero || '', heroPos: m.heroSide === 'right' ? '70% 50%' : '50% 50%', logo: m.logo ? `url(${m.logo})` : '', ar: m.ar || 2, count: `${n} episodes` }
+  return { name: s.name, href: s.href, bg: s.bg, fg: m.hero ? (m.light ? s.bg : m.ink || '#fff') : s.fg, art: m.logo ? '' : s.art, noArt: !s.art, hero: m.hero || '', heroPos: m.heroSide === 'right' ? '70% 50%' : '50% 50%', logo: m.logo ? `url(${m.logo})` : '', ar: m.ar || 2, count: `${n} episodes` }
 }
 /** One episode as every list shows it (EpisodeRow): cleaned title, "Show · EP 052 · Nov 26, 2026", "79 min". */
 const epRow = (e: Episode, sh: Show, SP?: Map<number, PersonCard>) => {
