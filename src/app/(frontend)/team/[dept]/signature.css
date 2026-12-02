@@ -441,3 +441,23 @@
 
 /* no outlines on scene type, anywhere (text can inherit stroke from a parent group) */
 .sg_svg text{stroke:none!important}
+
+/* Marketing: on the map */
+.sg_wall.sg_mkplain{fill:#2B2A27;stroke:rgba(0,0,0,.25);transition:fill .8s,stroke .8s}
+.sg_wall.in.sg_mkplain{fill:rgba(43,42,39,.7)}
+.sg_wall.sg_mkbrand{fill:rgba(232,228,218,.24);stroke:rgba(232,228,218,.75);transition:fill .8s,stroke .8s}
+.sg_wall.in.sg_mkbrand{fill:rgba(232,228,218,.07);stroke:rgba(232,228,218,.35)}
+.sg_mkroof{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1.2;animation:sg_on 1s .6s both}
+.sg_mkroad{fill:#22211E}
+.sg_mkring{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1}
+.sg_mkdot{fill:var(--paper,#E8E4DA)}
+.sg_mkdot.is-lapsed{fill:#6E6B64;opacity:.6}
+@media (prefers-reduced-motion:reduce){.sg_wall.sg_mkplain,.sg_wall.sg_mkbrand{transition:none}.sg_mkroof{animation:none}}
+.sg_mkhalo{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1;opacity:.5}
+.sg_mkdot.is-lapsed{r:3px}
+
+.sg_mkgrid{fill:none;stroke:rgba(232,228,218,.12);stroke-width:.7}
+.sg_mkhalo{display:none}
+.sg_mkp.is-back .sg_mkhalo{display:inline}
+.sg_mkp.is-past .sg_mkdot,.sg_mkp.is-lapsed .sg_mkdot{fill:#8A867E}
+.sg_mkgrid{transition:stroke .8s}.sg_mkgrid.is-pull{stroke:rgba(232,228,218,.2)}

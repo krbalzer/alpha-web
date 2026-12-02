@@ -2,16 +2,17 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
-import { C, L_SHAPE, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
+import { C, L_SHAPE, NEIGHBORS, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /**
  * Signature module: one visual per department showing what working with that team is like.
- * Sits right after the timeline. Marketing's is the rebrand grid further down; Operations is below.
+ * Sits right after the timeline. Marketing's rebrand grid sits further down its page.
  */
 export function Signature({ slug }: { slug: string }) {
   if (slug === 'operations') return <OpsNetwork />
   if (slug === 'integrations') return <IntegrationChannel />
   if (slug === 'it') return <Switchover />
+  if (slug === 'marketing') return <OnTheMap />
   if (slug === 'finance') return <Flashlights />
   if (slug === 'hr') return <Foundation />
   if (slug === 'new-partnerships') return <><PartnerFit /><PortalPath /></>
@@ -388,6 +389,137 @@ function PartnerFit() {
           </figure>
         </div>
       </div>
+    </section>
+  )
+}
+
+/* ---------- Marketing: the pull of a great brand (PLACEHOLDER until the CMO interview) ----------
+ * Each department owns a direction around the same building: Ops runs through it, HR holds it up, Finance lights it
+ * from above. Marketing works on everything around it: gravity. The practice starts weightless on a flat grid; the
+ * rebrand gives it weight and the ground dips into a well (name stays: logo, color, type, in-house shoot, illustration,
+ * site, launch). Paid widens the pull, email keeps regulars in orbit, reactivation pulls back the ones who drifted.
+ * Channels and copy are drafts; patients are made up. */
+
+const MK_BEATS: { at: number; mode: 'plain' | 'brand' | 'paid' | 'email' | 'react' | 'end'; k: string; t: string }[] = [
+  { at: 0, mode: 'plain', k: 'One more spa on the street.', t: 'Great work inside. From the curb, you look like everyone else, and people walk right past.' },
+  { at: 14, mode: 'brand', k: 'A brand with weight.', t: 'Your name stays. We rebuild everything around it: logo, color, type, an in-house photo and video shoot, illustration, a new site and a launch.' },
+  { at: 30, mode: 'paid', k: 'New patients, from further out.', t: 'Paid search and social widen your pull, so people who’ve never heard of you start heading your way.' },
+  { at: 46, mode: 'email', k: 'Your regulars, coming back around.', t: 'Email keeps the people who already love you in orbit, and back on your books.' },
+  { at: 62, mode: 'react', k: 'The ones who drifted.', t: 'Reactivation reaches patients you haven’t seen in a while and pulls them home.' },
+  { at: 80, mode: 'end', k: 'Every month', t: '' },
+]
+const MK_ORDER = ['plain', 'brand', 'paid', 'email', 'react', 'end']
+const MK_WELL = [[0, 10], [9, 10], [11, 14], [11, 14], [12, 17], [12, 17]] // depth, reach per beat
+const ease3 = (k: number) => k * k * (3 - 2 * k)
+
+function OnTheMap() {
+  const [sec, p] = useScrollProgress(112, 3)
+  const vw = useView({ ox: 830, oy: 360, s: 9.5 }, { ox: 600, oy: 250, s: 5.2 })
+  const [ang, stage] = useTurn(-0.6)
+  const ci = Math.max(0, MK_BEATS.filter((b) => p >= b.at).length - 1), cur = MK_BEATS[ci]
+  const lvl = MK_ORDER.indexOf(cur.mode), brand = lvl >= 1
+  // the well eases toward its depth and reach for this beat
+  const well = useRef([0, 8])
+  const [tA, tR] = MK_WELL[lvl]
+  well.current = [well.current[0] + (tA - well.current[0]) * 0.05, well.current[1] + (tR - well.current[1]) * 0.05]
+  const [A, R] = well.current
+  const zf = (x: number, y: number) => -A / (1 + (Math.hypot(x - C[0], y - C[1]) / R) ** 2)
+  const tilt = 0.95, cam = camera(ang, tilt, vw)
+  const sink = zf(C[0], C[1])
+  const camB = camera(ang, tilt, { ...vw, oy: vw.oy - sink * Math.sin(tilt) * vw.s }) // the practice sits at the bottom of its well
+  const now = typeof performance !== 'undefined' ? performance.now() / 1000 : 0
+  const at = (r: number, th: number, lift = 0.5): [number, number] => { const x = C[0] + Math.cos(th) * r, y = C[1] + Math.sin(th) * r; return cam.P([x, y, zf(x, y) + lift]) }
+
+  // the ground: a fine grid, bent by the well
+  const grid: string[] = []
+  for (let o = -60; o <= 60; o += 5) {
+    const a: V3[] = [], b: V3[] = []
+    for (let s = -60; s <= 60; s += 2.5) {
+      const x1 = C[0] + o, y1 = C[1] + s, x2 = C[0] + s, y2 = C[1] + o
+      a.push([x1, y1, zf(x1, y1)]); b.push([x2, y2, zf(x2, y2)])
+    }
+    grid.push(cam.line(a), cam.line(b))
+  }
+  // neighbours sit on the bent ground; the practice's own faces use the sunk camera
+  const extra: Face[] = []
+  NEIGHBORS.forEach(([x, y, w, h, hz]) => {
+    if (Math.hypot(x + w / 2 - C[0], y + h / 2 - C[1]) < 30) return // the well clears its own space
+    const z0 = zf(x + w / 2, y + h / 2), c: [number, number][] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+    c.forEach((q, i) => { const r = c[(i + 1) % 4], f: V3[] = [[q[0], q[1], z0], [r[0], r[1], z0], [r[0], r[1], z0 + hz], [q[0], q[1], z0 + hz]]; extra.push({ d: cam.depth(f), pts: cam.pts(f), cls: 'sg_blk' }) })
+    const top: V3[] = c.map(([px, py]) => [px, py, z0 + hz]); extra.push({ d: cam.depth(top) + 0.01, pts: cam.pts(top), cls: 'sg_blk top' })
+  })
+  let wi = 0
+  const faces = solids(camB, { neighbors: false, extra }).map((f) => f.cls.startsWith('sg_wall') ? { ...f, cls: f.cls + (brand ? ' sg_mkbrand' : ' sg_mkplain'), i: wi++ } : { ...f, i: -1 })
+
+  // patients. Passers-by drift straight past until there's a pull; paid falls in from far; email orbits; reactivation drifts back.
+  const dots: { x: number; y: number; o: number; cls: string }[] = []
+  const push = (xy: [number, number], o: number, cls = '') => dots.push({ x: xy[0], y: xy[1], o, cls })
+  for (let k = 0; k < 6; k++) { // passers-by, on the street
+    const u = ((now / 14 + k / 6) % 1), x = C[0] - 60 + u * 120, y = C[1] - 14.5 + (k % 2) * 30
+    if (lvl < 2) push(cam.P([x, y, zf(x, y) + 0.5]), Math.min(1, u * 6, (1 - u) * 6) * 0.55, ' is-past')
+  }
+  if (lvl >= 2) for (let k = 0; k < 10; k++) { // paid: spiralling in from the edges
+    const u = (now / 7 + k / 10) % 1, r = 62 * (1 - ease3(u)) + 5, th = k * 2.4 + 2.2 * u * u
+    push(at(r, th), Math.min(1, u * 5, (1 - u) * 8))
+  }
+  if (lvl >= 3) for (let k = 0; k < 7; k++) { // email: regulars in orbit, coming back to the door each pass
+    const u = (now / 9 + k / 7) % 1, r0 = 13 + (k % 3) * 4, r = r0 * (1 - 0.6 * ease3(Math.max(0, (u - 0.75) / 0.25))), th = k * 0.9 + u * Math.PI * 3
+    push(at(r, th), Math.min(1, u * 8, (1 - u) * 8), ' is-orbit')
+  }
+  for (let k = 0; k < 5; k++) { // reactivation: faint at the far edge until it's their turn
+    const th0 = k * 1.26 + 0.4
+    if (lvl < 4) { push(at(58, th0 + now * 0.01), 0.45, ' is-lapsed'); continue }
+    const u = (now / 11 + k / 5) % 1, r = 58 * (1 - ease3(u)) + 5, th = th0 + 1.6 * u
+    push(at(r, th), Math.min(1, (1 - u) * 8), ' is-back')
+  }
+  const tag = (txt: string, r: number, th: number, on: boolean) => { const [x, y] = at(r, th, 2.5); return <text key={txt} className={'sg_tag' + (on ? ' is-new' : '')} x={x} y={y} textAnchor="middle">{txt}</text> }
+  const [rx, ry] = camB.P([C[0], C[1], 6.4])
+  return (
+    <section className="sg sg_fl sg_mk" ref={sec}>
+      <div className="sg_bgw"><div className="sg_bg" ref={stage} aria-hidden="true">
+        <svg className="sg_svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sg_mkfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy} r={vw.s * 62}><stop offset="35%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
+          </defs>
+          {grid.map((d, i) => <path key={i} className={'sg_mkgrid' + (brand ? ' is-pull' : '')} d={d} />)}
+          <polygon className="sg_floor" points={camB.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
+          {faces.map((f, i) => <polygon key={i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.06}s` } : undefined} points={f.pts} />)}
+          {brand ? <polygon className="sg_mkroof" points={camB.pts(L_SHAPE.map(([x, y]) => [x, y, 4.2] as V3))} /> : null}
+          {dots.map((d, i) => <g key={i} style={{ opacity: d.o }} className={'sg_mkp' + d.cls}><circle className="sg_mkhalo" cx={d.x} cy={d.y} r={7} /><circle className="sg_mkdot" cx={d.x} cy={d.y} r={3} /></g>)}
+          <rect x="0" y="0" width="1200" height="700" fill="url(#sg_mkfade)" />
+          {cur.mode === 'brand' ? <text key="brand" className="sg_tag is-new" x={rx} y={ry} textAnchor="middle">Same name. New brand.</text> : null}
+          {lvl >= 2 ? tag('Paid search and social', 28, -0.9, cur.mode === 'paid') : null}
+          {lvl >= 3 ? tag('Email', 17, 2.3, cur.mode === 'email') : null}
+          {lvl >= 4 ? tag('Reactivation', 30, 1.9, cur.mode === 'react') : null}
+        </svg>
+        <div className="sg_grad" />
+        <p className="mono sg_now"><span>{String(Math.min(ci, MK_BEATS.length - 2) + 1).padStart(2, '0')} / {String(MK_BEATS.length - 1).padStart(2, '0')}</span><span>{cur.mode === 'end' ? 'Your monthly readout' : cur.k}</span></p>
+      </div></div>
+      <div className="sg_flfg"><div className="wrap">
+        <div className="sg_flcopy">
+          <p className="eyebrow">Working with Marketing</p>
+          <h2 className="display h2 sg_h">Make them come to you.</h2>
+          <p className="sg_lede">A brand with weight pulls people in. Marketing builds it, then widens the pull: new patients, regulars, and the ones who drifted away.</p>
+          {cur.mode === 'end' ? (
+            <div className="sg_flend">
+              <div className="sg_flread">
+                <span className="mono">Your monthly readout / Example</span>
+                {[['New patients', 72], ['Returning', 88], ['Reactivated', 46]].map(([l, a]) => (
+                  <div key={l as string} className="sg_flrow"><span className="mono">{l}</span><div><i className="is-now" style={{ width: a + '%' }} /></div></div>
+                ))}
+                <p className="mono">Where they came from, what they booked, what we’re changing next.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="sg_flnow sg_step is-on" key={cur.at}>
+              <span className="mono sg_n">{String(ci + 1).padStart(2, '0')}</span>
+              <b>{cur.k}</b>
+              <p>{cur.t}</p>
+            </div>
+          )}
+          <p className="mono sg_icnote">Example practice. The patients are made up.</p>
+        </div>
+      </div></div>
     </section>
   )
 }
