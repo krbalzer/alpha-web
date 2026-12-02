@@ -552,7 +552,7 @@
 .sg_npring{fill:none;stroke:rgba(232,228,218,.16);stroke-width:.8}
 .sg_npx.is-joined .sg_npring{stroke:rgba(232,228,218,.3)}
 .sg_nppath{fill:none;stroke:rgba(232,228,218,.22);stroke-width:1.2;stroke-dasharray:2 5}
-.sg_nppath.is-lit{stroke:var(--paper,#E8E4DA);stroke-dasharray:none;stroke-width:1.6;transition:all .4s}
+.sg_nppath.is-lit{stroke:var(--paper,#E8E4DA);stroke-dasharray:none;stroke-width:1.6} /* no transition: 'all' would animate the path's shape, so it lagged behind the turning scene */
 .sg_npstop{fill:#151513;stroke:rgba(232,228,218,.35);stroke-width:1}
 .sg_npstop.is-on{fill:var(--paper,#E8E4DA);stroke:var(--paper,#E8E4DA)}
 .sg_npstop.is-now{filter:drop-shadow(0 0 6px rgba(232,228,218,.7))}
@@ -564,3 +564,4 @@
 @keyframes sg_npf{to{stroke-dashoffset:-100}}
 @media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}
 @media (max-width:860px){.pg-dept .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}.pg-dept .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */
+.sg.is-hero .sg_flq{max-width:27rem}

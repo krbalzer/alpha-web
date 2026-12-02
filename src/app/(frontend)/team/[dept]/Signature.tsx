@@ -86,7 +86,7 @@ function OpsNetwork() {
             {Object.entries(ROOMS).map(([k, x]) => (
               <polygon key={k} className={'sg_rm' + (k === s.room ? ' is-on' : '')} points={pts([[x.x, x.y, 0], [x.x + x.w, x.y, 0], [x.x + x.w, x.y + x.h, 0], [x.x, x.y + x.h, 0]])} />
             ))}
-            {faces.map((f, i) => <polygon key={i} className={f.cls} points={f.pts} />)}
+            {faces.map((f, i) => <polygon key={f.k || i} className={f.cls} points={f.pts} />)}
             {Object.entries(ROOMS).map(([k, x]) => { const [lx, ly] = P([x.x + x.w / 2, x.y + x.h / 2, 0.2]); return <text key={k} className={'sg_rl' + (k === s.room ? ' is-on' : '')} x={lx} y={ly} textAnchor="middle">{x.t}</text> })}
             <rect x="0" y="0" width="1200" height="700" fill="url(#sg_fade)" />
             {/* standing wires, field team to every team */}
@@ -487,7 +487,7 @@ function OnTheMap() {
           </defs>
           {grid.map((d, i) => <path key={i} className={'sg_mkgrid' + (brand ? ' is-pull' : '')} d={d} />)}
           <polygon className="sg_floor" points={camB.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
-          {faces.map((f, i) => <polygon key={i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.06}s` } : undefined} points={f.pts} />)}
+          {faces.map((f, i) => <polygon key={f.k || i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.06}s` } : undefined} points={f.pts} />)}
           {brand ? <polygon className="sg_mkroof" points={camB.pts(L_SHAPE.map(([x, y]) => [x, y, 4.2] as V3))} /> : null}
           {dots.map((d, i) => <g key={i} style={{ opacity: d.o }} className={'sg_mkp' + d.cls}><circle className="sg_mkhalo" cx={d.x} cy={d.y} r={7} /><circle className="sg_mkdot" cx={d.x} cy={d.y} r={3} /></g>)}
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_mkfade)" />
@@ -590,7 +590,7 @@ function SellingIn({ hero }: { hero?: SigHero } = {}) {
           <path className="sg_nppath" d={cam.line(stops)} />
           {lit >= 0 ? <path className="sg_nppath is-lit" d={cam.line(stops.slice(0, lit + 1))} /> : null}
           <polygon className="sg_floor" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
-          {faces.map((f, i) => <polygon key={i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.05}s` } : undefined} points={f.pts} />)}
+          {faces.map((f, i) => <polygon key={f.k || i} className={f.cls} style={f.i >= 0 ? { transitionDelay: `${(f.i % 12) * 0.05}s` } : undefined} points={f.pts} />)}
           {stops.map((s, i) => { const [x, y] = cam.P(s); return <circle key={'n' + i} className={'sg_npstop' + (i <= lit ? ' is-on' : '') + (i === lit ? ' is-now' : '')} cx={x} cy={y} r={i === lit ? 5 : 3.2} /> })}
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_npfade)" />
           {now && !cur.joined ? <text key={'t' + lit} className="sg_tag is-new" x={now[0]} y={now[1] - 14} textAnchor="middle">{String(lit + 1).padStart(2, '0')} / {NP_STEPS[lit]}</text> : null}
@@ -695,7 +695,7 @@ function Flashlights({ hero }: { hero?: SigHero } = {}) {
           <polygon className="sg_floor is-dark" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
           {Object.keys(ROOMS).map((k) => <polygon key={k} className={'sg_flrm' + rm(k)} points={cam.pts(roomQuad(k))} />)}
           {cur.mode === 'one' ? <polygon className="sg_cone is-owner" points={hull([owner, ...([[1, 1, 0], [9, 1, 0], [9, 7, 0], [1, 7, 0]] as V3[]).map((q) => cam.P(q))])} /> : null}
-          {faces.map((f, i) => <polygon key={i} className={f.cls + ' is-dim'} points={f.pts} />)}
+          {faces.map((f, i) => <polygon key={f.k || i} className={f.cls + ' is-dim'} points={f.pts} />)}
           <rect x="0" y="0" width="1200" height="700" fill="url(#sg_flfade)" />
           {cur.mode === 'focus' ? (
             <g className="sg_beam">
@@ -783,6 +783,7 @@ function Foundation() {
     const b = E[(j + 1) % 4], q: V3[] = [[a[0], a[1], ez], [b[0], b[1], ez], [b[0], b[1], 0], [a[0], a[1], 0]]
     fd.push({ d: cam.depth(q) + 4, pts: cam.pts(q), cls: 'sg_earth' })
   })
+  fd.forEach((f, i) => { f.k = 'd' + i })
   fd.sort((a, b) => a.d - b.d)
   const faces = solids(cam, { neighbors: false })
   const near = L_SHAPE.reduce((m, c) => (cam.P([c[0], c[1], 0])[0] > cam.P([m[0], m[1], 0])[0] ? c : m), L_SHAPE[0]) // right-most corner, clear of the copy
@@ -794,13 +795,13 @@ function Foundation() {
             <radialGradient id="sg_fdfade" gradientUnits="userSpaceOnUse" cx={vw.ox} cy={vw.oy + vw.s * 6} r={vw.s * 40}><stop offset="45%" stopColor="#151513" stopOpacity="0" /><stop offset="100%" stopColor="#151513" stopOpacity="1" /></radialGradient>
           </defs>
           <polygon className="sg_grade" points={cam.pts([[-8, -8, 0], [32, -8, 0], [32, 30, 0], [-8, 30, 0]])} />
-          {fd.map((f, i) => <polygon key={'f' + i} className={f.cls} points={f.pts} />)}
+          {fd.map((f, i) => <polygon key={f.k || i} className={f.cls} points={f.pts} />)}
           {NEEDS.map((x, i) => i < courses ? (
             <polygon key={'r' + i} pathLength={100} className={'sg_run' + (running ? ' is-all' : '')} style={{ animationDelay: `${-i * 0.7}s` }}
               points={cam.pts(L_SHAPE.map(([lx, ly]) => [lx, ly, top - i * H - H / 2] as V3))} />
           ) : null)}
           <polygon className="sg_floor" points={cam.pts(L_SHAPE.map(([x, y]) => [x, y, 0] as V3))} />
-          {faces.map((f, i) => <polygon key={i} className={f.cls} points={f.pts} />)}
+          {faces.map((f, i) => <polygon key={f.k || i} className={f.cls} points={f.pts} />)}
           {PEOPLE.map(([x, y], i) => {
             const [bx, by] = cam.P([x, y, 0.35]), [sx, sy] = cam.P([x, y, 1.45]), [hx, hy] = cam.P([x, y, 2.05])
             const ask = need?.who === i

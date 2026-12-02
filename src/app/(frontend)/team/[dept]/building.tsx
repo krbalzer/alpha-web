@@ -38,7 +38,8 @@ export function camera(ang: number, tilt: number, vw: View) {
 }
 export type Cam = ReturnType<typeof camera>
 
-export type Face = { d: number; pts: string; cls: string }
+/** `k` is a stable key: faces are re-sorted every frame as the practice turns, so React must not match them by position. */
+export type Face = { d: number; pts: string; cls: string; k?: string }
 /** Walls, neighbour blocks and roofs, painted far to near. `extra` lets a page add its own solids into the same sort. */
 export function solids(cam: Cam, o: { wall?: number; inner?: number; neighbors?: boolean; extra?: Face[] } = {}) {
   const faces: Face[] = [...(o.extra || [])]
@@ -54,6 +55,7 @@ export function solids(cam: Cam, o: { wall?: number; inner?: number; neighbors?:
     const top: V3[] = c.map(([px, py]) => [px, py, z])
     faces.push({ d: cam.depth(top) + 0.01, pts: cam.pts(top), cls: 'sg_blk top' })
   })
+  faces.forEach((f, i) => { if (!f.k) f.k = 'f' + i })
   return faces.sort((a, b) => a.d - b.d)
 }
 
