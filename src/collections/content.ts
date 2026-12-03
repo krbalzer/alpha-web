@@ -3,6 +3,8 @@ import { REPORTS, STAGES } from '../lib/portal'
 import { admin, adminField, allow } from '../access'
 import { guard } from './guard'
 import type { CollectionConfig, GlobalConfig } from 'payload'
+import { ValidationError } from 'payload'
+import { findLeadFolder } from '../lib/dropbox'
 import { img, live, publicRead, seo, slug } from './fields'
 
 export const Articles: CollectionConfig = {
@@ -131,6 +133,11 @@ export const Leads: CollectionConfig = {
       { name: 'finSentAt', label: 'Financials sent for review', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Set when the owner presses Send financials to Tyler.' } },
       { name: 'portalToken', type: 'text', unique: true, index: true, admin: { readOnly: true, description: 'Private link: /portal/<this>. Anyone with it can see this portal, so send it only to the owner.' } },
       { name: 'files', type: 'join', collection: 'lead-files', on: 'lead' },
+      { name: 'dropboxFolder', label: 'Dropbox folder', type: 'text', admin: { description: 'The lead\'s folder name in 4. M&A Pipeline (or paste its Dropbox link). Portal uploads land in its From Company/Portal uploads. The site never creates, moves or renames folders.' } },
+      { type: 'row', fields: [
+        { name: 'dropboxFolderId', type: 'text', admin: { readOnly: true, description: 'Set when linked. Follows the folder if it moves stages.' } },
+        { name: 'dropboxFolderPath', label: 'Linked to', type: 'text', admin: { readOnly: true } },
+      ] },
     ] },
     { name: 'test', label: 'Test lead', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', description: 'Made-up data. Never synced to Smartsheet, Dropbox or notifications.' } },
     // Screening (src/lib/screen.ts): web leads wait for Tyler in Slack or on /partnerships
@@ -147,6 +154,18 @@ export const Leads: CollectionConfig = {
     beforeChange: [({ data, originalDoc }) => {
       // every lead gets a private portal link; older leads get one the next time they're saved
       if (data && !data.portalToken && !originalDoc?.portalToken) data.portalToken = randomBytes(24).toString('base64url')
+      return data
+    }, async ({ data, originalDoc }) => {
+      // link to Dropbox only when someone types or changes the folder (read-only lookup)
+      if (!data || data.dropboxFolder === undefined || data.dropboxFolder === originalDoc?.dropboxFolder) return data
+      if (!data.dropboxFolder) { data.dropboxFolderId = null; data.dropboxFolderPath = null; return data }
+      if (data.test ?? originalDoc?.test) throw new ValidationError({ errors: [{ path: 'dropboxFolder', message: 'Test leads never link to Dropbox.' }] })
+      try {
+        const f = await findLeadFolder(data.dropboxFolder)
+        data.dropboxFolderId = f.id; data.dropboxFolderPath = f.path
+      } catch (e) {
+        throw new ValidationError({ errors: [{ path: 'dropboxFolder', message: (e as Error).message }] })
+      }
       return data
     }],
   },
@@ -167,5 +186,6 @@ export const LeadFiles: CollectionConfig = {
     ] },
     { name: 'status', type: 'select', defaultValue: 'review', required: true, options: [{ label: 'In review', value: 'review' }, { label: 'Approved', value: 'ok' }, { label: 'Needs changes', value: 'fix' }] },
     { name: 'feedback', type: 'textarea', admin: { condition: (_, s) => s?.status === 'fix', description: 'What to change. The prospect sees this.' } },
+    { name: 'dropbox', label: 'In Dropbox', type: 'text', admin: { readOnly: true, description: 'Where the site added this file, or why it couldn\'t.' } },
   ],
 }

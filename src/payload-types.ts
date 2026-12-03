@@ -1615,6 +1615,9 @@ export interface Lead {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  dropboxFolder?: string | null;
+  dropboxFolderId?: string | null;
+  dropboxFolderPath?: string | null;
   /**
    * Made-up data. Never synced to Smartsheet, Dropbox or notifications.
    */
@@ -1643,6 +1646,7 @@ export interface LeadFile {
    * What to change. The prospect sees this.
    */
   feedback?: string | null;
+  dropbox?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -2472,6 +2476,9 @@ export interface LeadsSelect<T extends boolean = true> {
   finSentAt?: T;
   portalToken?: T;
   files?: T;
+  dropboxFolder?: T;
+  dropboxFolderId?: T;
+  dropboxFolderPath?: T;
   test?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2485,6 +2492,7 @@ export interface LeadFilesSelect<T extends boolean = true> {
   report?: T;
   status?: T;
   feedback?: T;
+  dropbox?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;

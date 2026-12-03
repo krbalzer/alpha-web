@@ -63,7 +63,7 @@ export default function PortalView(props: any) {
 {v.vDil ? (<>
 <section className="dsec"><div className="wrap">
 <div className="sec_h"><p className="eyebrow">Diligence tracker</p></div>
-<p className="prof_line">One shared Dropbox data room for you, your attorney and your accountant. Requests show up here as they come in.</p>
+<p className="prof_line">Your guide shares a Dropbox data room with you, your attorney and your accountant. Requests show up here as they come in.</p>
 <div className="dil">{(v.dil || []).map((d: any, d_i: number) => (<React.Fragment key={d_i}><div className={d.cls}><span>{d.n}</span><div><b>{d.t}</b><span className="dil_who">{d.who}</span></div><span className="dil_who">{d.what}</span><div><span className="dil_bar"><i style={{"width": `${d.pct}`} as React.CSSProperties}></i></span><span className="dil_s">{d.s}</span></div><span className="dil_ms">{d.ms}</span></div></React.Fragment>))}</div>
 </div></section>
 </>) : null}
