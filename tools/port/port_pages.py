@@ -244,6 +244,19 @@ DEPT_V2_CSS = '''
 '''
 
 
+DEPT_SCOPE_M_CSS = '''
+/* What we run, on phones: keep the column labels so the dots still mean something (Dec 2026) */
+@media (max-width:980px){.pg-dept .scope_h{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px;padding:10px 0 8px}
+.pg-dept .scope_h span:nth-child(2){display:none}
+.pg-dept .scope_h span:nth-child(n+3){justify-self:center;text-align:center}
+.pg-dept .scope_r{grid-template-columns:minmax(0,1fr) 58px 58px}
+.pg-dept .scope_r .dot{justify-self:center}}
+/* The rest of the Alpha team, on phones: one column, shorter cards (Dec 2026) */
+@media (max-width:720px){.pg-dept .others{grid-template-columns:1fr;gap:8px}
+.pg-dept .other{min-height:0;padding:18px 18px 16px}
+.pg-dept .other b{margin-top:14px;font-size:24px}}
+'''
+
 PROFILE_V2_CSS = '''
 /* yearbook card: the site's quote style, mono caps answers, no name over the photo (Dec 2026) */
 .pg-profile .yb_q{font-family:var(--h3);font-weight:700;font-style:italic;font-size:clamp(24px,2.35vw,34px);line-height:1.2;letter-spacing:-.012em}
@@ -1670,7 +1683,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=DEPT_SCOPE_M_CSS + IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
