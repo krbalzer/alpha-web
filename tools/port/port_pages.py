@@ -215,6 +215,10 @@ def dept_jsx(j):
     assert j.count(m) == 1
     j = j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
     # a department quote also shows without the involvement dial (Marketing, Dec 2026)
+    # department cards carry their team's faces (Dec 2026)
+    jo = '<a className="other" href={o.href}><span className="mono other_n">{o.k}</span>'
+    assert j.count(jo) == 1
+    j = j.replace(jo, '<a className="other" href={o.href}><span className="other_top"><span className="other_avs" aria-hidden="true">{(o.faces || []).map((f: any, f_i: number) => (<i key={f_i} className={f.cls ? \'oav \' + f.cls : \'oav\'}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : null}{f.t}</i>))}</span><span className="mono other_n">{o.k}</span></span>')
     q_old = '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div></>) : null}'
     assert j.count(q_old) == 1
     return j.replace(q_old, '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div>{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}')
@@ -260,6 +264,16 @@ DEPT_SCOPE_M_CSS = '''
 @media (max-width:720px){.pg-dept .others{grid-template-columns:1fr;gap:8px}
 .pg-dept .other{min-height:0;padding:18px 18px 16px}
 .pg-dept .other b{margin-top:14px;font-size:24px}}
+/* The rest of the Alpha team: the team's faces at the top of each card, overlapping like the home page (Dec 2026) */
+.pg-dept .other_top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pg-dept .other_avs{display:flex}
+.pg-dept .oav{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;border:2px solid #E6E2D8;margin-left:-14px;background:#C9C3B8;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:10px;color:rgba(14,14,13,.5);transition:margin .45s var(--ease),border-color .3s}
+.pg-dept .oav:first-child{margin-left:0}
+.pg-dept .oav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg-dept .oav.more{background:var(--ink);color:var(--bone);font-family:var(--mono);font-weight:700;font-size:11px}
+.pg-dept .other:hover .oav{border-color:var(--ink);margin-left:-6px}
+.pg-dept .other:hover .oav:first-child{margin-left:0}
+.pg-dept .other:hover .oav.more{background:var(--bone);color:var(--ink)}
 '''
 
 PROFILE_V2_CSS = '''
@@ -365,7 +379,7 @@ def dept_engine(e):
     e = rep(e, "    return {\n      hasPlate:", "    const DIAL = ['Hands-on', 'Shared', 'Hands-off'], WHO = { you: 'You lead', both: 'Together', us: 'We lead' }, mode = s.mode ?? 1;\n    return {\n      hasPlate:")
     e = rep(e, "team: D.team,", "team: D.team.map((p) => Object.assign({}, p, { iOnly: p.img ? '' : p.init })),")
     e = rep(e, "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line })),",
-            "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug })),")
+            "others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: '/team/' + x.slug, faces: x.faces || [] })),")
     return dept_flow_engine(e)
 
 
