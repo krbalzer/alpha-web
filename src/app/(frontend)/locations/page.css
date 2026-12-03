@@ -739,3 +739,6 @@ html body .pg-locations .pan{top:auto;bottom:12px;max-height:calc(100% - 24px);o
 html body .pg-locations .pan::-webkit-scrollbar{display:none}
 html body .pg-locations .pan_img{aspect-ratio:2.2/1}
 }
+/* Safari: a % height inside an aspect-ratio grid box resolves to the photo's own height, leaving a band at the top. Pin it instead. */
+.pg-locations .fav{position:relative}
+.pg-locations .fav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
