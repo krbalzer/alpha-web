@@ -60,7 +60,7 @@ export function TeamBenefits() {
         </div>
         <div className="sg_tbcard" key={r.id} aria-live="polite">
           <div className="sg_tbtop">
-            <span className="sg_tbav lg" aria-hidden="true">{r.ini}</span>
+            <span className="sg_tbav sg_tbav_lg" aria-hidden="true">{r.ini}</span>
             <span><b>{r.t}</b><span className="mono">{r.hrs} hrs a week · {full ? 'Full-time' : 'Part-time'}</span></span>
             <span className="sg_tbn" aria-label={`${have} of ${all.length} benefits`}><b>{have}</b><span className="mono">of {all.length}</span></span>
           </div>
