@@ -245,12 +245,17 @@ DEPT_V2_CSS = '''
 
 
 DEPT_SCOPE_M_CSS = '''
-/* What we run, on phones: keep the column labels so the dots still mean something (Dec 2026) */
-@media (max-width:980px){.pg-dept .scope_h{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px;padding:10px 0 8px}
+/* What we run, on phones: the column labels stick to the top while you read, the dots sit close together,
+   and each description wraps in the left column instead of running under the dots (Dec 2026) */
+@media (max-width:980px){.pg-dept .scope_h{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px;column-gap:2px;padding:10px 0 8px;position:sticky;top:0;z-index:5;background:var(--bone,#DFDCD4)}
 .pg-dept .scope_h span:nth-child(2){display:none}
-.pg-dept .scope_h span:nth-child(n+3){justify-self:center;text-align:center}
-.pg-dept .scope_r{grid-template-columns:minmax(0,1fr) 58px 58px}
-.pg-dept .scope_r .dot{justify-self:center}}
+.pg-dept .scope_h span:nth-child(n+3){justify-self:center;text-align:center;white-space:nowrap;font-size:9px}
+.pg-dept .scope_r{grid-template-columns:minmax(0,1fr) 60px 60px;column-gap:2px;align-items:start}
+.pg-dept .scope_r b{grid-column:1;grid-row:1}
+.pg-dept .scope_r span{grid-column:1;grid-row:2}
+.pg-dept .scope_r .dot{justify-self:center;grid-row:1;margin-top:4px}
+.pg-dept .scope_r .dot:nth-of-type(1){grid-column:2}
+.pg-dept .scope_r .dot:nth-of-type(2){grid-column:3}}
 /* The rest of the Alpha team, on phones: one column, shorter cards (Dec 2026) */
 @media (max-width:720px){.pg-dept .others{grid-template-columns:1fr;gap:8px}
 .pg-dept .other{min-height:0;padding:18px 18px 16px}
