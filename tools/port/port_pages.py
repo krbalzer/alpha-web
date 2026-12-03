@@ -261,14 +261,14 @@ PROFILE_V2_CSS = '''
 .ph_cut.is-full .ph_img{object-fit:contain;object-position:50% 100%}
 /* Profile on phones (Dec 2026) */
 @media (max-width:820px){
-.pg-profile .ph_bar{gap:14px}
+.pg-profile .ph_bar{gap:14px;padding-top:0}
 .pg-profile .ph_dept{white-space:nowrap;flex:none}
 .pg-profile .ph_roster{gap:3px;min-width:0}
 .pg-profile .rf{width:30px;height:30px;flex:none}
 .pg-profile .ph_grid:has(.is-full){display:block}
-.pg-profile .ph_fig:has(.is-full){height:min(64svh,600px);min-height:0;margin-top:10px}
+.pg-profile .ph_fig:has(.is-full){height:min(64svh,600px);min-height:0;margin-top:4px}
 .pg-profile .ph_fig:has(.is-full) .ph_shadow{display:none}
-.pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-15svh;padding-top:0}
+.pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-27svh;padding-top:0}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .pill{display:none}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .ph_name{font-size:clamp(52px,16.5vw,84px);margin-top:0}
 .pg-profile .ph_line{margin:18px 0 22px}
@@ -289,7 +289,7 @@ PROFILE_V2_CSS = '''
 /* Profile on phones: the full-length photo fades into the hero at its feet and drifts slower than the page (Dec 2026) */
 @media (max-width:820px){
 .pg-profile .ph_fig:has(.is-full){overflow:hidden}
-.pg-profile .ph_fig:has(.is-full)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(211,207,197,0) 0%,rgba(211,207,197,.55) 45%,#D3CFC5 88%)}
+.pg-profile .ph_fig:has(.is-full)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(211,207,197,0) 0%,rgba(211,207,197,.6) 40%,#D3CFC5 80%)}
 @supports (animation-timeline:scroll()){
 .pg-profile .ph_cut.is-full .ph_img{animation:phDrift linear both;animation-timeline:scroll(root);animation-range:0 100svh}
 @keyframes phDrift{to{transform:translateY(22%)}}
