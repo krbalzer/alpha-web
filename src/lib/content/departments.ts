@@ -280,7 +280,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     scope: [
       { a: 'Hiring', d: 'Openings posted from Paylocity across the site, by location.', you: true },
       { a: 'Pay', d: 'Biweekly payroll, and timekeeping your team is trained on before the first run.', you: false },
-      { a: 'Benefits', d: 'Medical and prescription, dental, vision, a 401(k) with a company match, Headspace and voluntary benefits.', you: false },
+      { a: 'Benefits', d: 'Medical and prescription, dental, vision, a 401(k) with a company match, HSA and FSA options, mental health support at no cost, and voluntary life, disability and supplemental coverage.', you: false }, // AAP Benefit Overview (Karlee, Dec 3 2026); amounts left off, the PDF is marked confidential
       { a: 'Systems', d: 'Paylocity for pay, time and HR, set up and supported for your team.', you: false },
       { a: 'Employee relations', d: 'A real person for the hard conversations and the everyday questions.', you: true },
       { a: 'Compliance training', d: 'The required trainings, organized and tracked.', you: false },
@@ -288,7 +288,9 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     faq: [
       { q: 'Will my team’s pay change?', a: 'No. People come in as is. Pay doesn’t change on day one.' },
       { q: 'Can we keep doing the things we do for our team?', a: 'Yes. Closing between Christmas and New Year’s, the summer trip, the year-end party. Those continue.' },
-      { q: 'When are benefits available, and who can join?', a: 'Your team can enroll within their first 30 days: medical and prescription, dental, vision, and a 401(k) with a company match. Headspace is available from day one.' },
+      { q: 'When are benefits available, and who can join?', a: 'Your team can enroll within their first 30 days. Medical is for full-time team members, 30 hours a week or more. Dental, vision, a 401(k) with a company match, HSA and FSA options and voluntary coverage are there too, and Headspace is available from day one.' },
+      { q: 'What happens to the health plan we have now?', a: 'If you already have a medical plan, we can take over running it and keep the contract, so your team’s coverage doesn’t skip a beat. If you don’t, we get quotes from leading carriers for you.' },
+      { q: 'Does our time-off policy change?', a: 'No. Your team keeps the time-off policies they have today.' }, // Karlee: we follow the current policies the practice brings on
       { q: 'Who tells my team?', a: 'You do. Before close we learn what matters to your people, so we’re ready for their questions the day they hear.' },
       { q: 'When does payroll move over?', a: 'As soon as your team is set up and trained on our timekeeping. That first paycheck matters more to us than anything else we do in the move.' },
       { q: 'Who do we call?', a: 'A named person. We’re not a function. We’re a group of people who work within one.' },
