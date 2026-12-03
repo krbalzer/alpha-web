@@ -268,7 +268,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .ph_grid:has(.is-full){display:block}
 .pg-profile .ph_fig:has(.is-full){height:min(64svh,600px);min-height:0;margin-top:4px}
 .pg-profile .ph_fig:has(.is-full) .ph_shadow{display:none}
-.pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-27svh;padding-top:0}
+.pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-22svh;padding-top:0}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .pill{display:none}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .ph_name{font-size:clamp(52px,16.5vw,84px);margin-top:0}
 .pg-profile .ph_line{margin:18px 0 22px}
