@@ -25,7 +25,7 @@ const same = (cms: string, wf: string) => {
  * person's own bio (adapted, not verbatim); stats are only numbers their bios state, with the source sentence alongside.
  * Fill only while the field is empty.
  */
-const HERO: Record<string, { line: string; metrics?: { value: string; label: string }[] }> = {
+const HERO: Record<string, { line: string; was?: string; metrics?: { value: string; label: string }[] }> = {
   'Alexandra FitzPatrick': { line: 'Keeps your EMR, email and phones running.' },
   'Preston Chakara': { line: 'The financial side of your partnership, from valuation to deal structure.' },
   'Eric Redd': { line: 'Financial reporting you can trust to make decisions.', metrics: [{ value: '20', label: 'Years in finance' }] }, // "Over the course of his 20-year career"
@@ -53,8 +53,8 @@ const HERO: Record<string, { line: string; metrics?: { value: string; label: str
   'Katie Gaffney': { line: 'Keeps every integration activity organized and on track.' },
   'Lauren Larocca': { line: 'Partner-branded ads, print and social, designed in house.' },
   'Kevin Balzer': { line: 'Your brand, wherever and however it’s experienced.' },
-  'Rebekah Brannon': { line: 'Growth through new services, training and pricing.' },
-  'Mitchell Outka': { line: 'Digital ads and automation, tuned for return.' },
+  'Rebekah Brannon': { line: 'The right offers in front of the right people, on every channel.', was: 'Growth through new services, training and pricing.' }, // Andrea, Dec 3 2026 (adapted)
+  'Mitchell Outka': { line: 'Paid performance, analytics and the tech that tracks it all.', was: 'Digital ads and automation, tuned for return.' }, // Andrea, Dec 3 2026 (adapted)
   'Andrew Goldfein': { line: 'Builds on what makes your practice special, rather than fitting it into a mold.', metrics: [{ value: '$2.7B', label: 'Private equity transaction at Affordable Care' }] }, // "a private equity liquidity event during his time at Affordable Care, which was a $2.7 billion transaction"
 }
 
@@ -87,7 +87,7 @@ export async function fillTeamFromWebflow(p: Payload, { photos }: { photos: bool
       if (id) data.yearbook = { ...yb, ...((data.yearbook as object) || {}), photo: id }
     }
     const h = HERO[w.name]
-    if (h && !(m.line || '').trim()) data.line = h.line
+    if (h && (!(m.line || '').trim() || (h.was && m.line === h.was))) data.line = h.line // `was`: replace an earlier draft only while it's untouched
     if (h?.metrics && !(m.metrics || []).length) data.metrics = h.metrics
     if (!Object.keys(data).length) continue
     await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })

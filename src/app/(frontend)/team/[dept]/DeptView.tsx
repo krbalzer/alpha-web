@@ -91,7 +91,7 @@ export default function DeptView(props: any) {
 {v.hasDial ? (<><div className="dial"><span className="mono dial_k">How involved do you want to be?</span><div className="dial_b" role="group" aria-label="How involved do you want to be">{(v.dialBtns || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><button className={m.cls} onClick={m.go} aria-pressed={m.on}>{m.t}</button></React.Fragment>))}</div></div>{(v.dialGroups || []).map((g: any, g_i: number) => (<React.Fragment key={g_i}><div className="dg"><p className="mono dg_h"><span>{g.h}</span><span>{g.k}</span></p>{(g.rows || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="dg_r"><b>{r.a}</b><span>{r.d}</span><em className={r.cls}>{r.who}</em></div></React.Fragment>))}</div></React.Fragment>))}{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}{v.noDial ? (<><div className="scope">
 <div className="scope_h mono"><span>Area</span><span>What that means</span><span>We run</span><span>{v.d.scopeYou}</span></div>
 {(v.d.scope || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="scope_r"><b>{s.a}</b><span>{s.d}</span><i className="dot on" aria-label="Alpha runs"></i><i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}
-</div></>) : null}
+</div>{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}
 </div></>) : null}
 </section>
 

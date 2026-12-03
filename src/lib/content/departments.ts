@@ -34,27 +34,33 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   marketing: {
     proof: { n: '8 rebrands', l: '11 sites built, in 8 states' }, // from the Marketing stats
     h1b: 'for aesthetic', h1c: 'practices',
+    quote: { q: '“Marketing’s goal is to keep that relationship alive in perpetuity.”', who: 'Andrea Beck / CMO' }, // Andrea, Dec 3 2026, verbatim
     stats: [{ n: '8', l: 'Rebrands' }, { n: '11', l: 'Sites built' }, { n: '8', l: 'States' }],
-    plate: [{ stop: 'Briefing and managing agencies', get: 'A team that only does aesthetics' }, { stop: 'Writing campaigns at 10pm', get: 'Campaigns planned a quarter ahead' }, { stop: 'Chasing a developer for a small change', get: 'Site changes the same week' }, { stop: 'Guessing what works in other markets', get: 'What’s working across every partner' }],
+    plate: [{ stop: 'Briefing and managing agencies', get: 'A team that only does aesthetics' }, { stop: 'Writing campaigns at 10pm', get: 'Campaigns planned at least a month ahead' }, { stop: 'Chasing a developer for a small change', get: 'Site changes, typically within two weeks' }, { stop: 'Guessing what works in other markets', get: 'What’s working across every partner' }],
     scope: [
       { a: 'Brand', d: 'Identity, voice and guidelines. Refined or rebuilt, depending on where you are.', you: true },
       { a: 'Website', d: 'Design, build, CMS, SEO and every change after launch.', you: true },
       { a: 'Launches', d: 'New treatments, devices, providers and locations, start to finish.', you: true },
-      { a: 'Campaigns', d: 'Seasonal and always-on, paid and organic, planned a quarter ahead.', you: true },
+      { a: 'Campaigns', d: 'Seasonal and always-on, paid and organic, planned at least a month ahead.', you: true },
+      { a: 'Performance', d: 'Paid digital, email and SMS, with support on the channels your team runs.', you: false },
       { a: 'Content and social', d: 'Shoots, edits and posting, in your brand’s voice.', you: true },
-      { a: 'Reviews', d: 'Requests, responses and reputation across platforms.', you: false },
-      { a: 'Reporting', d: 'What ran, what it cost and what it booked, every month.', you: false },
+      { a: 'Reviews', d: 'Requests, responses and reputation across platforms. A joint effort with your team.', you: true },
+      { a: 'Reporting', d: 'What ran, what it cost and what it booked, tracked from the ad to the booking, every month.', you: false },
     ],
     ninety: [
-      { d: 'Days 1–14', t: 'Audit', x: 'Brand, site, reviews and every channel. What to keep, what to fix, what to stop.' },
-      { d: 'Days 15–30', t: 'The plan', x: 'A 90-day plan and a quarter calendar, agreed with you before anything ships.' },
-      { d: 'Days 31–60', t: 'First wins', x: 'Site fixes, the review engine and the first campaign go live.' },
-      { d: 'Days 61–90', t: 'Running', x: 'Monthly calendar, monthly reporting, and launches on a schedule.' },
+      // Andrea + Kevin, Dec 3 2026: goals, not all current practice; partners hear what the page says before launch
+      { d: 'Days 1–14', t: 'Audit', x: 'Brand, site, social, reviews, paid and the agencies running them. What to keep, what to fix, what to stop.' },
+      { d: 'Days 15–30', t: 'The plan', x: 'A kickoff with you, then an organic plan (site, social, local partnerships) and a performance plan (paid, email, SMS), agreed before anything ships.' },
+      { d: 'Days 31–60', t: 'Connected', x: 'Your booking system and CRM are connected, so every online booking traces back to the ad or channel that brought it in. First campaigns go live.' },
+      { d: 'Days 61–90', t: 'First readout', x: 'By the end of month two, your first readout: what ran, what it cost and what it booked. Then every month.' },
     ],
-    // board FAQ minus the three answers still marked as placeholders
+    // board FAQ; "What does Marketing cost me?" stays off until John and New Partnerships sign off (draft in Open Questions)
     faq: [
       { q: 'Do I keep my brand?', a: 'Yes. Some partners relaunch, some refine, some keep everything as it is. The grid above shows where each one landed.' },
-      { q: 'How fast do website changes happen?', a: 'Site changes go out the same week.' },
+      { q: 'How fast do website changes happen?', a: 'Typically within two weeks.' }, // Andrea: SLA is a 2-week turnaround
+      { q: 'Who approves what goes out?', a: 'You do. We steward your brand with you, so nothing goes out without your eyes on it, unless you choose to hand some of it to us.' }, // Andrea, Dec 3; avoid "ownership"
+      { q: 'Can I keep my current agency?', a: 'Maybe. We vet every agency of record for fit. Some work consolidates across the network, which keeps standards and costs in line, so we decide together what stays.' }, // Andrea, Dec 3
+      { q: 'How will I know what marketing is booking?', a: 'Your booking system and CRM are connected from the start, so online bookings are tied back to the ad or channel that brought them in. You see it in your monthly readout.' }, // Andrea: EMR + CRM integration, end to end
     ],
     partners: [['001', 'Esthetics Center', 'r'], ['002', 'HTB Aesthetics', 'r'], ['003', 'Refined Aesthetics', 'p'], ['005', 'Laser Center of Marin', 'r'], ['006', 'Williams Center', 'p'], ['007', 'Anne Therese Aesthetics', 'k'], ['008', 'RN Esthetics', 'r'], ['009', 'Dontage', 'p'], ['010', 'CAMI Aesthetics', 'r'], ['011', 'InBloom', 'p', '/img/p-inbloom.webp'], ['012', 'Flawless', 'p', '/img/p-flawless.webp'], ['013', 'Mint + Needle', 'r', '/img/p-mint.webp'], ['014', 'Privé Med Spa', 'r', '/img/p-prive.webp'], ['015', 'LexRx', 'r', '/img/p-lexrx.webp'], ['016', 'Preva Aesthetics', 'k', '/img/p-preva.webp']],
   },

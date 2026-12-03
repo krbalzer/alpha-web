@@ -213,7 +213,11 @@ def dept_jsx(j):
     # signature module per department (Signature.tsx), right after the timeline
     m = '{/* ============ WHAT COMES OFF YOUR PLATE ============ */}'
     assert j.count(m) == 1
-    return j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
+    j = j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
+    # a department quote also shows without the involvement dial (Marketing, Dec 2026)
+    q_old = '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div></>) : null}'
+    assert j.count(q_old) == 1
+    return j.replace(q_old, '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div>{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}')
 
 
 
