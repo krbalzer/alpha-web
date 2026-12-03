@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
 import { JoiningNetwork, SwitchedOn } from './HeroScenes'
+import { TeamBenefits } from './TeamBenefits'
 import { C, L_SHAPE, NEIGHBORS, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /**
@@ -35,7 +36,7 @@ export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
   if (slug === 'it') return hero ? <><SwitchedOn hero={hero} /><Switchover /></> : <Switchover />
   if (slug === 'marketing') return <OnTheMap hero={hero} />
   if (slug === 'finance') return <Flashlights hero={hero} />
-  if (slug === 'hr') return <Foundation hero={hero} />
+  if (slug === 'hr') return <><Foundation hero={hero} /><TeamBenefits /></>
   if (slug === 'new-partnerships') return <><SellingIn hero={hero} /><PartnerFit /><PortalPath /></>
   return null
 }
