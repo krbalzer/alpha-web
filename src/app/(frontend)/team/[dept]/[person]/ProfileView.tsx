@@ -99,7 +99,7 @@ export default function ProfileView(props: any) {
 <blockquote>“{v.q.q}”</blockquote>
 <figcaption><span className="say_av">{v.q.init}</span><span><b>{v.q.who}</b><span className="mono">{v.q.role}</span></span></figcaption>
 </figure>
-<div className="say_nav mono"><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button></div>
+<div className={v.qNavCls}><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button></div>
 </div>
 </section>
 

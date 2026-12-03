@@ -25,3 +25,43 @@ export async function applyFounderExtras(p: Payload) {
   }
   p.logger.info(`founders: ${n} filled from founders-extra.json`)
 }
+
+/**
+ * Tuck-in founders (Dec 2026): Dr. Lynn Nieman of Blossom Medical, now Refined at Blossom. Her founder page hangs on the
+ * tuck-in (getFounder in src/lib/pages.ts). Created once, linked to the tuck-in, headshot from her location lead photo.
+ * Trait and quote lines are verbatim from her interview with timecodes; the bio is drafted from the facts already on the
+ * Refined at Blossom location page (anesthesiologist, the riding fall, the borrowed room, the festival, Sarah's classes).
+ */
+const LYNN = {
+  slug: 'lynn-nieman', tuckIn: 'blossom-medical', location: 'refined-aesthetics-winchester',
+  data: {
+    name: 'Dr. Lynn Nieman', credentials: 'MD', kind: 'provider', status: 'active',
+    bio: [
+      'A board-certified anesthesiologist, Dr. Nieman came to aesthetics while a riding fall kept her out of the operating room for twelve weeks. Some of her first hands-on injectables training was with Sarah Safa of Refined Aesthetics, an hour away in Leesburg.',
+      'She opened Blossom Medical in Old Town Winchester in a single treatment room, offered by two physician friends who had one to spare, and named it for the Apple Blossom Festival. In 2026 Blossom joined Refined Aesthetics as Refined at Blossom, and she stayed on as its medical director.',
+    ],
+    traits: [
+      { label: 'Named for the town', line: '“I wanted the namesake to be a nod to the people and the place which are at the heart of what we do.”' },
+      { label: 'Community over competition', line: '“She is one of the first people that I heard say community over competition.”' },
+      { label: 'Better, not different', line: '“We are only getting better. We are not changing.”' },
+    ],
+    quotes: [{ text: 'I’m not leaving.', source: 'Dr. Lynn Nieman, interview 00:18:33' }],
+  },
+}
+
+export async function ensureTuckInFounders(p: Payload) {
+  const tk = (await p.find({ collection: 'tuck-ins', where: { slug: { equals: LYNN.tuckIn } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; founders?: (number | { id: number })[] } | undefined
+  if (!tk) return
+  let f = (await p.find({ collection: 'founders', where: { slug: { equals: LYNN.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number } | undefined
+  if (!f) {
+    const loc = (await p.find({ collection: 'locations', where: { slug: { equals: LYNN.location } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { lead?: { photo?: number | null } } | undefined
+    const d = LYNN.data
+    f = (await p.create({ collection: 'founders', overrideAccess: true, data: {
+      name: d.name, slug: LYNN.slug, credentials: d.credentials, kind: d.kind, status: d.status, live: true,
+      headshot: loc?.lead?.photo ?? undefined, bio: rich(d.bio), traits: d.traits, quotes: d.quotes,
+    } as never })) as { id: number }
+    p.logger.info('founders: Dr. Lynn Nieman created')
+  }
+  const ids = (tk.founders || []).map((x) => (typeof x === 'object' ? x.id : x))
+  if (!ids.includes(f.id)) await p.update({ collection: 'tuck-ins', id: tk.id, overrideAccess: true, data: { founders: [...ids, f.id] } as never })
+}

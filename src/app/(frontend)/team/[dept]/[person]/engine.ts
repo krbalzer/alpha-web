@@ -41,10 +41,10 @@ export class ProfileEngine extends DCLogic {
       setTl: (el) => { if (!el || this.io || typeof IntersectionObserver === 'undefined') return; this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { set({ tlOn: true }); this.io.disconnect(); } }, { threshold: .2 }); this.io.observe(el); },
       phases: fd.ph.map((t, k) => ({ k: keys[k], t, cls: 'ph4' + (t.indexOf('Not involved') === 0 ? '' : ' live') })),
       focusName: fd.name, notHome: focus !== p.dept, resetFocus: () => set({ focus: null }),
-      q: Object.assign({ init: '' }, q), qCount: String(qi + 1).padStart(2, '0') + ' / ' + String(p.quotes.length).padStart(2, '0'),
+      q: Object.assign({ init: '' }, q), qCount: String(qi + 1).padStart(2, '0') + ' / ' + String(p.quotes.length).padStart(2, '0'), qNavCls: 'say_nav mono' + (p.quotes.length > 1 ? '' : ' is-one'),
       qNext: () => set({ qi: qi + 1 }), qPrev: () => set({ qi: qi - 1 + p.quotes.length }),
       hasPods: p.pods.length > 0,
-      filters: ['all', p.dept, 'np', 'fin', 'lead'].filter((v, k, a) => a.indexOf(v) === k).map((f) => ({ t: f === 'all' ? 'Everyone' : dn(f), cls: 'flt' + (flt === f ? ' is-on' : ''), go: () => set({ flt: f }) })),
+      filters: ['all', p.dept].concat(D.depts.map((x) => x.slug)).filter((v, k, a) => a.indexOf(v) === k && (v === 'all' || D.everyone.some((o) => o.dept === v))).map((f) => ({ t: f === 'all' ? 'Everyone' : dn(f), cls: 'flt' + (flt === f ? ' is-on' : ''), go: () => set({ flt: f }) })),
       others: D.everyone.filter((o) => o.slug !== p.slug && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, iOnly: o.img ? '' : o.init, img: o.img, href: o.href, title: o.title, dept: dn(o.dept),
         go: () => { const j = D.team.indexOf(o); if (j >= 0) { go(j, j > i ? 1 : -1); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); } } }))
     };

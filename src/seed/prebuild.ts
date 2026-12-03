@@ -70,6 +70,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   const { placeMedia } = await import('./place-media')
   if (blobOk) await placeMedia(p)
   else console.warn('media: placements skipped, Blob token cannot write')
+  // tuck-in founders (Dr. Lynn Nieman): after place-media so her headshot is in
+  const { ensureTuckInFounders } = await import('./founder-extras')
+  await ensureTuckInFounders(p).catch((e) => console.warn('founders: tuck-in skipped', e))
   // reviewed partner-page copy (copy inventory); applies only over the copy it replaces
   const { applyCopyPasses } = await import('./copy-passes')
   await applyCopyPasses(p).catch((e) => console.warn('copy: pass skipped', e))

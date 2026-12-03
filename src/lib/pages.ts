@@ -301,27 +301,34 @@ export const getFounder = cache(async (slug: string) => {
   const { brands, locations, founders } = await getNetworkAll()
   const fd = founders.find((f) => f.slug === slug)
   if (!fd) return null
-  const b = brands.find((x) => brandFounders(x).some((y) => y.id === fd.id))
+  let b = brands.find((x) => brandFounders(x).some((y) => y.id === fd.id))
+  // a tuck-in founder (Dr. Lynn Nieman, Blossom Medical): her page hangs on the brand her practice joined, scoped to her location
+  const tk = b ? undefined : (await (await db()).find({ collection: 'tuck-ins', where: { and: [LIVE, { founders: { in: [fd.id] } }] }, limit: 1, depth: 0 })).docs[0]
+  if (!b && tk) b = brands.find((x) => x.id === (typeof tk.brand === 'object' ? tk.brand?.id : tk.brand))
   if (!b) return null
   const n = pad3(b.ptr)
-  const locs = firstLoc(b, locations).sort(byOrder)
+  const tkLoc = tk && tk.kind === 'location' ? (typeof tk.location === 'object' ? tk.location?.id : tk.location) : null
+  const locs = firstLoc(b, locations).filter((l) => !tkLoc || l.id === tkLoc).sort(byOrder)
   const cta = (await getCtaImages()).find((x) => x.brand === b.slug)
   const [first, ...rest] = fd.name.split(' ')
   const cities = [...new Set(locs.map((l) => l.city))]
   const sinceYear = b.since ? new Date(b.since).getUTCFullYear() : null
   const path = (fd.milestones || []).filter((m) => m.line).sort((a, z) => (a.year || 0) - (z.year || 0)).map((m) => ({ y: m.year ? String(m.year) : '', t: m.line || '', d: '' }))
-  if (sinceYear && !path.some((m) => /alpha/i.test(m.t))) path.push({ y: String(sinceYear), t: `Partner ${n}`, d: 'Joins Alpha Aesthetics Partners.', alpha: true } as never)
+  const tkName = tk ? locs[0]?.name || b.name : ''
+  const tkYear = tk?.closed ? new Date(tk.closed).getUTCFullYear() : null
+  if (tk) { if (tkYear && !path.some((m) => /alpha|refined/i.test(m.t))) path.push({ y: String(tkYear), t: tkName, d: `${tk.formerName} joins ${b.name} and Alpha.`, alpha: true } as never) }
+  else if (sinceYear && !path.some((m) => /alpha/i.test(m.t))) path.push({ y: String(sinceYear), t: `Partner ${n}`, d: 'Joins Alpha Aesthetics Partners.', alpha: true } as never)
   const others = founders.filter((x) => x.id !== fd.id && x.status !== 'former').map((x) => {
     const xb = brands.find((y) => brandFounders(y).some((z) => z.id === x.id))
     const xl = xb ? firstLoc(xb, locations)[0] : null
     return xb ? { name: x.name, cred: x.credentials || '', brand: xb.name, city: xl?.city || '', img: url(x.headshot as Media, 'card') || '', href: `/founders/${x.slug}` } : null
   }).filter(Boolean)
   return {
-    b: { n, ptr: `PTR ${n}`, name: b.name, short: b.short || b.name, since: monthYear(b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
+    b: { n, ptr: `PTR ${n}`, name: tk ? tkName : b.name, short: b.short || b.name, since: monthYear(tk?.closed || b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
       states: [...new Set(locs.map((l) => l.state))], href: `/brands/${b.slug}`, cta: cta?.src || '', ctaSet: cta?.srcSet || '',
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },
     f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), last: first === 'Dr.' ? rest.slice(1).join(' ') : rest.join(' '), cred: fd.credentials || '',
-      role: fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
+      role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
       portrait: heroOf(fd), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),

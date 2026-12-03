@@ -259,6 +259,33 @@ PROFILE_V2_CSS = '''
 .b_top{background:#D3CFC5}
 .ph_cut.is-full{width:100%;height:100%;border-radius:0;overflow:visible}
 .ph_cut.is-full .ph_img{object-fit:contain;object-position:50% 100%}
+/* Profile on phones (Dec 2026) */
+@media (max-width:820px){
+.pg-profile .ph_bar{gap:14px}
+.pg-profile .ph_dept{white-space:nowrap;flex:none}
+.pg-profile .ph_roster{gap:3px;min-width:0}
+.pg-profile .rf{width:30px;height:30px;flex:none}
+.pg-profile .ph_grid:has(.is-full){display:block}
+.pg-profile .ph_fig:has(.is-full){height:min(64svh,600px);min-height:0;margin-top:10px}
+.pg-profile .ph_fig:has(.is-full) .ph_shadow{display:none}
+.pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-15svh;padding-top:0}
+.pg-profile .ph_fig:has(.is-full)+.ph_txt .pill{display:none}
+.pg-profile .ph_fig:has(.is-full)+.ph_txt .ph_name{font-size:clamp(52px,16.5vw,84px);margin-top:0}
+.pg-profile .ph_line{margin:18px 0 22px}
+.pg-profile .ph_stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding-top:16px}
+.pg-profile .ph_stat{padding:0 10px}
+.pg-profile .ph_stat span{max-width:none}
+.pg-profile .ph_nav{margin-top:26px}
+.pg-profile .ph_txt{padding-bottom:44px}
+.pg-profile .say_av:empty{display:none}
+.pg-profile .say_nav.is-one{display:none}
+.pg-profile .split_head{display:block}
+.pg-profile .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:18px calc(-1 * clamp(16px,4.5vw,64px)) 0;padding:0 clamp(16px,4.5vw,64px)}
+.pg-profile .filters::-webkit-scrollbar,.pg-profile .others2::-webkit-scrollbar{display:none}
+.pg-profile .flt{flex:none}
+.pg-profile .others2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;margin:0 calc(-1 * clamp(16px,4.5vw,64px));padding:0 clamp(16px,4.5vw,64px) 6px;scroll-padding:0 clamp(16px,4.5vw,64px)}
+.pg-profile .o2{flex:0 0 44vw;scroll-snap-align:start}
+}
 '''
 
 
