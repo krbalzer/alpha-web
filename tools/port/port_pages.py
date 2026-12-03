@@ -286,6 +286,15 @@ PROFILE_V2_CSS = '''
 .pg-profile .others2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;margin:0 calc(-1 * clamp(16px,4.5vw,64px));padding:0 clamp(16px,4.5vw,64px) 6px;scroll-padding:0 clamp(16px,4.5vw,64px)}
 .pg-profile .o2{flex:0 0 44vw;scroll-snap-align:start}
 }
+/* Profile on phones: the full-length photo fades into the hero at its feet and drifts slower than the page (Dec 2026) */
+@media (max-width:820px){
+.pg-profile .ph_fig:has(.is-full){overflow:hidden}
+.pg-profile .ph_fig:has(.is-full)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(211,207,197,0) 0%,rgba(211,207,197,.55) 45%,#D3CFC5 88%)}
+@supports (animation-timeline:scroll()){
+.pg-profile .ph_cut.is-full .ph_img{animation:phDrift linear both;animation-timeline:scroll(root);animation-range:0 100svh}
+@keyframes phDrift{to{transform:translateY(22%)}}
+}}
+@media (max-width:820px) and (prefers-reduced-motion:reduce){.pg-profile .ph_cut.is-full .ph_img{animation:none}}
 '''
 
 
