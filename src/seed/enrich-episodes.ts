@@ -151,9 +151,9 @@ ${ctx.transcript}`
     body: JSON.stringify({
       model,
       max_tokens: 8000,
-      system: `You prepare podcast episode pages for Alpha Aesthetics Partners' podcast network. Read the whole transcript, then call the episode tool once.\n\n${VOICE}`,
+      system: `You prepare podcast episode pages for Alpha Aesthetics Partners' podcast network. Read the whole transcript, then call the episode tool exactly once. Reply with the tool call only, no text.\n\n${VOICE}`,
       tools: [TOOL],
-      tool_choice: { type: 'tool', name: 'episode' },
+      tool_choice: { type: 'auto' }, // Sonnet 5.5 refuses a forced tool; the system prompt asks for exactly one call
       messages: [{ role: 'user', content: prompt }],
     }),
     signal: AbortSignal.timeout(240_000),
@@ -298,7 +298,7 @@ export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?:
   for (let tries = 0; tries < 10; tries++) {
     const ep = (await p.find({
       collection: 'episodes', limit: 1, depth: 2, sort: '-published',
-      where: { and: [{ enrichedAt: { exists: false } }, { published: { greater_than: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
+      where: { and: [{ enrichedAt: { exists: false } }, { title: { not_like: 'test episode' } }, { published: { greater_than: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
     })).docs[0] as unknown as Ep | undefined
     if (!ep) return { done: true }
     let result: string
@@ -345,6 +345,10 @@ const FOLDERS: Record<string, string> = {
 /** Shared drive > Episode Guests: one headshot folder for all shows (name files jane-smith.jpg). */
 const GUESTS = '1x9_8TWfeh_Y-FtuYmXb9F1rPO5qBdI3J'
 export async function seedDriveFolders(p: Payload) {
+  // one-time: the first live run (Dec 4) failed every episode on a forced tool_choice; let those retry
+  const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { enrichNote: { like: 'tool_choice' } } as never })
+  for (const e of stuck.docs) await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { enrichedAt: null, enrichNote: null } as never })
+
   for (const [slug, id] of Object.entries(FOLDERS)) {
     const s = (await p.find({ collection: 'shows', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as unknown as Show | undefined
     if (!s) continue
