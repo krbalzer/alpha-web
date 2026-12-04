@@ -47,7 +47,7 @@ export function Signature({ slug, hero }: { slug: string; hero?: SigHero }) {
  * Plain SVG with our own projection (no WebGL, no libraries); it only animates while on screen. */
 
 const TILT = 1.0 // radians from straight down
-const VIEW = { desk: { ox: 820, oy: 380, s: 14 }, phone: { ox: 600, oy: 470, s: 6.6 } } // centre and px per unit, in a 1200 x 700 full-bleed frame
+const VIEW = { desk: { ox: 845, oy: 430, s: 14 }, phone: { ox: 600, oy: 575, s: 5.2 } } // centre and px per unit, in a 1200 x 700 full-bleed frame
 const FIELD: V3 = [12, 11, 19]
 const TEAM_KEYS = ['hr', 'fin', 'it', 'mkt', 'legal', 'uni']
 const TEAM_T: Record<string, string> = { hr: 'HR', fin: 'Finance', it: 'IT', mkt: 'Marketing', legal: 'Compliance', uni: 'University' }
@@ -674,13 +674,12 @@ function useGlide(x: number, y: number, ms = 900) {
 }
 const FL_BEATS: { at: number; mode: 'one' | 'all' | 'focus' | 'end'; room?: string; tag?: string; k: string; t: string }[] = [
   { at: 0, mode: 'one', k: 'On your own', t: 'One flashlight. You see what’s right in front of you.' },
-  { at: 12, mode: 'all', k: 'The full picture', t: 'Fast, accurate books first, so every number in the practice can be trusted.' },
-  { at: 24, mode: 'focus', room: 'tx1', tag: 'Discounts running high', k: 'Discounts running high at this location', t: 'Here’s what’s driving it, and how to change it.' },
-  { at: 35, mode: 'focus', room: 'brk', tag: 'Labor up this month', k: 'Labor costs up this month', t: 'New hires and more hours. We show you the detail behind the number.' },
-  { at: 46, mode: 'focus', room: 'back', tag: 'Cash tighter than last year', k: 'Cash tighter than this time last year', t: 'Day-to-day cash managed, and a forecast so the next few months don’t surprise you.' },
-  { at: 57, mode: 'focus', room: 'tx2', tag: 'Thinking about a new laser', k: 'Thinking about a new laser', t: 'Bring it to us. We’ll find the best, easiest, most efficient way to put the money to work.' },
-  { at: 68, mode: 'focus', room: 'desk', tag: 'Marketing below peers your size', k: 'Marketing spend below peers your size', t: '“Should we bump that up? How many times are you going to hear a CFO say that?”' },
-  { at: 82, mode: 'end', k: 'Every month', t: '' },
+  { at: 14, mode: 'all', k: 'The full picture', t: 'Fast, accurate books first, so every number in the practice can be trusted.' },
+  { at: 28, mode: 'focus', room: 'tx1', tag: 'Discounts running high', k: 'Discounts running high at this location', t: 'Here’s what’s driving it, and how to change it.' },
+  { at: 42, mode: 'focus', room: 'brk', tag: 'Labor up this month', k: 'Labor costs up this month', t: 'New hires and more hours. We show you the detail behind the number.' },
+  { at: 56, mode: 'focus', room: 'back', tag: 'Cash tighter than last year', k: 'Cash tighter than this time last year', t: 'Day-to-day cash managed, and a forecast so the next few months don’t surprise you.' },
+  { at: 70, mode: 'focus', room: 'tx2', tag: 'Thinking about a new laser', k: 'Thinking about a new laser', t: 'Bring it to us. We’ll find the best, easiest, most efficient way to put the money to work.' },
+  { at: 84, mode: 'end', k: 'Every month', t: '' },
 ]
 const FL_N = FL_BEATS.length - 1
 
@@ -778,7 +777,7 @@ const FD_AT = [0, 9, 18, 27, 36, 45, 54, 63, 72, 82, 93] // the team, one need e
 
 function Foundation({ hero }: { hero?: SigHero } = {}) {
   const [sec, p] = useScrollProgress(112, 3)
-  const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 420, s: 6.6 })
+  const vw = useView({ ox: 820, oy: 290, s: 13 }, { ox: 600, oy: 515, s: 6.2 })
   const [ang, stage] = useTurn(-0.5, 0.00007)
   const cam = camera(ang, 1.12, vw)
   const step = FD_AT.filter((b) => p >= b).length - 1 // 0 team, 1..n needs, n+1 running, n+2 quote

@@ -541,7 +541,7 @@
 /* The H1's width is set in em, so it shrinks with the type and the line breaks never change between the two sizes */
 :is(.pg-dept,.pg-about) .sg.is-hero .sg_flcopy{max-width:none}
 :is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:10.4em}
-@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:5.2em}}
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:8em}} /* fills a phone's width at 44px */
 
 /* New Partnerships: selling in */
 .sg_nppt{fill:#24231F;stroke:rgba(232,228,218,.14);stroke-width:.6;transition:fill .8s,stroke .8s}
@@ -563,7 +563,7 @@
 .sg_npflow.is-back{stroke-width:1.4;opacity:.7;animation-direction:reverse;animation-duration:3s}
 @keyframes sg_npf{to{stroke-dashoffset:-100}}
 @media (prefers-reduced-motion:reduce){.sg_npflow,.sg_npcall{animation:none}.sg_npcall{stroke-dashoffset:0}}
-@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:6.6em}} /* longest word ("PARTNERSHIP.") fits a phone */
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero.is-lead .sg_h.sg_h1{font-size:44px}:is(.pg-dept,.pg-about) .sg.is-hero .sg_h.sg_h1{max-width:8em}} /* the full phone width at 44px; was 6.6em and broke lines early */
 .sg.is-hero .sg_flq{max-width:27rem}
 
 /* Heroes in the split scenes (Integrations, IT): the H1 sits in their copy column */

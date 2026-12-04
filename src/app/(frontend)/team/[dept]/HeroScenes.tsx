@@ -59,7 +59,7 @@ const UPLINK: V3 = [-60, 70, 0] // where the line leaves the practice for Alpha 
 
 export function SwitchedOn({ hero }: { hero?: HeroData }) {
   const [sec, p] = useScrollProgress(112, 3)
-  const vw = useView({ ox: 830, oy: 330, s: 15 }, { ox: 600, oy: 430, s: 7.2 })
+  const vw = useView({ ox: 830, oy: 330, s: 15 }, { ox: 600, oy: 560, s: 7.2 })
   const [ang, stage] = useTurn(-0.6, 0.00007)
   const cam = camera(ang, 1.05, vw)
   const pre = p < IT_PRE, done = p >= IT_END
