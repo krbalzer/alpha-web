@@ -348,9 +348,28 @@ const FOLDERS: Record<string, string> = {
   'white-coat-entrepreneur': '1vakZfeddOJG9KkhC6KXVNqs8qHxiqv0a',
   'holding-time-back': '1whfKwWfHr7XbdTLuWQkwEwlfz69qAzyh',
 }
+/**
+ * Speakers who are on the Alpha team but were saved before the fill knew the roster (e.g. E091's "Andrea").
+ * Full-name match links them; a first name alone links only when exactly one team member has it, and takes the full name.
+ * Once linked, the site uses the team headshot, title and profile link.
+ */
+async function linkTeamSpeakers(p: Payload) {
+  const team = (await p.find({ collection: 'team', limit: 300, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; title?: string | null }[]
+  const loose = (await p.find({ collection: 'speakers', limit: 2000, depth: 0, pagination: false, overrideAccess: true, where: { teamMember: { exists: false } } as never })).docs as unknown as { id: number; name: string; role?: string | null }[]
+  for (const sp of loose) {
+    const n = norm(sp.name)
+    let tm = team.find((m) => norm(m.name) === n)
+    if (!tm && !n.includes(' ')) { const hits = team.filter((m) => norm(m.name).split(' ')[0] === n); if (hits.length === 1) tm = hits[0] }
+    if (!tm) continue
+    await p.update({ collection: 'speakers', id: sp.id, overrideAccess: true, data: { teamMember: tm.id, name: tm.name, ...(sp.role ? {} : { role: tm.title || '' }) } as never })
+    p.logger.info(`speakers: linked ${sp.name} to team member ${tm.name}`)
+  }
+}
+
 /** Shared drive > Episode Guests: one headshot folder for all shows (name files jane-smith.jpg). */
 const GUESTS = '1x9_8TWfeh_Y-FtuYmXb9F1rPO5qBdI3J'
 export async function seedDriveFolders(p: Payload) {
+  await linkTeamSpeakers(p)
   // one-time: the first live run (Dec 4) failed every episode on a forced tool_choice; let those retry
   const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { or: [{ enrichNote: { like: 'tool_choice' } }, { enrichNote: { like: 'Transcript (source)' } }] } as never })
   for (const e of stuck.docs) await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { enrichedAt: null, enrichNote: null } as never })
