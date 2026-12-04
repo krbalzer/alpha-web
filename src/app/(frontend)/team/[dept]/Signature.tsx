@@ -4,6 +4,7 @@ import { REPORTS, STAGES } from '@/lib/portal'
 import './signature.css'
 import { JoiningNetwork, SwitchedOn } from './HeroScenes'
 import { TeamBenefits } from './TeamBenefits'
+import { HeroCta } from './HeroCta'
 import { C, L_SHAPE, NEIGHBORS, ROADS, ROOMS, camera, roomMid, roomQuad, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /**
@@ -118,6 +119,7 @@ function OpsNetwork({ hero }: { hero?: SigHero } = {}) {
           <p className="eyebrow">{hero ? hero.name : 'Working with Operations'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">The nervous system of your practice.</h1> : <h2 className="display h2 sg_h">The nervous system of your practice.</h2>}
           <p className="sg_lede">Ops connects your practice to everything Alpha has. When something comes up, it reaches the right team. When the numbers move, we bring it to you first.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           <div className="sg_flnow sg_step is-on" key={on}>
             <span className="mono sg_n">{String(on + 1).padStart(2, '0')}</span>
             <b>{s.t}</b>
@@ -164,6 +166,7 @@ function IntegrationChannel({ hero }: { hero?: SigHero } = {}) {
             <p className="eyebrow">{hero ? hero.name : 'Working with Integrations'}</p>
             {hero ? <h1 className="display h2 sg_h sg_h1">One channel. Every next step.</h1> : <h2 className="display h2 sg_h">One channel. Every next step.</h2>}
             <p className="sg_lede">After you close, Integrations runs your onboarding in a shared Slack channel. The plan, the to-dos and every Alpha team you need, in one place, until you’re fully part of the network.</p>
+            {hero ? <HeroCta name={hero.name} /> : null}
             <p className="mono sg_icnote">Example channel. Harbor Skin Co. is made up.</p>
           </div>
           <div className="sg_win" role="img" aria-label="Example of a partner's integration channel in Slack">
@@ -253,6 +256,7 @@ function Switchover({ hero }: { hero?: SigHero } = {}) {
             <p className="eyebrow">{hero ? hero.name : 'Working with IT'}</p>
             {hero ? <h1 className="display h2 sg_h sg_h1">Switched over in 72 hours.</h1> : <h2 className="display h2 sg_h">Switched over in 72 hours.</h2>}
             <p className="sg_lede">IT configures, engineers and deploys every system across the network, security included. You don’t source anything or chase a vendor.</p>
+            {hero ? <HeroCta name={hero.name} /> : null}
             <div className="sg_clock" aria-live="polite">
               <span className="mono sg_ck">{pre ? 'T minus 30 days' : 'Hour'}</span>
               <b className="sg_hr">{pre ? '−30' : String(hour).padStart(2, '0')}<em>{pre ? 'd' : ' / 72'}</em></b>
@@ -514,6 +518,7 @@ function OnTheMap({ hero }: { hero?: SigHero } = {}) {
           <p className="eyebrow">{hero ? hero.name : 'Working with Marketing'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">Make them come to you.</h1> : <h2 className="display h2 sg_h">Make them come to you.</h2>}
           <p className="sg_lede">A brand with weight pulls people in. Marketing builds it, then widens the pull: new patients, regulars, and the ones who drifted away.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {cur.mode === 'end' ? (
             <div className="sg_flend">
               <div className="sg_flread">
@@ -614,6 +619,7 @@ function SellingIn({ hero }: { hero?: SigHero } = {}) {
           <p className="eyebrow">{hero ? hero.name : 'Working with New Partnerships'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">Upholding the standard of Alpha partnership.</h1> : <h2 className="display h2 sg_h">Selling in, not selling out.</h2>}
           <p className="sg_lede">{hero ? 'Selling in, not selling out. Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.' : 'Your guide from the first call until you’re officially a partner, in a group of practices that make each other better.'}</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {cur.end ? (
             <blockquote className="sg_flq">“Partnership is something we do together. It’s not something done to you.”<span className="mono">Andrew Goldfein / New Partnerships</span></blockquote>
           ) : (
@@ -724,6 +730,7 @@ function Flashlights({ hero }: { hero?: SigHero } = {}) {
           <p className="eyebrow">{hero ? hero.name : 'Working with Finance'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">Bringing to light what matters.</h1> : <h2 className="display h2 sg_h">Bringing to light what matters.</h2>}
           <p className="sg_lede">On your own, you see where your one flashlight points. Finance lights up the whole practice, then points you at what matters most and helps you change course.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {cur.mode === 'end' ? (
             <div className="sg_flend">
               <div className="sg_flread">
@@ -843,6 +850,7 @@ function Foundation({ hero }: { hero?: SigHero } = {}) {
           <p className="eyebrow">{hero ? hero.name : 'Working with HR'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">The foundation under your team.</h1> : <h2 className="display h2 sg_h">The foundation under your team.</h2>}
           <p className="sg_lede">Your people stay the story. Payroll, benefits and wellbeing run underneath every day, and every question your people have lands on something solid.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {step > n + 1 ? (
             <blockquote className="sg_flq">“We don’t want HR to be the story. We want the employee to be the story.”<span className="mono">Karin Durham / CHRO</span></blockquote>
           ) : running ? (

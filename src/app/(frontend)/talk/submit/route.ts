@@ -24,6 +24,10 @@ export async function POST(req: Request) {
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
   if (ip && limited(ip)) return Response.json({ ok: false, error: 'rate' }, { status: 429 })
   const kind = body.kind === 'other' ? 'other' : 'partner'
+  // "Ask Finance" on a department hero opens /talk?ask=Finance; the form posts from that page, so the referer carries it
+  let ask = ''
+  try { ask = (new URL(req.headers.get('referer') || '').searchParams.get('ask') || '').replace(/[^A-Za-z &]/g, '').trim().slice(0, 40) } catch {}
+  const topic = s(f['o-r'], 80) || (ask ? `Asked ${ask}` : '')
   const answers = Object.fromEntries(Object.entries(body.answers || {}).slice(0, 10).map(([k, v]) => [s(k, 40), s(v, 80)]))
   const p = await db()
   const lead = await p.create({
@@ -32,11 +36,11 @@ export async function POST(req: Request) {
     data: {
       kind, email, screen: kind === 'partner' ? 'web' : 'approved',
       name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40),
-      topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers, page: s(body.page, 200),
+      topic, message: s(f['o-m'], 4000), answers, page: s(body.page, 200),
     },
   })
   // Link to the admin on the host that took the lead (vercel.app now, partnerwithalpha.com after the move)
-  const c = leadCard(new URL(req.url).origin, { id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic: s(f['o-r'], 80), message: s(f['o-m'], 4000), answers })
+  const c = leadCard(new URL(req.url).origin, { id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic, message: s(f['o-m'], 4000), answers })
   await slack('site', c.text, c.blocks)
   return Response.json({ ok: true })
 }

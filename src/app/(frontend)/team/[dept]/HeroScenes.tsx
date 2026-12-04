@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import { HeroCta } from './HeroCta'
 import { L_SHAPE, ROADS, ROOMS, camera, roomMid, solids, useTurn, useView, type Face, type V3 } from './building'
 
 /* Hero scenes for IT and Integrations (Dec 2026): the same practice as every other department, so the five
@@ -101,6 +102,7 @@ export function SwitchedOn({ hero }: { hero?: HeroData }) {
           <p className="eyebrow">{hero ? hero.name : 'Working with IT'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">Switched over in 72 hours.</h1> : <h2 className="display h2 sg_h">Switched over in 72 hours.</h2>}
           <p className="sg_lede">IT configures, engineers and deploys every system across the network, security included. You don’t source anything or chase a vendor.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {pre ? (
             <div className="sg_fdnote sg_step is-on" key="pre">
               <span className="mono sg_n">About 30 days out</span>
@@ -201,6 +203,7 @@ export function JoiningNetwork({ hero }: { hero?: HeroData }) {
           <p className="eyebrow">{hero ? hero.name : 'Working with Integrations'}</p>
           {hero ? <h1 className="display h2 sg_h sg_h1">One channel. Every next step.</h1> : <h2 className="display h2 sg_h">One channel. Every next step.</h2>}
           <p className="sg_lede">After you close, Integrations runs your onboarding in a shared Slack channel. The plan, the to-dos and every Alpha team you need, in one place, until you’re fully part of the network.</p>
+          {hero ? <HeroCta name={hero.name} /> : null}
           {done ? (
             <div className="sg_fdnote sg_step is-on" key="done">
               <span className="mono sg_n">Integrated</span>

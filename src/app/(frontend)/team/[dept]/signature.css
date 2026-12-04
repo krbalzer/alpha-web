@@ -622,3 +622,17 @@
 .sg_abown path{fill:none;stroke:var(--paper,#E8E4DA);stroke-width:1;opacity:.5;stroke-dasharray:100}
 .sg_abown path.sg_abpulse{opacity:.95;stroke-width:1.6;stroke-dasharray:8 92;animation:sg_runa 3s linear infinite}
 @media (prefers-reduced-motion:reduce){.sg_abown path.sg_abpulse{display:none}}
+
+/* Hero: eyebrow brighter, body in caps mono like the home hero, then the actions (HeroCta) */
+:is(.pg-dept,.pg-about) .sg.is-hero .eyebrow{color:#A8A49B}
+:is(.pg-dept,.pg-about) .sg.is-hero .sg_lede{font-family:var(--mono);font-size:clamp(11px,.74vw,12.5px);line-height:1.55;text-transform:uppercase;letter-spacing:.02em;color:#D6D2C8;max-width:31rem}
+@media (max-width:860px){:is(.pg-dept,.pg-about) .sg.is-hero.is-lead .sg_lede{display:block}} /* the scene copy hides it on phones; the hero keeps it */
+.sg_hcta{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;margin-top:clamp(22px,2.4vw,34px);position:relative;z-index:3;pointer-events:auto}
+:is(.pg-dept,.pg-about) .sg a.sg_hbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border:1px solid var(--paper,#E8E4DA);border-radius:999px;background:var(--paper,#E8E4DA);color:var(--ink,#0E0E0D);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+:is(.pg-dept,.pg-about) .sg a.sg_hbtn span{transition:transform .2s}
+:is(.pg-dept,.pg-about) .sg a.sg_hbtn:hover{background:transparent;color:var(--paper,#E8E4DA);opacity:1}
+:is(.pg-dept,.pg-about) .sg a.sg_hbtn:hover span{transform:translateX(3px)}
+:is(.pg-dept,.pg-about) .sg a.sg_hlink{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--paper,#E8E4DA);text-decoration:none;border-bottom:1px solid currentColor;padding:10px 0 3px;white-space:nowrap}
+.sg.is-hero:not(.is-lead) .sg_hcta{display:none} /* goes with the lede once the scene starts moving */
+#run{scroll-margin-top:24px}
+@media (max-width:600px){.sg_hcta{gap:12px 22px}:is(.pg-dept,.pg-about) .sg a.sg_hbtn{height:40px}}

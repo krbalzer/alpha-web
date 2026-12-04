@@ -347,7 +347,7 @@ def dept_flow_jsx(j):
     scope = blk['WHAT WE RUN']
     a = scope.index('<div className="wrap">'); b = scope.rindex('</section>')
     scope_in = scope[a:b].strip()
-    scope_in = scope_in.replace('<div className="wrap">', '<div className="wrap team_run">', 1)
+    scope_in = scope_in.replace('<div className="wrap">', '<div className="wrap team_run" id="run">', 1)
     team = blk['THE TEAM']
     k = team.rindex('</section>')
     team = team[:k] + '{v.hasScope ? (<>' + scope_in + '</>) : null}\n' + team[k:]
