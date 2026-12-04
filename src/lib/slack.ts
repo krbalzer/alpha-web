@@ -1,7 +1,7 @@
 /**
  * Posts to the Alpha Site Slack app's two incoming webhooks (Vercel env, Production only):
  *   SLACK_WEBHOOK_SITE    #alpha-site         new leads, the weekly report
- *   SLACK_WEBHOOK_ALERTS  #alpha-site-alerts  outages and failed jobs
+ *   SLACK_WEBHOOK_ALERTS  #alpha-site-alerts  episode fills (:studio_microphone:), outages and failed jobs (:rotating_light:)
  *   SLACK_NP_WEBHOOK_URL  #np-pipeline        portal activity (falls back to #alpha-site until it's set)
  * Never throws: a Slack hiccup must not break a form submit or a job.
  * Partner leads carry Intro call / Pass buttons. Clicks come back to /slack/actions (the app's Interactivity URL),

@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     } catch (e) {
       const msg = (e as Error).message
       await p.update({ collection: 'leads', id: l.id, overrideAccess: true, data: { passMailError: msg.slice(0, 300) } as never })
-      if (!l.passMailError) await slack('alerts', `Pass note to ${l.email} failed (retrying every 5 minutes): ${msg}`)
+      if (!l.passMailError) await slack('alerts', `:rotating_light: *Pass note failed:* to ${l.email} (retrying every 5 minutes): ${msg}`)
     }
   }
   return Response.json({ due: due.length, sent })

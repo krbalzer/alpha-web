@@ -313,7 +313,7 @@ export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?:
       result = `failed: ${(e as Error).message}`
       await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { enrichedAt: new Date().toISOString(), enrichNote: `Fill failed: ${(e as Error).message}` } as never })
       p.logger.warn(`enrich: ${ep.title}: ${result}`)
-      await slack('alerts', `Episode fill failed: ${ep.title}\n${(e as Error).message}\nClear "Filled from Drive" on the episode to retry.`)
+      await slack('alerts', `:rotating_light: *Episode fill failed:* ${ep.title}\n${(e as Error).message}\nClear "Filled from Drive" on the episode to retry.`)
       return { done: false, episode: ep.title, result }
     }
     if (result.startsWith('filled')) {
@@ -326,13 +326,13 @@ export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?:
   return { done: true }
 }
 
-/** #alpha-site: what was drafted, what was dropped, and a link to check it. Drafts go live, so someone reads them within a day. */
+/** #alpha-site-alerts (kept out of #alpha-site so leads stay visible): what was drafted, what was dropped, and a link to check it. Drafts go live, so someone reads them within a day. */
 async function review(p: Payload, ep: Ep, result: string) {
   const fresh = (await p.findByID({ collection: 'episodes', id: ep.id, depth: 0 })) as unknown as { enrichNote?: string | null }
   const site = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
   const show = typeof ep.show === 'object' ? ep.show.name : ''
-  await slack('site', [
-    `*New episode filled:* ${show ? show + ' / ' : ''}${ep.title}`,
+  await slack('alerts', [
+    `:studio_microphone: *New episode filled:* ${show ? show + ' / ' : ''}${ep.title}`,
     result.replace(/^filled /, 'Drafted: '),
     fresh.enrichNote ? fresh.enrichNote.split('\n').map((l) => `> ${l}`).join('\n') : '',
     `<${site}/admin/collections/episodes/${ep.id}|Review in the CMS →>  (quotes are checked word for word; chapters, write-up and guest bios need a read)`,
