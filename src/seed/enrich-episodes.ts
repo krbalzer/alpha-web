@@ -131,11 +131,12 @@ const TOOL = {
 /** Current Sonnet first; the older id only if the account can't see the new one. ANTHROPIC_MODEL overrides both. */
 const MODELS = process.env.ANTHROPIC_MODEL ? [process.env.ANTHROPIC_MODEL] : ['claude-sonnet-5-5', 'claude-sonnet-4-5']
 
-async function draft(ctx: { show: string; hosts: string[]; title: string; summary: string; tags: string[]; brands: string[]; transcript: string }): Promise<Draft> {
+async function draft(ctx: { team: string[]; show: string; hosts: string[]; title: string; summary: string; tags: string[]; brands: string[]; transcript: string }): Promise<Draft> {
   const key = process.env.ANTHROPIC_API_KEY
   if (!key) throw new Error('ANTHROPIC_API_KEY is not set')
   const prompt = `Show: ${ctx.show}
 Hosts: ${ctx.hosts.join(', ') || 'unknown'}
+Alpha team (if a speaker is one of these people, use the full name exactly as written here): ${ctx.team.join(' | ')}
 Episode title: ${ctx.title}
 Libsyn summary: ${ctx.summary || '(none)'}
 Existing topics: ${ctx.tags.join(' | ')}
@@ -187,6 +188,7 @@ export async function enrichOne(p: Payload, ep: Ep): Promise<string> {
   if (turns.length < 5) return `transcript unreadable (${file.name})`
 
   const hosts = (show.hosts || []).filter((h) => typeof h === 'object') as { id: number; name: string }[]
+  const teamDocs = (await p.find({ collection: 'team', limit: 300, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; title?: string | null; headshot?: number | { id: number } | null }[]
   const [tagDocs, brandDocs] = await Promise.all([
     p.find({ collection: 'tags', limit: 500, depth: 0, pagination: false }),
     p.find({ collection: 'brands', limit: 100, depth: 0, pagination: false, select: { name: true, short: true } as never }),
@@ -195,6 +197,7 @@ export async function enrichOne(p: Payload, ep: Ep): Promise<string> {
   const brands = brandDocs.docs as { id: number; name: string; short?: string | null }[]
 
   const d = await draft({
+    team: teamDocs.map((m) => `${m.name}${m.title ? ` (${m.title})` : ''}`),
     show: show.name, hosts: hosts.map((h) => h.name), title: ep.title, summary: ep.summary || '',
     tags: tags.map((x) => x.name), brands: brands.map((b) => b.name),
     transcript: turns.map((x) => `[${x.at}] ${x.who}: ${x.text}`).join('\n'),
@@ -213,7 +216,9 @@ export async function enrichOne(p: Payload, ep: Ep): Promise<string> {
       if (host) { ids.push(host.id); continue }
       if (s.host || /^speaker \d+$/i.test(s.name)) continue
       let sp = (await p.find({ collection: 'speakers', where: { name: { equals: s.name } }, limit: 1, depth: 0 })).docs[0] as { id: number; headshot?: unknown } | undefined
-      if (!sp) sp = (await p.create({ collection: 'speakers', data: { name: s.name, role: s.role || '', slug: slugify(s.name) } as never })) as { id: number }
+      const tm = teamDocs.find((m) => norm(m.name) === norm(s.name))
+      if (!sp) sp = (await p.create({ collection: 'speakers', data: { name: s.name, role: tm?.title || s.role || '', slug: slugify(s.name), ...(tm ? { teamMember: tm.id } : {}) } as never })) as { id: number }
+      if (!sp.headshot && tm?.headshot) { await p.update({ collection: 'speakers', id: sp.id, data: { headshot: idOf(tm.headshot) } as never }); sp.headshot = idOf(tm.headshot) }
       const fill: Record<string, string> = {}
       const cur = sp as { role?: string | null; bio?: string | null }
       if (!cur.role && s.role) fill.role = noDash(s.role)
@@ -298,9 +303,10 @@ export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?:
   for (let tries = 0; tries < 10; tries++) {
     const ep = (await p.find({
       collection: 'episodes', limit: 1, depth: 2, sort: '-published',
-      where: { and: [{ enrichedAt: { exists: false } }, { title: { not_like: 'test episode' } }, { published: { greater_than: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
+      where: { and: [{ enrichedAt: { exists: false } }, { published: { greater_than: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
     })).docs[0] as unknown as Ep | undefined
     if (!ep) return { done: true }
+    if (/test episode/i.test(ep.title)) { skip.add(ep.id); continue }
     let result: string
     try { result = await enrichOne(p, ep) } catch (e) {
       // mark it so a broken file or a refused request isn't retried (and paid for) every run; clear "Filled from Drive" to retry
@@ -323,7 +329,7 @@ export async function enrichNext(p: Payload): Promise<{ done: boolean; episode?:
 /** #alpha-site: what was drafted, what was dropped, and a link to check it. Drafts go live, so someone reads them within a day. */
 async function review(p: Payload, ep: Ep, result: string) {
   const fresh = (await p.findByID({ collection: 'episodes', id: ep.id, depth: 0 })) as unknown as { enrichNote?: string | null }
-  const site = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const site = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
   const show = typeof ep.show === 'object' ? ep.show.name : ''
   await slack('site', [
     `*New episode filled:* ${show ? show + ' / ' : ''}${ep.title}`,
@@ -346,7 +352,7 @@ const FOLDERS: Record<string, string> = {
 const GUESTS = '1x9_8TWfeh_Y-FtuYmXb9F1rPO5qBdI3J'
 export async function seedDriveFolders(p: Payload) {
   // one-time: the first live run (Dec 4) failed every episode on a forced tool_choice; let those retry
-  const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { enrichNote: { like: 'tool_choice' } } as never })
+  const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { or: [{ enrichNote: { like: 'tool_choice' } }, { enrichNote: { like: 'Transcript (source)' } }] } as never })
   for (const e of stuck.docs) await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { enrichedAt: null, enrichNote: null } as never })
 
   for (const [slug, id] of Object.entries(FOLDERS)) {

@@ -71,7 +71,7 @@ export const Episodes: CollectionConfig = {
     { name: 'pullQuotes', type: 'array', admin: { description: 'Verbatim from the transcript, with timestamp.' }, fields: [
       { name: 'text', type: 'textarea' }, { name: 'at', type: 'text' },
     ] },
-    { name: 'transcriptRaw', label: 'Transcript (source)', type: 'textarea', admin: { rows: 12, description: 'Synced from the show\'s Drive Transcripts folder (SHOW_E###_Title.txt). Chapters, quotes and topics are drafted from this.' } },
+    { name: 'transcriptRaw', label: 'Transcript (source)', type: 'textarea', maxLength: 500_000, admin: { rows: 12, description: 'Synced from the show\'s Drive Transcripts folder (SHOW_E###_Title.txt). Chapters, quotes and topics are drafted from this.' } },
     { name: 'transcript', type: 'richText' },
     { name: 'article', label: 'Write-up', type: 'richText', admin: { description: 'The episode written up for the page and for search. Drafted from the transcript; edit freely, it is never overwritten.' } },
     { type: 'row', fields: [
