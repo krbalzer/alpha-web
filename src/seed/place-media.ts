@@ -416,7 +416,83 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'atam/cta-bonita-springs.jpg', alt: 'The fountain courtyard, Bonita Springs', apply: (p, id) => cta(p, 'Anne Therese / Bonita Springs', 'anne-therese-aesthetic-medicine-bonita-springs-fl', id) },
   { file: 'atam/inside-bonita-exam-room.jpg', alt: 'An exam room at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Exam room / Bonita Springs') },
   { file: 'atam/inside-bonita-retail.jpg', alt: 'The skincare wall at Bonita Springs', apply: (p, id) => inside(p, 'anne-therese-aesthetic-medicine', id, 'Skincare / Bonita Springs') },
+  // Labs photo sets (Kevin, Dec 4 2026): the June 2026 Lab at RN Esthetics Salem, taught with LexRx
+  { file: 'rne/lab-salem-lexrx-lips.jpg', alt: 'LexRx nurse practitioners teaching lip filler at RN Esthetics, Salem', apply: (p, id) => labPhoto(p, id, LAB_SALEM) },
+  { file: 'rne/lab-salem-lexrx-visia.jpg', alt: 'A VISIA skin analysis at the Salem Lab', apply: (p, id) => labPhoto(p, id, LAB_SALEM) },
+  // the October 2026 Lab at Dontage, Fairfax, taught with AMI
+  { file: 'dontage/lab-fairfax-ami-team.jpg', alt: 'The Fairfax Lab team at Dontage', apply: (p, id) => labPhoto(p, id, LAB_FAIRFAX) },
+  { file: 'dontage/lab-fairfax-ami-inject.jpg', alt: 'An AMI trainer demonstrating cheek filler at Dontage, Fairfax', apply: (p, id) => labPhoto(p, id, LAB_FAIRFAX) },
+  { file: 'dontage/lab-fairfax-ami-consult.jpg', alt: 'A consult before treatment at the Fairfax Lab', apply: (p, id) => labPhoto(p, id, LAB_FAIRFAX) },
+  { file: 'dontage/lab-fairfax-ami-slides.jpg', alt: 'Walking through cheek augmentation goals at the Fairfax Lab', apply: (p, id) => labPhoto(p, id, LAB_FAIRFAX) },
+  // the September 2026 Lab at Laser Center of Marin, Corte Madera, with Esthetics Center
+  { file: 'lcm/lab-corte-madera-ec-team.jpg', alt: 'Laser Center of Marin and Esthetics Center at the Corte Madera Lab', apply: (p, id) => labPhoto(p, id, LAB_CORTE_MADERA) },
+  { file: 'lcm/lab-corte-madera-ec-group.jpg', alt: 'The Corte Madera Lab group', apply: (p, id) => labPhoto(p, id, LAB_CORTE_MADERA) },
+  { file: 'lcm/lab-corte-madera-ec-selfie.jpg', alt: 'A selfie at the Corte Madera Lab', apply: (p, id) => labPhoto(p, id, LAB_CORTE_MADERA) },
+  // the September 2026 skincare Lab at RN Esthetics Salem, taught by Kim of Anne Therese
+  { file: 'rne/lab-salem-atam-skincare-selfie.jpg', alt: 'Kim of Anne Therese with an RN Esthetics provider at the Salem skincare Lab', apply: (p, id) => labPhoto(p, id, LAB_SALEM_SKINCARE) },
+  { file: 'rne/lab-salem-atam-skincare-pair.jpg', alt: 'Kim of Anne Therese at the Salem skincare Lab', apply: (p, id) => labPhoto(p, id, LAB_SALEM_SKINCARE) },
+  // the October 2026 injector Lab at Mint + Needle, Middletown, taught by Sarah Safa of Refined
+  { file: 'mn/lab-middletown-refined-demo.jpg', alt: 'Sarah Safa of Refined Aesthetics demonstrating at the Middletown Lab', apply: (p, id) => labPhoto(p, id, LAB_MIDDLETOWN) },
+  { file: 'mn/lab-middletown-refined-assess.jpg', alt: 'Assessing a patient at the Middletown Lab', apply: (p, id) => labPhoto(p, id, LAB_MIDDLETOWN) },
+  { file: 'mn/lab-middletown-refined-team.jpg', alt: 'The Mint + Needle team at the Middletown Lab', apply: (p, id) => labPhoto(p, id, LAB_MIDDLETOWN) },
+  // the August 2026 regional Lab at Preva, Encinitas: growing an injector's practice with MA support (four partners attended; names kept off the topic)
+  { file: 'preva/lab-encinitas-ma-group.jpg', alt: 'The group at the Encinitas Lab', apply: (p, id) => labPhoto(p, id, LAB_ENCINITAS) },
+  { file: 'preva/lab-encinitas-ma-talk.jpg', alt: 'Talking it through between sessions at the Encinitas Lab', apply: (p, id) => labPhoto(p, id, LAB_ENCINITAS) },
+  { file: 'preva/lab-encinitas-ma-desk.jpg', alt: 'The front desk at Preva, Encinitas', apply: (p, id) => labPhoto(p, id, LAB_ENCINITAS) },
 ]
+
+/** A Lab's photo set: finds the Lab (by host location and month) or logs it, then adds the photo. Up to five per Lab. */
+const LAB_SALEM = {
+  location: 'rn-esthetics-salem', month: '2026-06', topic: 'Lip filler and VISIA skin analysis, with LexRx',
+  date: '2026-06-15', // PLACEHOLDER day: Kevin gave June 2026 only; Katie sets the real date in the CMS
+}
+const LAB_FAIRFAX = {
+  location: 'dontage-fairfax-va', month: '2026-10', topic: 'Cheek augmentation, with AMI',
+  date: '2026-10-15', // PLACEHOLDER day: Kevin gave October 2026 only; Katie sets the real date in the CMS
+}
+const LAB_CORTE_MADERA = {
+  location: 'the-laser-center-of-marin-corte-matero-ca', month: '2026-09', topic: 'Training day, with Esthetics Center',
+  date: '2026-09-15', // PLACEHOLDER day and topic: Kevin gave September 2026, with EC; Katie sets the real date and what it covered
+}
+const LAB_SALEM_SKINCARE = {
+  location: 'rn-esthetics-salem', month: '2026-09', topic: 'Skincare, with Anne Therese', track: 'skincare', instructor: 'Kim, Anne Therese Aesthetic Medicine',
+  date: '2026-09-15', // PLACEHOLDER day: Kevin gave September 2026 only. Kim's last name still needed for the instructor line
+}
+const LAB_MIDDLETOWN = {
+  location: 'mint-needle-middletown-de', month: '2026-10', topic: 'Injector training, with Refined', instructor: 'Sarah Safa, Refined Aesthetics',
+  // the training seed logged an October 3 Mint + Needle Lab at Lewes; Kevin says it was Middletown, so that one is reused and moved
+  also: ['mint-needle-lewes-de'], date: '2026-10-15', // PLACEHOLDER day, only used if no October Lab exists yet
+}
+const LAB_ENCINITAS = {
+  location: 'preva-encinitas-ca', month: '2026-08', topic: 'Growing an injector’s practice with MA support', track: 'regional',
+  date: '2026-08-15', // PLACEHOLDER day: Kevin gave August 2026 only; instructor unknown
+}
+type Lab = { location: string; month: string; topic: string; date: string; track?: string; instructor?: string; also?: string[] }
+async function labPhoto(p: Payload, id: number, lab: Lab) {
+  const loc = (await p.find({ collection: 'locations', where: { slug: { equals: lab.location } }, limit: 1, depth: 0 })).docs[0]
+  if (!loc) throw new Error(`no location ${lab.location}`)
+  const [y, m] = lab.month.split('-').map(Number)
+  const from = new Date(Date.UTC(y, m - 1, 1)).toISOString(), to = new Date(Date.UTC(y, m, 1)).toISOString()
+  type Ev = { id: number; location?: number | { id: number }; instructor?: string; photos?: (number | { id: number })[] }
+  const inMonth = (locId: number) => p.find({ collection: 'training-events', where: { and: [{ kind: { equals: 'lab' } }, { location: { equals: locId } }, { date: { greater_than_equal: from } }, { date: { less_than: to } }] }, limit: 1, depth: 0, overrideAccess: true }).then((r) => r.docs[0] as unknown as Ev | undefined)
+  let ev = await inMonth(loc.id)
+  for (const slug of lab.also || []) {
+    if (ev) break
+    const alt = (await p.find({ collection: 'locations', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0]
+    const found = alt && (await inMonth(alt.id))
+    if (found) ev = (await p.update({ collection: 'training-events', id: found.id, overrideAccess: true, data: { location: loc.id } as never })) as unknown as Ev
+  }
+  if (!ev) ev = (await p.create({ collection: 'training-events', overrideAccess: true, data: {
+    kind: 'lab', status: 'held', date: lab.date, track: lab.track || 'injector', topic: lab.topic, location: loc.id, public: true,
+    ...(lab.instructor ? { instructor: lab.instructor } : {}),
+    note: 'Logged from Kevin’s photos (Dec 4 2026). The day is a placeholder: set the real date and check the instructor.',
+  } as never })) as unknown as Ev
+  const data: Record<string, unknown> = {}
+  if (lab.instructor && !ev.instructor) data.instructor = lab.instructor
+  const ids = (ev.photos || []).map((x) => (typeof x === 'object' ? x.id : x))
+  if (!ids.includes(id) && ids.length < 5) data.photos = [...ids, id]
+  if (Object.keys(data).length) await p.update({ collection: 'training-events', id: ev.id, overrideAccess: true, data: data as never })
+}
 
 async function teamByName(p: Payload, name: string, data: Record<string, unknown>) {
   const m = (await p.find({ collection: 'team', where: { name: { equals: name } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
