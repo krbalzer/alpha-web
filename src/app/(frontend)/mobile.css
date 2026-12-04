@@ -21,13 +21,37 @@ html body .mpp span { font-size: 10px; margin-top: 2px; display: block }
   html body .pg-brand .hero_ctas, html body .pg-location .hero_ctas { justify-self: start }
   html body .pg-brand .addr, html body .pg-location .addr { white-space: normal; overflow-wrap: anywhere; font-size: 10.5px }
 
-  /* team timeline (profile + department): the Gantt becomes a tappable list */
-  html body .pg-profile .tl_rows, html body .pg-dept .tl_rows { height: auto !important; display: grid; gap: 6px }
-  html body .pg-profile .tl_guide, html body .pg-dept .tl_guide,
-  html body .pg-profile .tl_axis, html body .pg-dept .tl_axis { display: none }
-  html body .pg-profile .tlb, html body .pg-dept .tlb { position: relative; left: auto !important; top: auto !important; width: 100% !important; transform: none; mask: none; -webkit-mask: none; border-right: 1px solid rgba(232, 228, 218, .42) }
-  html body .pg-profile .tlb.ongoing, html body .pg-dept .tlb.ongoing { mask: none; -webkit-mask: none; border-right: 1px solid rgba(232, 228, 218, .42) }
-  html body .pg-profile .tl_name, html body .pg-dept .tl_name { display: block; font-size: 10.5px }
+  /* team timeline (profile + department): still a timeline. Each team is a label row over a thin bar at its real
+     position; the five phases are re-spaced (desktop 0 / 33.3 / 43.75 / 76.1 / 89 -> 0 / 20 / 40 / 64 / 84) so the
+     short phases after close stay readable. --l/--r/--x carry the desktop positions (see tl_mobile_jsx). */
+  html body :is(.pg-profile,.pg-dept) .tl { display: flex; flex-direction: column; --m1: .6006; --m2: 1.9139; --m3: .7419; --m4: 1.5504; --m5: 1.3333 }
+  html body :is(.pg-profile,.pg-dept) .tl_axis { display: block; order: -1; position: sticky; top: 0; z-index: 3; height: 30px; margin: 0 0 4px; background: var(--ink, #0E0E0D); border-bottom: 1px solid rgba(232, 228, 218, .14) }
+  html body :is(.pg-profile,.pg-dept) .tl_axis span { top: 10px; font-size: 8.5px; letter-spacing: .04em; color: rgba(232, 228, 218, .6);
+    left: calc((var(--m1) * clamp(0, var(--x), 33.3) + var(--m2) * clamp(0, var(--x) - 33.3, 10.45) + var(--m3) * clamp(0, var(--x) - 43.75, 32.35) + var(--m4) * clamp(0, var(--x) - 76.1, 12.9) + var(--m5) * clamp(0, var(--x) - 89, 12)) * 1%) !important }
+  html body :is(.pg-profile,.pg-dept) .tl_rows { height: auto !important; display: grid; gap: 0 }
+  html body :is(.pg-profile,.pg-dept) .tl_guide { display: block; position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed; border-left-color: rgba(232, 228, 218, .12);
+    left: calc((var(--m1) * clamp(0, var(--x), 33.3) + var(--m2) * clamp(0, var(--x) - 33.3, 10.45) + var(--m3) * clamp(0, var(--x) - 43.75, 32.35) + var(--m4) * clamp(0, var(--x) - 76.1, 12.9) + var(--m5) * clamp(0, var(--x) - 89, 12)) * 1%) !important }
+  html body :is(.pg-profile,.pg-dept) .tlb { position: relative; left: auto !important; top: auto !important; width: 100% !important; height: 42px; padding: 0; margin: 0; display: block; border: 0; background: none; transform: none; mask: none; -webkit-mask: none;
+    --ml: calc(var(--m1) * clamp(0, var(--l), 33.3) + var(--m2) * clamp(0, var(--l) - 33.3, 10.45) + var(--m3) * clamp(0, var(--l) - 43.75, 32.35) + var(--m4) * clamp(0, var(--l) - 76.1, 12.9) + var(--m5) * clamp(0, var(--l) - 89, 12));
+    --mr: calc(var(--m1) * clamp(0, var(--r), 33.3) + var(--m2) * clamp(0, var(--r) - 33.3, 10.45) + var(--m3) * clamp(0, var(--r) - 43.75, 32.35) + var(--m4) * clamp(0, var(--r) - 76.1, 12.9) + var(--m5) * clamp(0, var(--r) - 89, 12)) }
+  html body :is(.pg-profile,.pg-dept) .tlb:hover, html body :is(.pg-profile,.pg-dept) .tlb.home, html body :is(.pg-profile,.pg-dept) .tlb.is-on { background: none }
+  html body :is(.pg-profile,.pg-dept) .tl_lab { position: absolute; top: 2px; left: calc(var(--ml) * 1%); display: flex; align-items: center; gap: 8px; white-space: nowrap }
+  html body :is(.pg-profile,.pg-dept) .tl_faces i { width: 20px; height: 20px; font-size: 8px }
+  html body :is(.pg-profile,.pg-dept) .tl_faces i + i { margin-left: -7px }
+  html body :is(.pg-profile,.pg-dept) .tl_name { display: block; font-size: 9.5px; color: rgba(232, 228, 218, .55) }
+  html body :is(.pg-profile,.pg-dept) .tlb.is-on .tl_name { color: var(--paper, #E8E4DA) }
+  html body :is(.pg-profile,.pg-dept) .tl_bar { display: block; position: absolute; bottom: 9px; left: calc(var(--ml) * 1%); width: calc(min(100 - var(--ml), var(--mr) - var(--ml)) * 1%); height: 2px; border-radius: 2px; background: rgba(232, 228, 218, .35);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 1s var(--ease, cubic-bezier(.22, .66, .16, 1)), height .3s, background .3s; transition-delay: inherit }
+  html body :is(.pg-profile,.pg-dept) .tl.is-on .tl_bar { transform: none }
+  html body :is(.pg-profile,.pg-dept) .tlb.ongoing .tl_bar { background: linear-gradient(90deg, rgba(232, 228, 218, .35) 80%, rgba(232, 228, 218, 0)) }
+  html body :is(.pg-profile,.pg-dept) .tlb.lead .tl_bar, html body :is(.pg-profile,.pg-dept) .tlb.lead.ongoing .tl_bar { background: repeating-linear-gradient(90deg, rgba(232, 228, 218, .45) 0 6px, transparent 6px 11px) }
+  html body :is(.pg-profile,.pg-dept) .tlb.is-on .tl_bar { height: 8px; bottom: 6px; border: 0; background: linear-gradient(90deg, var(--paper, #E8E4DA) 82%, rgba(232, 228, 218, 0)) }
+  html body :is(.pg-profile,.pg-dept) .tlb:not(.ongoing).is-on .tl_bar { background: var(--paper, #E8E4DA) }
+  html body :is(.pg-profile,.pg-dept) .tlb.lead.is-on .tl_bar { background: repeating-linear-gradient(90deg, var(--paper, #E8E4DA) 0 10px, transparent 10px 14px) }
+  /* the phase text below reads as the chart's legend: a swatch in the bar colour where the team is involved */
+  html body :is(.pg-profile,.pg-dept) .ph4 b { display: flex; align-items: center; gap: 10px }
+  html body :is(.pg-profile,.pg-dept) .ph4 b::before { content: ""; flex: 0 0 22px; height: 8px; border-radius: 2px; background: rgba(232, 228, 218, .14) }
+  html body :is(.pg-profile,.pg-dept) .ph4.live b::before { background: var(--paper, #E8E4DA) }
 
   /* Meet the others: one giant photo per row -> 3 across */
   html body .pg-profile .others2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px }

@@ -175,7 +175,7 @@ def team_engine(e):
 # network timeline faces: CMS headshots per department (lib/pages.ts facesOf), initials when there is no photo
 TL_FACE = '<i>{{ f }}</i></sc-for></span><span class="tl_name mono">'
 TL_FACE_NEW = '<i class="{{ f.cls }}"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.t }}</i></sc-for></span><span class="tl_name mono">'
-TL_FACE_CSS = '.tlb.lead{border-style:dashed}\n.tl_faces i{position:relative;overflow:hidden}\n.tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}\n'
+TL_FACE_CSS = '.tl_lab{display:contents}\n.tl_bar{display:none}\n.tlb.lead{border-style:dashed}\n.tl_faces i{position:relative;overflow:hidden}\n.tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.tl_faces i.more{background:#0E0E0D;color:#E8E4DA;font-family:var(--mono);font-weight:400;font-size:9px}\n'
 
 
 def dept_markup(b):
@@ -367,6 +367,15 @@ def dept_flow_engine(e):
         return e
     assert e.count(old) == 1, 'dept engine: no focusHref'
     return e.replace(old, new)
+
+
+def tl_mobile_jsx(j):
+    """Team timeline on phones (mobile.css): label row above a thin bar at its real position. The raw positions ride
+    along as --l/--r/--x so the CSS can re-space the phases evenly."""
+    for a, b in [('<button className={b.cls} style={{"left": `${b.l}%`, "width": `${b.w}%`, "top": `${b.top}px`, "transitionDelay": `${b.delay}ms`} as React.CSSProperties} onClick={b.go} aria-pressed={b.on}><span className="tl_faces">{(b.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><i className={f.cls}>{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.t}</i></React.Fragment>))}</span><span className="tl_name mono">{b.name}</span></button>', '<button className={b.cls} style={{"left": `${b.l}%`, "width": `${b.w}%`, "top": `${b.top}px`, "transitionDelay": `${b.delay}ms`, "--l": `${b.l}`, "--r": `${b.l + b.w}`} as React.CSSProperties} onClick={b.go} aria-pressed={b.on}><span className="tl_lab"><span className="tl_faces">{(b.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><i className={f.cls}>{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.t}</i></React.Fragment>))}</span><span className="tl_name mono">{b.name}</span></span><span className="tl_bar" aria-hidden="true"></span></button>'), ('<i className="tl_guide" style={{"left": `${m.x}%`} as React.CSSProperties}></i>', '<i className="tl_guide" style={{"left": `${m.x}%`, "--x": `${m.x}`} as React.CSSProperties}></i>'), ('<span className="mono" style={{"left": `${m.x}%`} as React.CSSProperties}>{m.t}</span>', '<span className="mono" style={{"left": `${m.x}%`, "--x": `${m.x}`} as React.CSSProperties}>{m.t}</span>')]:
+        assert j.count(a) == 1, 'timeline jsx: ' + a[:40]
+        j = j.replace(a, b)
+    return j
 
 def dept_engine(e):
     e = qualifier_engine(e)
@@ -1702,7 +1711,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: dept_flow_jsx(qualifier_jsx(dept_jsx(j))), imports="import { Signature } from './Signature'\n", css=DEPT_SCOPE_M_CSS + IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: tl_mobile_jsx(dept_flow_jsx(qualifier_jsx(dept_jsx(j)))), imports="import { Signature } from './Signature'\n", css=DEPT_SCOPE_M_CSS + IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
@@ -1717,7 +1726,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>'), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),

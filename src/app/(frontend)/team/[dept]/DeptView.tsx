@@ -53,12 +53,12 @@ export default function DeptView(props: any) {
 </div>
 <div className={v.tlCls}>
 <div className="tl_rows" style={{"height": `${v.tlH}px`} as React.CSSProperties}>
-{(v.marks || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><i className="tl_guide" style={{"left": `${m.x}%`} as React.CSSProperties}></i></React.Fragment>))}
+{(v.marks || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><i className="tl_guide" style={{"left": `${m.x}%`, "--x": `${m.x}`} as React.CSSProperties}></i></React.Fragment>))}
 {(v.bars || []).map((b: any, b_i: number) => (<React.Fragment key={b_i}>
-<button className={b.cls} style={{"left": `${b.l}%`, "width": `${b.w}%`, "top": `${b.top}px`, "transitionDelay": `${b.delay}ms`} as React.CSSProperties} onClick={b.go} aria-pressed={b.on}><span className="tl_faces">{(b.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><i className={f.cls}>{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.t}</i></React.Fragment>))}</span><span className="tl_name mono">{b.name}</span></button>
+<button className={b.cls} style={{"left": `${b.l}%`, "width": `${b.w}%`, "top": `${b.top}px`, "transitionDelay": `${b.delay}ms`, "--l": `${b.l}`, "--r": `${b.l + b.w}`} as React.CSSProperties} onClick={b.go} aria-pressed={b.on}><span className="tl_lab"><span className="tl_faces">{(b.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><i className={f.cls}>{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.t}</i></React.Fragment>))}</span><span className="tl_name mono">{b.name}</span></span><span className="tl_bar" aria-hidden="true"></span></button>
 </React.Fragment>))}
 </div>
-<div className="tl_axis">{(v.marks || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><span className="mono" style={{"left": `${m.x}%`} as React.CSSProperties}>{m.t}</span></React.Fragment>))}</div>
+<div className="tl_axis">{(v.marks || []).map((m: any, m_i: number) => (<React.Fragment key={m_i}><span className="mono" style={{"left": `${m.x}%`, "--x": `${m.x}`} as React.CSSProperties}>{m.t}</span></React.Fragment>))}</div>
 </div>
 <div className="tl_phases">
 {(v.phases || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><div className={p.cls}><b className="mono">{p.k}</b><p>{p.t}</p></div></React.Fragment>))}

@@ -342,6 +342,8 @@
 .pg-dept .mn_w span{transform:none!important}}
 .pg-dept .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pg-dept .tp_i,.pg-dept .tm_img,.pg-dept .o2_img,.pg-dept .face,.pg-dept .ph_cut{position:relative;overflow:hidden}
+.pg-dept .tl_lab{display:contents}
+.pg-dept .tl_bar{display:none}
 .pg-dept .tlb.lead{border-style:dashed}
 .pg-dept .tl_faces i{position:relative;overflow:hidden}
 .pg-dept .tl_faces i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
