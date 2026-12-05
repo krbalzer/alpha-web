@@ -34,6 +34,16 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
   marketing: {
     proof: { n: '8 rebrands', l: '11 sites built, in 8 states' }, // from the Marketing stats
     h1b: 'for aesthetic', h1c: 'practices',
+    // timeline: drafted Dec 4 2026 from the ninety-day plan and FAQ below (Andrea, Dec 3). Starts at close: nothing on
+    // record has Marketing working before close. Confirm with Andrea; if Marketing does start earlier, move span[0] and fill phase 2.
+    span: [43.75, 101],
+    tlLede: 'From the day you close, for as long as you’re a partner.',
+    phases: [
+      'Not involved yet.',
+      'Not involved yet.',
+      'A two-week audit of your brand, site, social, reviews and agencies, then a plan agreed with you before anything ships. Your booking system and CRM get connected and the first campaigns go live.',
+      'Campaigns planned at least a month ahead, site changes within two weeks, and a monthly readout of what ran, what it cost and what it booked.',
+    ],
     quote: { q: '“Marketing’s goal is to keep that relationship alive in perpetuity.”', who: 'Andrea Beck / CMO' }, // Andrea, Dec 3 2026, verbatim
     stats: [{ n: '8', l: 'Rebrands' }, { n: '11', l: 'Sites built' }, { n: '8', l: 'States' }],
     plate: [{ stop: 'Briefing and managing agencies', get: 'A team that only does aesthetics' }, { stop: 'Writing campaigns at 10pm', get: 'Campaigns planned at least a month ahead' }, { stop: 'Chasing a developer for a small change', get: 'Site changes, typically within two weeks' }, { stop: 'Guessing what works in other markets', get: 'What’s working across every partner' }],
