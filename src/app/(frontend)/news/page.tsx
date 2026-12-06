@@ -64,7 +64,7 @@ export default async function Page() {
             <div className="nw_pcol"><p className="nw_pk">Alpha in numbers, live from the network</p>
               <div className="nw_facts"><div><b>{facts.brands}</b><span>Brands</span></div><div><b>{facts.locations}</b><span>Locations</span></div><div><b>{facts.states}</b><span>States</span></div></div>
             </div>
-            <div className="nw_pcol"><p className="nw_pk">Official releases</p><p className="nw_pp">Every release Alpha distributes on PR Newswire is kept here in full, attached to the story it belongs to.</p></div>
+            <div className="nw_pcol"><p className="nw_pk">Official releases</p><p className="nw_pp">Every release Alpha distributes on PR Newswire is kept here in full, attached to the story it belongs to.</p><a className="btn" href="https://www.prnewswire.com/news/alpha-aesthetics-partners/" target="_blank" rel="noopener">All releases on PR Newswire ↗</a></div>
             <div className="nw_pcol"><p className="nw_pk">Press contact</p><p className="nw_pp">Lauren, PR<br />Alpha Aesthetics Partners</p><a className="btn" href="/talk?ask=Press">Press inquiries →</a></div>
           </div>
         </div>

@@ -23,12 +23,15 @@ const long = (d?: string | null) => fmt(d, { month: 'short', day: 'numeric', yea
 const monthYear = (d?: string | null) => fmt(d, { month: 'short', year: 'numeric' })
 /** One-line summary from the release dek: drop the dateline, cut at a sentence. */
 const summary = (dek?: string | null) => {
-  const t = (dek || '').replace(/^[^—]{0,90}—\s*/, '').replace(/^[A-Z ,.]+\d{4}\s*(--|–)\s*/, '').trim()
+  // drop the dateline ("SACRAMENTO, Calif., May 19, 2026 -- ")
+  const t = (dek || '').replace(/^.{0,90}?\d{4}\s*(--|—|–)\s*/, '').trim()
   const m = t.match(/^(.{40,220}?[.!?])(\s|$)/)
-  return m ? m[1] : t.slice(0, 200)
+  return m ? m[1] : t.length > 200 ? t.slice(0, 199).replace(/\s+\S*$/, '') + '…' : t
 }
 const brandOf = (a: Article) => ((a.brands || []) as (Brand | number)[]).find((b): b is Brand => typeof b === 'object') || null
-const markOf = (b: Brand | null) => (b && MARKS.has(b.slug) ? `/marks/brands/${b.slug}.svg` : '')
+/** CMS brand slugs that differ from the mark file names */
+const MARK_ALIAS: Record<string, string> = { 'mint-needle': 'mint-and-needle', 'flawless-medspa-wellness': 'flawless', 'anne-therese-aesthetic-medicine': 'anne-therese', 'the-laser-center-of-marin': 'laser-center-marin', 'holden-timeless-beauty': 'holden' }
+const markOf = (b: Brand | null) => { const f = b ? MARK_ALIAS[b.slug] || b.slug : ''; return f && MARKS.has(f) ? `/marks/brands/${f}.svg` : '' }
 const ptrOf = (b: Brand | null, fallback = '') => (b ? String(b.ptr).padStart(3, '0') : fallback)
 
 const getAll = cache(async () => {

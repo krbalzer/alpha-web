@@ -63,6 +63,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // hidden News drafts for announcements that are coming (created once each, live off)
   const { ensureNewsDrafts } = await import('./news-drafts')
   await ensureNewsDrafts(p).catch((e) => console.warn('news: drafts skipped', e))
+  // PR Newswire links on News stories; old-site posts that never went on the wire lose the release badge
+  const { linkReleases } = await import('./news-releases')
+  await linkReleases(p).catch((e) => console.warn('news: release links skipped', e))
   // the network treatment list (src/seed/content/treatments.json); creates missing ones only
   const { seedTreatments } = await import('./treatments')
   await seedTreatments(p)
