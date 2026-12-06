@@ -8,7 +8,7 @@ import { buildConfig, type CollectionConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Articles, Leads, LeadFiles, Legal, Network, Resources } from './collections/content'
+import { Articles, Issues, Leads, LeadFiles, Legal, Network, Resources, Subscribers } from './collections/content'
 import { Media } from './collections/Media'
 import { Brands, CtaImages, Founders, Locations, TuckIns } from './collections/network'
 import { Episodes, Shows, Speakers, Tags } from './collections/podcast'
@@ -53,7 +53,7 @@ export default buildConfig({
     // podcasts
     Shows, Episodes, Speakers, Tags,
     // content
-    Articles, Resources, Legal,
+    Articles, Issues, Subscribers, Resources, Legal,
     // people
     Jobs,
     // alpha university

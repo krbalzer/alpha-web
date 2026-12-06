@@ -20,7 +20,7 @@ export function Menu() {
     ['Careers', '/careers', 'Open roles across the network'],
     ['Podcasts', '/podcasts', 'Every show in the network'],
     ['About', '/about', 'Built by operators'],
-    ['News', '/newswire', 'From the newswire'],
+    ['News', '/news', 'The network, on the record'],
   ]
   const live = s.ep || s.latest
   const isCurrent = !!s.ep

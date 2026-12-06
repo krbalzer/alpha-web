@@ -9,7 +9,7 @@ import { img, live, publicRead, seo, slug } from './fields'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
-  labels: { singular: 'Newswire article', plural: 'Newswire' },
+  labels: { singular: 'News story', plural: 'News' },
   // contributors (Lauren runs the PR account) write and publish releases; deleting stays with admin
   access: { ...publicRead, create: allow('contributor'), update: allow('contributor') },
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'category', 'published', 'live'] },
@@ -18,17 +18,69 @@ export const Articles: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     { type: 'row', fields: [
-      { name: 'category', type: 'select', options: ['Partnership', 'Network', 'Press', 'Team', 'Podcast'] },
+      { name: 'category', type: 'select', options: ['New partner', 'Opening', 'People', 'University', 'Network', 'Press', 'Podcast', 'Partnership', 'Team'], admin: { description: 'The filter it shows under on News. Partnership and Team are older labels.' } },
       { name: 'published', type: 'date', required: true },
     ] },
-    { name: 'dek', type: 'textarea' },
+    { name: 'headline', type: 'text', admin: { description: 'The story headline, in sentence case and our voice ("Preva Aesthetics joins Alpha, and the network reaches Colorado"). Empty: the title above is used.' } },
+    { name: 'standfirst', type: 'textarea', admin: { description: 'One or two sentences under the headline. Empty: the first sentence of the release dek.' } },
     img('cover'),
-    { name: 'body', type: 'richText' },
+    { name: 'story', type: 'richText', admin: { description: 'The story in our voice. Quotes go in Quotes below, verbatim. Empty: the official release is the story.' } },
+    { name: 'quotes', type: 'array', admin: { description: 'Verbatim only. Pick the person so their photo shows; name and role are for anyone without a profile.' }, fields: [
+      { name: 'text', type: 'textarea', required: true },
+      { type: 'row', fields: [
+        { name: 'member', label: 'Alpha team member', type: 'relationship', relationTo: 'team' },
+        { name: 'founder', type: 'relationship', relationTo: 'founders' },
+      ] },
+      { type: 'row', fields: [{ name: 'name', type: 'text' }, { name: 'role', type: 'text' }] },
+    ] },
+    { type: 'collapsible', label: 'Official release', admin: { initCollapsed: false }, fields: [
+      { type: 'row', fields: [
+        { name: 'isRelease', label: 'Has an official release', type: 'checkbox', defaultValue: true, admin: { description: 'Off for story-only news (an opening we never put on the wire).' } },
+        { name: 'releaseUrl', label: 'PR Newswire link', type: 'text' },
+      ] },
+      { name: 'dek', label: 'Release dek', type: 'textarea', admin: { description: 'The dateline paragraph, as distributed.' } },
+      { name: 'body', label: 'Release text', type: 'richText', admin: { description: 'The release exactly as it went out. Title above is its headline.' } },
+    ] },
     { name: 'brands', type: 'relationship', relationTo: 'brands', hasMany: true },
     { name: 'author', type: 'relationship', relationTo: 'team' },
     live,
     slug('title'),
     seo,
+  ],
+}
+
+/** The Standard: the monthly issue. Same items on /news/the-standard/[n] and, once mail is set up, in the email. */
+export const Issues: CollectionConfig = {
+  slug: 'issues',
+  labels: { singular: 'The Standard issue', plural: 'The Standard' },
+  access: { ...publicRead, create: allow('contributor'), update: allow('contributor') },
+  admin: { useAsTitle: 'title', defaultColumns: ['number', 'title', 'month', 'live'], description: 'One a month. Pick the stories from News; Lauren writes the note.' },
+  defaultSort: '-number',
+  hooks: { beforeValidate: [guard] },
+  fields: [
+    { type: 'row', fields: [
+      { name: 'number', type: 'number', required: true, unique: true },
+      { name: 'month', type: 'date', required: true, admin: { date: { pickerAppearance: 'monthOnly', displayFormat: 'MMMM yyyy' } } },
+    ] },
+    { name: 'title', type: 'text', required: true, admin: { description: 'The subject line, e.g. "Refined at Blossom opens".' } },
+    { name: 'note', type: 'textarea', admin: { description: 'Two or three lines from Lauren. The only part written fresh each issue.' } },
+    { name: 'items', label: 'Stories', type: 'relationship', relationTo: 'articles', hasMany: true, admin: { description: 'In order. The first is the lead.' } },
+    { name: 'sentAt', type: 'date', admin: { position: 'sidebar', readOnly: true, description: 'Set when the email goes out.' } },
+    live,
+  ],
+}
+
+/** People who asked for The Standard. Written by /news/subscribe; nobody types into this by hand. */
+export const Subscribers: CollectionConfig = {
+  slug: 'subscribers',
+  access: { read: admin, create: admin, update: admin, delete: admin },
+  admin: { useAsTitle: 'email', defaultColumns: ['email', 'source', 'createdAt', 'unsubscribed'] },
+  fields: [
+    { name: 'email', type: 'email', required: true, unique: true },
+    { type: 'row', fields: [
+      { name: 'source', type: 'text', admin: { description: 'The page they signed up on.' } },
+      { name: 'unsubscribed', type: 'checkbox', defaultValue: false },
+    ] },
   ],
 }
 

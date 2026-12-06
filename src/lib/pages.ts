@@ -25,7 +25,7 @@ const LIVE = { live: { equals: true } }
 const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 const MARKS = [{ t: 'Start', x: 0 }, { t: 'Signed LOI', x: 33.3 }, { t: 'Closed', x: 43.75 }, { t: 'Integrated', x: 76.1 }, { t: 'Ongoing', x: 89 }]
 
-const getTeamAll = cache(async () => {
+export const getTeamAll = cache(async () => {
   const p = await db()
   const [d, t] = await Promise.all([
     p.find({ collection: 'departments', where: LIVE, sort: 'order', limit: 50, depth: 0 }),
@@ -185,29 +185,11 @@ const getArticles = cache(async () => {
     const [tag, ptrN] = RELEASE_TAGS[date] || [a.category || 'Network', '']
     const brand = ((a.brands || []) as (Brand | number)[]).find((b): b is Brand => typeof b === 'object')
     const n = brand ? String(brand.ptr).padStart(3, '0') : ptrN
-    return { slug: a.slug, href: `/newswire/${a.slug}`, date, t: a.title, tag, ptr: n, sum: summary(a.dek), img: url(a.cover as Media, 'wide') || '', raw: a }
+    return { slug: a.slug, href: `/news/${a.slug}`, date, t: a.title, tag, ptr: n, sum: summary(a.dek), img: url(a.cover as Media, 'wide') || '', raw: a }
   })
 })
 
 export const getNewswire = cache(async () => (await getArticles()).map(({ raw: _r, ...x }) => x))
-
-export const getArticle = cache(async (slug: string) => {
-  const all = await getArticles()
-  const i = all.findIndex((a) => a.slug === slug)
-  if (i < 0) return null
-  const a = all[i]
-  const p = await db()
-  const brand = a.ptr ? (await p.find({ collection: 'brands', where: { and: [{ ptr: { equals: Number(a.ptr) } }, LIVE] }, limit: 1, depth: 1 })).docs[0] : null
-  const loc = brand ? (await p.find({ collection: 'locations', where: { and: [{ brand: { equals: brand.id } }, LIVE] }, sort: ['order', 'createdAt'], limit: 1, depth: 0 })).docs[0] : null
-  const more = all.filter((x) => x.slug !== slug).slice(0, 3).map((x) => ({ d: fmtLong(x.date), t: x.t, href: x.href }))
-  const u = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL || 'https://partnerwithalpha.com'}${a.href}`)
-  return {
-    share: { li: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, x: `https://x.com/intent/post?url=${u}&text=${encodeURIComponent(a.t)}`, fb: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    a: { slug, t: a.t, date: fmtLong(a.date), tag: a.tag, ptr: a.ptr ? 'PTR ' + a.ptr : '', img: url(a.raw.cover as Media, 'full') || '', html: html(a.raw.body), sum: a.sum },
-    brand: brand ? { name: brand.name, href: `/brands/${brand.slug}`, n: String(brand.ptr).padStart(3, '0'), where: loc ? `${loc.city}, ${loc.state}` : '', img: url(brand.heroPoster as Media, 'card') || url(brand.film?.poster as Media, 'card') || '' } : null,
-    more,
-  }
-})
 
 /* ---------------- Network: locations, founders ---------------- */
 import type { Founder, Location } from '@/payload-types'

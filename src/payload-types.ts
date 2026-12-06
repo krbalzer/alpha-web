@@ -80,6 +80,8 @@ export interface Config {
     speakers: Speaker;
     tags: Tag;
     articles: Article;
+    issues: Issue;
+    subscribers: Subscriber;
     resources: Resource;
     legal: Legal;
     jobs: Job;
@@ -125,6 +127,8 @@ export interface Config {
     speakers: SpeakersSelect<false> | SpeakersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    issues: IssuesSelect<false> | IssuesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     legal: LegalSelect<false> | LegalSelect<true>;
     jobs: JobsSelect<false> | JobsSelect<true>;
@@ -1324,10 +1328,42 @@ export interface Treatment {
 export interface Article {
   id: number;
   title: string;
-  category?: ('Partnership' | 'Network' | 'Press' | 'Team' | 'Podcast') | null;
+  /**
+   * The filter it shows under on News. Partnership and Team are older labels.
+   */
+  category?: ('New partner' | 'Opening' | 'People' | 'University' | 'Network' | 'Press' | 'Podcast' | 'Partnership' | 'Team') | null;
   published: string;
-  dek?: string | null;
+  headline?: string | null;
+  standfirst?: string | null;
   cover?: (number | null) | Media;
+  story?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  quotes?:
+    | {
+        text: string;
+        member?: (number | null) | Team;
+        founder?: (number | null) | Founder;
+        name?: string | null;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  isRelease?: boolean | null;
+  releaseUrl?: string | null;
+  dek?: string | null;
   body?: {
     root: {
       type: string;
@@ -1358,6 +1394,34 @@ export interface Article {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues".
+ */
+export interface Issue {
+  id: number;
+  number: number;
+  month: string;
+  title: string;
+  note?: string | null;
+  items?: (number | Article)[] | null;
+  sentAt?: string | null;
+  live?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  source?: string | null;
+  unsubscribed?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1855,6 +1919,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lead-files';
         value: number | LeadFile;
+      } | null)
+    | ({
+        relationTo: 'issues';
+        value: number | Issue;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'reviewers';
@@ -2451,8 +2523,23 @@ export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   category?: T;
   published?: T;
-  dek?: T;
+  headline?: T;
+  standfirst?: T;
   cover?: T;
+  story?: T;
+  quotes?:
+    | T
+    | {
+        text?: T;
+        member?: T;
+        founder?: T;
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  isRelease?: T;
+  releaseUrl?: T;
+  dek?: T;
   body?: T;
   brands?: T;
   author?: T;
@@ -2465,6 +2552,32 @@ export interface ArticlesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues_select".
+ */
+export interface IssuesSelect<T extends boolean = true> {
+  number?: T;
+  month?: T;
+  title?: T;
+  note?: T;
+  items?: T;
+  sentAt?: T;
+  live?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  source?: T;
+  unsubscribed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

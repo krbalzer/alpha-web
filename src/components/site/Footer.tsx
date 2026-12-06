@@ -4,7 +4,7 @@ const COLS: [string, [string, string][]][] = [
   ['Partnership', [['About Alpha', '/about'], ['How it works', '/how-it-works'], ["Let's talk", '/talk']]],
   ['Network', [['Locations', '/locations'], ['Brands', '/brands'], ['Founders', '/founders']]],
   ['Alpha team', [['Everyone', '/team'], ['New Partnerships', '/team/new-partnerships'], ['Finance', '/team/finance'], ['Operations', '/team/operations'], ['Integrations', '/team/integrations'], ['HR', '/team/hr'], ['IT', '/team/it'], ['Marketing', '/team/marketing']]],
-  ['Learn', [['Podcasts', '/podcasts'], ['Newswire', '/newswire'], ['Resources', '/resources']]],
+  ['Learn', [['Podcasts', '/podcasts'], ['News', '/news'], ['Resources', '/resources']]],
   ['Follow', [['Instagram', 'https://www.instagram.com/'], ['LinkedIn', 'https://www.linkedin.com/']]],
 ]
 

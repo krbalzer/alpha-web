@@ -23,12 +23,12 @@ ASSETS = json.load(open(os.path.join(os.path.dirname(__file__), 'assets.json')))
 HREF = {
     '#home': '/', '#top': '#top', '#talk': '/talk', '#about': '/about', '#how': '/how-it-works', '#pathway': '/how-it-works',
     '#network': '/locations', '#locations': '/locations', '#map': '/locations', '#brands': '/locations#brands', '#founders': '/locations#founders',
-    '#team': '/team', '#podcasts': '/podcasts', '#newswire': '/newswire', '#news': '/newswire', '#resources': '/resources',
+    '#team': '/team', '#podcasts': '/podcasts', '#newswire': '/news', '#news': '/news', '#resources': '/resources',
     '#privacy': '/legal/privacy', '#terms': '/legal/terms', '#a11y': '/legal/accessibility', '#join': '/how-it-works#join',
     '#ig': 'https://www.instagram.com/', '#li': 'https://www.linkedin.com/',
     # template links that data wiring replaces with real slugs; until then they land on the index
     '#dept': '/team', '#profile': '/team', '#show': '/podcasts', '#episode': '/podcasts', '#speaker': '/podcasts',
-    '#brand': '/locations#brands', '#founder': '/locations#founders', '#location': '/locations', '#article': '/newswire',
+    '#brand': '/locations#brands', '#founder': '/locations#founders', '#location': '/locations', '#article': '/news',
     '#signin': 'https://alphaaesthetics.university', '#careers': '/careers', '#session': '#aim', '#film': '#clinical',
     '#portal': '/talk', '#qualify': '/talk', '#apply': '/talk', '#contact': '/talk',
 }
@@ -1727,8 +1727,9 @@ PAGES = {
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
     'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
-    'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
-    'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
+    # Newswire and Article retired Dec 2026: /news is hand-written (src/app/(frontend)/news)
+    # 'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
+    # 'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),
     'Founder': dict(dir='founders/[slug]', board='Founder', data=True, markup=founder_markup, engine=founder_engine),
     'Locations': dict(dir='locations', board='Locations', data=True, markup=locations_markup, engine=locations_engine, jsx=locations_jsx, imports="import { FocusMap } from '@/components/site/MapStage'\n",
                       css=IMG_CSS + MAP_CSS + '.fav{position:relative}.fav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}\n.bt_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}\n.bt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,13,.15),rgba(14,14,13,.7))}\n.bt>span:not(.bt_go){position:relative;z-index:1}\n.bt .bt_go{z-index:1}\n.bt:hover .bt_img{transform:scale(1.04)}\n.dbar{grid-template-columns:minmax(0,1fr) auto auto auto}\n.sel select{max-width:220px}\n@media (max-width:820px){.dbar{grid-template-columns:1fr}}\n.map_focus{opacity:0;pointer-events:none}\n.map_focus .maplibregl-canvas-container{transition:opacity .7s}\n.map_focus:not([data-ready="1"]) .maplibregl-canvas-container{opacity:0;transition:opacity .2s}\n'),
