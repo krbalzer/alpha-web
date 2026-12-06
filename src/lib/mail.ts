@@ -49,3 +49,19 @@ export function passNote(l: LeadDoc, origin: string) {
     + `</div>`
   return { subject: 'Thank you for reaching out', html }
 }
+
+/** One note after a lead withdraws: thanks, and a link to four questions on their portal. Sent by /ops/lead-mail. */
+export function exitNote(l: { name?: string | null; practice?: string | null; guide?: string | null; portalToken?: string | null }, origin: string) {
+  const first = (l.name || '').trim().split(/\s+/)[0], guide = l.guide || 'Tyler'
+  const p = (s: string) => `<p style="margin:0 0 14px">${s}</p>`
+  const url = `${origin}/portal/${l.portalToken}`
+  const html = `<div style="font:15px/1.55 -apple-system,Helvetica,Arial,sans-serif;color:#1a1a18;max-width:560px">`
+    + p(first ? `Hi ${esc(first)},` : 'Hi there,')
+    + p(`Thank you for the time you spent with us${l.practice ? ` on ${esc(l.practice)}` : ''}. I understand this isn’t the right moment, and I respect that.`)
+    + p(`If you have a minute, I’d value your honest answer to four quick questions. They help us do better for the next owner who goes through this:`)
+    + p(`<a href="${url}" style="color:#1a1a18">Share your thoughts</a>`)
+    + p('Wishing you and your team all the best.')
+    + p(`${esc(guide)}<br><span style="color:#6b6860">New Partnerships, Alpha Aesthetics Partners</span>`)
+    + `</div>`
+  return { subject: 'Thank you, and one small ask', html }
+}

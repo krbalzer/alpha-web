@@ -130,6 +130,26 @@ export const Leads: CollectionConfig = {
         { name: 'guide', type: 'text', defaultValue: 'Tyler', admin: { description: 'First name shown as their guide.' } },
       ] },
       { name: 'stageNote', label: 'Note for this stage', type: 'textarea', admin: { description: 'Shown to the prospect as their guide\'s note on the portal. Optional; a default note shows per stage.' } },
+      { name: 'journeyNotes', label: 'Notes along the way', type: 'textarea', admin: { description: 'What came up on calls: worries, questions, what landed. Internal. Feeds the quarterly readout of where owners hesitate.' } },
+      { name: 'signals', label: 'Concerns by stage', type: 'json', admin: { readOnly: true, condition: (d) => !!d?.signals, description: 'Tapped by the guide in Slack at each stage change.' } },
+      { type: 'row', fields: [
+        { name: 'outcome', type: 'select', defaultValue: 'active', options: [
+          { label: 'Active', value: 'active' }, { label: 'On hold', value: 'hold' }, { label: 'They withdrew', value: 'withdrew' }, { label: 'We passed', value: 'passed' }, { label: 'Closed', value: 'closed' },
+        ], admin: { description: 'Ending a lead posts a short debrief to Slack for the guide.' } },
+        { name: 'endedStage', label: 'Ended at', type: 'text', admin: { readOnly: true, description: 'The stage they were in when it ended.' } },
+      ] },
+      { type: 'collapsible', label: 'Debrief', admin: { initCollapsed: false, condition: (d) => d?.outcome === 'withdrew' || d?.outcome === 'passed' || d?.outcome === 'hold' }, fields: [
+        { name: 'endedBy', label: 'Who ended it', type: 'select', options: [{ label: 'They did', value: 'them' }, { label: 'We did', value: 'us' }, { label: 'Both', value: 'both' }] },
+        { name: 'outcomeReason', label: 'The real reason', type: 'textarea', admin: { description: 'Internal. Never shown to them.' } },
+        { name: 'wouldChange', label: 'What would have changed it', type: 'textarea', admin: { description: 'A person, a piece of content, a number, more time, nothing.' } },
+        { name: 'couldBetter', label: 'We could have handled this better', type: 'checkbox', defaultValue: false },
+        { name: 'askFeedback', label: 'Ask them for feedback', type: 'checkbox', defaultValue: false, admin: { condition: (d) => d?.outcome === 'withdrew', description: 'Their portal link opens four short questions instead of a closed note. Send them the link yourself (or it goes by email once email is connected). Use it when it fits, usually after a call.' } },
+        { name: 'exit', label: 'Their answers', type: 'json', admin: { readOnly: true, condition: (d) => !!d?.exit } },
+        { type: 'row', fields: [
+          { name: 'exitMailAt', label: 'Feedback email sent', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+          { name: 'exitAt', label: 'Answers received', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        ] },
+      ] },
       { name: 'finSentAt', label: 'Financials sent for review', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'Set when the owner presses Send financials to Tyler.' } },
       { name: 'portalToken', type: 'text', unique: true, index: true, admin: { readOnly: true, description: 'Private link: /portal/<this>. Anyone with it can see this portal, so send it only to the owner.' } },
       { name: 'files', type: 'join', collection: 'lead-files', on: 'lead' },
@@ -151,9 +171,22 @@ export const Leads: CollectionConfig = {
     { name: 'passMailError', type: 'text', admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d?.passMailError } },
   ],
   hooks: {
+    afterChange: [async ({ doc, previousDoc, operation }) => {
+      // the guide's 30-second check-ins in Slack: what came up at the stage that just ended, and a debrief when a lead ends
+      if (operation !== 'update' || doc.kind !== 'partner' || doc.test) return doc
+      const { journeyCard } = await import('@/lib/slack')
+      const { slack } = await import('@/lib/slack')
+      const ended = (doc.outcome === 'withdrew' || doc.outcome === 'passed') && doc.outcome !== previousDoc?.outcome
+      if (ended) { const c = journeyCard(doc, 'end'); await slack('np', c.text, c.blocks) }
+      else if (doc.stage && previousDoc?.stage && doc.stage !== previousDoc.stage) { const c = journeyCard({ ...doc, stage: previousDoc.stage, movedTo: doc.stage }, 'stage'); await slack('np', c.text, c.blocks) }
+      return doc
+    }],
     beforeChange: [({ data, originalDoc }) => {
       // every lead gets a private portal link; older leads get one the next time they're saved
       if (data && !data.portalToken && !originalDoc?.portalToken) data.portalToken = randomBytes(24).toString('base64url')
+      // remember where a lead ended, the moment it ends
+      if (data && (data.outcome === 'withdrew' || data.outcome === 'passed') && data.outcome !== originalDoc?.outcome) data.endedStage = data.stage || originalDoc?.stage || ''
+      if (data && data.outcome === 'active' && originalDoc?.outcome && originalDoc.outcome !== 'active') data.endedStage = ''
       return data
     }, async ({ data, originalDoc }) => {
       // link to Dropbox only when someone types or changes the folder (read-only lookup)

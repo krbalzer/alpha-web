@@ -31,6 +31,9 @@ export const REPORTS = [
 ] as const
 export type ReportKey = (typeof REPORTS)[number]['key']
 
+/** Why an owner stepped back (the exit page after a lead withdraws). Change the wording freely; old answers keep theirs. */
+export const EXIT_REASONS = ['Timing', 'The valuation', 'Keeping control of my brand', 'My team', 'Chose another group', 'Not ready to sell', 'Something else']
+
 /** Guide contact links shown on the portal. Empty values hide the button. */
 export const GUIDES: Record<string, { role: string; email?: string; book?: string }> = {
   Tyler: { role: 'New Partnerships' },

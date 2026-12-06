@@ -3,7 +3,7 @@ import { after } from 'next/server'
 import { db } from '@/lib/data'
 import { mailReady } from '@/lib/mail'
 import { screenLead } from '@/lib/screen'
-import { leadCard, screenedCard } from '@/lib/slack'
+import { CONCERNS, journeyCard, leadCard, screenedCard } from '@/lib/slack'
 
 /**
  * Slack Interactivity URL for the Alpha Site app: Intro call / Pass / Undo on new partner leads in #alpha-site.
@@ -28,6 +28,23 @@ export async function POST(req: Request) {
   try { pl = JSON.parse(new URLSearchParams(raw).get('payload') || '') } catch { return new Response('bad payload', { status: 400 }) }
   const a = pl.actions?.[0], url = pl.response_url
   if (pl.type !== 'block_actions' || !a || !url) return new Response('')
+  // a guide tapping a concern on a stage check-in (journeyCard): toggle it on the lead, redraw the card
+  if (a.action_id === 'sig') {
+    const [lid, key, ix] = (a.value || '').split('|'), concern = CONCERNS.at(Number(ix))
+    if (!Number(lid) || !key || !concern) return new Response('')
+    after(async () => {
+      const p = await db()
+      const lead = (await p.findByID({ collection: 'leads', id: Number(lid), depth: 0, overrideAccess: true }).catch(() => null)) as unknown as Parameters<typeof journeyCard>[0] & { signals?: Record<string, string[]> | null } | null
+      if (!lead) return
+      const sig = { ...(lead.signals || {}) }, cur = sig[key] || []
+      sig[key] = cur.includes(concern) ? cur.filter((x) => x !== concern) : [...cur, concern]
+      await p.update({ collection: 'leads', id: lead.id, overrideAccess: true, data: { signals: sig } as never })
+      // keep the card's own wording: redraw it as the same kind, for the same stage
+      const card = key === 'end' ? journeyCard({ ...lead, signals: sig }, 'end') : journeyCard({ ...lead, stage: key, movedTo: lead.stage || '', signals: sig }, 'stage')
+      await reply(url, { ...card, replace_original: true })
+    })
+    return new Response('')
+  }
   const id = Number(a.value), to = ({ lead_intro: 'intro', lead_pass: 'pass', lead_undo: 'undo' } as const)[a.action_id as 'lead_intro']
   if (!to || !id) return new Response('')
   const allowed = (process.env.SLACK_APPROVERS || '').split(',').map((x) => x.trim()).filter(Boolean)

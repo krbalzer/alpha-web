@@ -1607,6 +1607,55 @@ export interface Lead {
    */
   stageNote?: string | null;
   /**
+   * What came up on calls: worries, questions, what landed. Internal. Feeds the quarterly readout of where owners hesitate.
+   */
+  journeyNotes?: string | null;
+  /**
+   * Tapped by the guide in Slack at each stage change.
+   */
+  signals?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Ending a lead posts a short debrief to Slack for the guide.
+   */
+  outcome?: ('active' | 'hold' | 'withdrew' | 'passed' | 'closed') | null;
+  /**
+   * The stage they were in when they withdrew or we passed.
+   */
+  endedStage?: string | null;
+  endedBy?: ('them' | 'us' | 'both') | null;
+  /**
+   * Internal. Never shown to them.
+   */
+  outcomeReason?: string | null;
+  /**
+   * A person, a piece of content, a number, more time, nothing.
+   */
+  wouldChange?: string | null;
+  couldBetter?: boolean | null;
+  /**
+   * Their portal link opens four short questions instead of a closed note.
+   */
+  askFeedback?: boolean | null;
+  exit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  exitMailAt?: string | null;
+  exitAt?: string | null;
+  /**
    * Set when the owner presses Send financials to Tyler.
    */
   finSentAt?: string | null;
@@ -2527,6 +2576,18 @@ export interface LeadsSelect<T extends boolean = true> {
   stage?: T;
   guide?: T;
   stageNote?: T;
+  journeyNotes?: T;
+  signals?: T;
+  outcome?: T;
+  endedStage?: T;
+  endedBy?: T;
+  outcomeReason?: T;
+  wouldChange?: T;
+  couldBetter?: T;
+  askFeedback?: T;
+  exit?: T;
+  exitMailAt?: T;
+  exitAt?: T;
   finSentAt?: T;
   portalToken?: T;
   files?: T;

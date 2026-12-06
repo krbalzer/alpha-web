@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { db } from '@/lib/data'
 import { GUIDES, REPORTS, STAGES } from '@/lib/portal'
 import { cleanProfile, profileChecks, profilePct } from '@/lib/profile'
+import ExitView from './ExitView'
 import PortalView from './PortalView'
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,10 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const p = await db()
   const lead = (await p.find({ collection: 'leads', where: { portalToken: { equals: token } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
   if (!lead || lead.kind !== 'partner') notFound()
+  // after a lead ends: a closed note, or four short questions when the guide chose to ask for feedback
+  if (lead.outcome === 'withdrew' || lead.outcome === 'passed') {
+    return <ExitView d={{ token, practice: lead.practice || 'Your practice', name: lead.name || '', guide: lead.guide || 'Tyler', mode: lead.outcome === 'withdrew' && lead.askFeedback ? 'ask' : 'closed', done: !!lead.exitAt }} />
+  }
   const files = (await p.find({ collection: 'lead-files', where: { lead: { equals: lead.id } }, sort: '-createdAt', limit: 200, depth: 0, overrideAccess: true })).docs
   const title = (k: string) => REPORTS.find((r) => r.key === k)?.t || 'a file'
   const guide = lead.guide || 'Tyler'

@@ -60,3 +60,28 @@ export function screenedCard(card: { text: string; blocks: Block[] }, outcome: s
   if (undoId != null) blocks.push({ type: 'actions', block_id: 'screen', elements: [btn('Undo', 'lead_undo', String(undoId))] })
   return { text: card.text, blocks, replace_original: true }
 }
+
+/** Concerns a guide can tap at each stage. Order is the button order. "Our follow-up" is for when we were the problem. */
+export const CONCERNS = ['Valuation', 'Brand control', 'Their team', 'Timing', 'Partner or spouse', 'Another group', 'Our follow-up']
+const STAGE_T: Record<string, string> = { intro: 'Intro call', nda: 'NDA', financials: 'Financials', proforma: 'Pro forma call', valuation: 'Valuation', offer: 'Offer', diligence: 'Diligence', close: 'Close' }
+const siteOrigin = () => process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+
+type JourneyLead = { id: number; practice?: string | null; name?: string | null; email?: string | null; guide?: string | null; stage?: string | null; movedTo?: string; outcome?: string | null; endedStage?: string | null; signals?: unknown }
+
+/**
+ * The guide's check-in in #np-pipeline. 'stage': what came up at the stage that just ended (one tap per concern).
+ * 'end': the same taps for the whole journey, plus a link to write the debrief on the lead. Taps land in lead.signals.
+ */
+export function journeyCard(l: JourneyLead, kind: 'stage' | 'end') {
+  const who = esc(l.practice || l.name || l.email || 'A lead'), key = kind === 'end' ? 'end' : l.stage || 'intro'
+  const on = (((l.signals as Record<string, string[]> | null) || {})[key]) || []
+  const head = kind === 'end'
+    ? `:wave: *${who}* ended at *${STAGE_T[l.endedStage || l.stage || ''] || 'their last stage'}* (${l.outcome === 'passed' ? 'we passed' : 'they withdrew'}). What played a part? Then write the debrief on the lead: who ended it, the real reason, what would have changed it.`
+    : `:compass: *${who}* moved to *${STAGE_T[l.movedTo || ''] || l.movedTo}*. Anything come up at *${STAGE_T[key] || key}*? Tap what applies.`
+  const blocks: Block[] = [
+    { type: 'section', text: { type: 'mrkdwn', text: head } },
+    { type: 'actions', block_id: 'concerns', elements: CONCERNS.map((c, i) => btn((on.includes(c) ? '\u2713 ' : '') + c, 'sig', `${l.id}|${key}|${i}`, on.includes(c) ? { style: 'primary' } : {})) },
+    { type: 'context', elements: [{ type: 'mrkdwn', text: `<${siteOrigin()}/admin/collections/leads/${l.id}|${kind === 'end' ? 'Write the debrief' : 'Add a note on the lead'} \u2192>${l.guide ? `  \u00b7  Guide: ${esc(l.guide)}` : ''}` }] },
+  ]
+  return { text: kind === 'end' ? `${l.practice || 'A lead'} ended: debrief` : `${l.practice || 'A lead'} moved stage`, blocks }
+}
