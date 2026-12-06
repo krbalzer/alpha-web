@@ -1,13 +1,14 @@
 'use client'
 import { useMemo, useState } from 'react'
 
-export type NewsItem = { slug: string; href: string; d: string; year: string; t: string; sum: string; tag: string; filter: string; ptr: string; isRelease: boolean; img: string; brandName: string }
+export type NewsItem = { slug: string; href: string; d: string; year: string; t: string; sum: string; tag: string; filter: string; ptr: string; isRelease: boolean; upd: boolean; img: string; brandName: string }
 
 const Chips = ({ x }: { x: NewsItem }) => (
   <>
     <span className="nw_chip">{x.tag}</span>
     {x.ptr ? <span className="nw_chip">PTR {x.ptr}</span> : null}
     {x.isRelease ? <span className="nw_chip is-pr">Release</span> : null}
+    {x.upd ? <span className="nw_chip is-up">Updated</span> : null}
   </>
 )
 

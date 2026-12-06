@@ -8,12 +8,14 @@ import { Player } from '@/components/site/Player'
 import { ReviewMode } from '@/components/site/ReviewMode'
 import { SiteProvider } from '@/components/site/SiteProvider'
 import { getLatestEpisode, getNetwork } from '@/lib/data'
+import { JsonLd } from '@/components/site/JsonLd'
+import { ORG, SITE } from '@/lib/site'
 import './global.css'
 import './tune.css'
 import './mobile.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(SITE),
   title: { default: 'Alpha Aesthetics Partners', template: '%s / Alpha' },
   description: 'A national partnership of medical aesthetics practices. Partners keep their brand, their team and their clinical judgment.',
 }
@@ -34,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteProvider net={net} latest={latest}>
           {/* Player and Menu live outside the page tree, so navigation never remounts them */}
           <Player />
+          <JsonLd data={{ ...ORG, '@type': 'Organization' }} />
           <main id="top">{children}</main>
           <Footer address={net.address} />
           <Menu />

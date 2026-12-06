@@ -4,6 +4,7 @@ import type { Article, Brand, Founder, Issue, Location, Media, Team } from '@/pa
 import { db, html, url, getNetwork } from './data'
 import { getTeamAll } from './pages'
 import { RELEASE_TAGS } from './content/newswire'
+import { abs } from './site'
 
 /**
  * News: the network's public record. A story in our voice leads; the official release (as distributed on
@@ -13,8 +14,8 @@ import { RELEASE_TAGS } from './content/newswire'
 const LIVE = { live: { equals: true } }
 /** Brand marks in /public/marks/brands (light artwork, shown on an ink circle). */
 const MARKS = new Set(['anne-therese', 'cami', 'dontage', 'esthetics-center', 'flawless', 'holden', 'laser-center-marin', 'lexrx', 'mint-and-needle', 'preva', 'prive', 'refined-aesthetics', 'rn-esthetics', 'williams-center'])
-export const FILTERS = ['New partners', 'Openings', 'People', 'University', 'Network'] as const
-const FILTER_OF: Record<string, string> = { 'New partner': 'New partners', Partnership: 'New partners', Opening: 'Openings', Expansion: 'Openings', People: 'People', Team: 'People', University: 'University' }
+export const FILTERS = ['New partners', 'Openings', 'Rebrands', 'Events & Labs', 'People', 'Network'] as const
+const FILTER_OF: Record<string, string> = { 'New partner': 'New partners', Partnership: 'New partners', Opening: 'Openings', Expansion: 'Openings', Rebrand: 'Rebrands', Event: 'Events & Labs', University: 'Events & Labs', People: 'People', Team: 'People' }
 
 const iso = (d?: string | null) => (d ? new Date(d).toISOString().slice(0, 10) : '')
 const fmt = (d: string | null | undefined, o: Intl.DateTimeFormatOptions) => (d ? new Date(d).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' }) : '')
@@ -35,17 +36,20 @@ const getAll = cache(async () => {
   const r = await p.find({ collection: 'articles', where: LIVE, sort: '-published', limit: 500, depth: 1 })
   return (r.docs as Article[]).map((a) => {
     const date = iso(a.published)
+    // a story with chapters lives at the date of its latest chapter
+    const lastCh = (a.chapters || []).map((c) => iso(c.date)).filter(Boolean).sort().pop() || ''
+    const last = lastCh > date ? lastCh : date
     const [oldTag, oldPtr] = RELEASE_TAGS[date] || ['', '']
     const raw = a.category && !['Partnership', 'Network', 'Team'].includes(a.category) ? a.category : oldTag || a.category || 'Network'
     const tag = raw === 'Expansion' ? 'Opening' : raw === 'Partnership' ? 'New partner' : raw === 'Team' ? 'People' : raw
     const brand = brandOf(a)
     return {
-      slug: a.slug, href: `/news/${a.slug}`, date, d: long(a.published), year: date.slice(0, 4), my: monthYear(a.published),
+      slug: a.slug, href: `/news/${a.slug}`, date, last, upd: last > date, d: long(last), year: last.slice(0, 4), my: monthYear(a.published),
       t: a.headline || a.title, sum: a.standfirst || summary(a.dek), tag, filter: FILTER_OF[tag] || 'Network',
       ptr: ptrOf(brand, oldPtr), brand, isRelease: a.isRelease !== false,
       img: url(a.cover as Media, 'wide') || '', raw: a,
     }
-  })
+  }).sort((x, y) => (x.last < y.last ? 1 : x.last > y.last ? -1 : 0))
 })
 type Item = Awaited<ReturnType<typeof getAll>>[number]
 const card = ({ raw: _r, brand, ...x }: Item) => ({ ...x, brandName: brand?.name || '' })
@@ -118,17 +122,22 @@ export const getStory = cache(async (slug: string) => {
     }
     const when = (s: string) => { const t = Date.parse(/\d{4}/.test(s) ? `1 ${s}` : s); return isNaN(t) ? 0 : t }
     const ev = mine.map((x) => ({ when: x.my, line: x.t, href: x.slug === slug ? '' : x.href, t: Date.parse(x.date), now: false }))
+      .concat(mine.flatMap((x) => (x.raw.chapters || []).map((c) => ({ when: monthYear(c.date), line: c.heading, href: x.slug === slug ? '' : x.href, t: Date.parse(c.date), now: false }))))
       .concat((locs.docs as Location[]).flatMap((l) => (l.milestones || []).map((m) => ({ when: m.when, line: m.line, href: '', t: when(m.when), now: false }))))
       .sort((x, y) => x.t - y.t)
     timeline = ev.map(({ t: _t, ...e }) => e)
   }
   const story = html(a.story)
+  const chapters = (a.chapters || []).slice().sort((x, y) => Date.parse(x.date) - Date.parse(y.date)).map((c) => ({
+    d: long(c.date), heading: c.heading, body: c.body || '',
+    photos: ((c.photos || []) as (Media | number)[]).map((m) => url(m, 'wide') || '').filter(Boolean),
+  }))
   const release = it.isRelease || !story ? { title: a.title, dek: a.dek || '', body: html(a.body), url: a.releaseUrl || '', d: it.d } : null
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://partnerwithalpha.com'
-  const u = encodeURIComponent(`${site}${it.href}`)
+  const u = encodeURIComponent(abs(it.href))
   return {
-    s: { slug, t: it.t, sum: it.sum, d: it.d, tag: it.tag, ptr: it.ptr, isRelease: it.isRelease, img: url(a.cover as Media, 'full') || '' },
-    story, quotes, release, rail, timeline,
+    s: { slug, t: it.t, sum: it.sum, d: long(a.published), upd: it.upd ? long(it.last) : '', tag: it.tag, ptr: it.ptr, isRelease: it.isRelease, img: url(a.cover as Media, 'full') || '' },
+    iso: { published: a.published, modified: it.last > iso(a.updatedAt) ? it.last : a.updatedAt },
+    story, quotes, chapters, release, rail, timeline,
     share: { li: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, x: `https://x.com/intent/post?url=${u}&text=${encodeURIComponent(it.t)}` },
     more: all.filter((x) => x.slug !== slug).slice(0, 3).map(card),
   }

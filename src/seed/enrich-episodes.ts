@@ -287,7 +287,7 @@ export async function enrichOne(p: Payload, ep: Ep): Promise<string> {
 
   // the transcript itself, with names
   if (!ep.transcriptRaw) data.transcriptRaw = raw.slice(0, 400_000)
-  if (empty(ep.transcript)) data.transcript = root(turns.map((x) => block('paragraph', [t(`${who.get(x.who) || x.who} (${x.at}) `, 1), t(x.text)], { textFormat: 0 })))
+  if (empty(ep.transcript) || rawLabels(ep.transcript)) data.transcript = root(turns.map((x) => block('paragraph', [t(`${who.get(x.who) || x.who} (${x.at}) `, 1), t(x.text)], { textFormat: 0 })))
 
   await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { ...data, enrichedAt: new Date().toISOString(), enrichNote: notes.join('\n') } as never })
   return `filled ${Object.keys(data).join(', ') || 'nothing (all fields already set)'}`
@@ -337,6 +337,91 @@ async function review(p: Payload, ep: Ep, result: string) {
     fresh.enrichNote ? fresh.enrichNote.split('\n').map((l) => `> ${l}`).join('\n') : '',
     `<${site}/admin/collections/episodes/${ep.id}|Review in the CMS →>  (quotes are checked word for word; chapters, write-up and guest bios need a read)`,
   ].filter(Boolean).join('\n'))
+}
+
+/* ---------- back catalog ---------- */
+
+/** A transcript stored by the backfill still says "Speaker 2"; the write-up pass swaps in names. */
+const rawLabels = (rt: unknown) => /"text":"Speaker \d+ \(/.test(JSON.stringify(rt || ''))
+const turnsDoc = (turns: Turn[]) => root(turns.map((x) => block('paragraph', [t(`${x.who} (${x.at}) `, 1), t(x.text)], { textFormat: 0 })))
+
+/**
+ * Transcripts for every episode that has one in Drive, no API calls: read the file, store it on the page.
+ * Episodes stay unfilled otherwise, so the write-up pass still picks them up. Up to `max` per call.
+ */
+export async function backfillTranscripts(p: Payload, max = 40): Promise<{ stored: number; missing: number; left: boolean }> {
+  if (!driveReady()) return { stored: 0, missing: 0, left: false }
+  const shows = (await p.find({ collection: 'shows', limit: 100, depth: 1, where: { 'drive.transcripts': { exists: true } } as never })).docs as unknown as Show[]
+  let stored = 0, missing = 0
+  for (const show of shows) {
+    const eps = (await p.find({
+      collection: 'episodes', limit: 2000, depth: 0, pagination: false, sort: '-published', overrideAccess: true,
+      where: { and: [{ show: { equals: show.id } }, { or: [{ transcriptRaw: { exists: false } }, { transcriptRaw: { equals: '' } }] }] } as never,
+      select: { title: true, number: true, transcript: true, show: true } as never,
+    })).docs as unknown as Ep[]
+    const list = await files(show.drive!.transcripts!)
+    for (const ep of eps) {
+      if (/test episode/i.test(ep.title)) continue
+      if (stored >= max) return { stored, missing, left: true }
+      const f = findTranscript(list, show, ep)
+      if (!f) { missing++; continue }
+      const raw = (await download(f.id)).toString('utf8')
+      const turns = parseTranscript(raw)
+      if (turns.length < 5) { missing++; continue }
+      await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { transcriptRaw: raw.slice(0, 400_000), ...(empty(ep.transcript) ? { transcript: turnsDoc(turns) } : {}) } as never })
+      stored++
+    }
+  }
+  return { stored, missing, left: false }
+}
+
+const BACKFILL_DAILY = Number(process.env.BACKFILL_DAILY || 10)
+
+/**
+ * Write-ups, guests, chapters and quotes for the back catalog (episodes older than the new-episode window), newest first,
+ * at most BACKFILL_DAILY a day. No alert per episode: one Slack summary when the day's batch is done.
+ */
+export async function backfillNext(p: Payload): Promise<{ done: boolean; episode?: string; result?: string }> {
+  if (!driveReady() || !process.env.ANTHROPIC_API_KEY) return { done: true, result: 'not configured' }
+  const dayAgo = new Date(Date.now() - 86400_000).toISOString()
+  const today = (await p.find({ collection: 'episodes', limit: 100, depth: 1, pagination: false, overrideAccess: true, where: { and: [{ enrichedAt: { greater_than: dayAgo } }, { enrichNote: { like: 'Backfill' } }] } as never, select: { title: true, slug: true, show: true, enrichNote: true } as never })).docs as unknown as { id: number; title: string; enrichNote?: string | null }[]
+  if (today.length >= BACKFILL_DAILY) return { done: true, result: `daily batch done (${today.length})` }
+  const since = new Date(Date.now() - Number(process.env.ENRICH_DAYS || 45) * 86400_000).toISOString()
+  const shows = (await p.find({ collection: 'shows', limit: 100, depth: 0, where: { 'drive.transcripts': { exists: true } } as never })).docs.map((s) => s.id)
+  const skip = new Set<number>()
+  for (let tries = 0; tries < 10; tries++) {
+    const ep = (await p.find({
+      collection: 'episodes', limit: 1, depth: 2, sort: '-published', overrideAccess: true,
+      where: { and: [{ enrichedAt: { exists: false } }, { published: { less_than_equal: since } }, { show: { in: shows } }, ...(skip.size ? [{ id: { not_in: [...skip] } }] : [])] } as never,
+    })).docs[0] as unknown as Ep | undefined
+    if (!ep) { await digest(p, today, true); return { done: true, result: 'back catalog done' } }
+    if (/test episode/i.test(ep.title)) { skip.add(ep.id); continue }
+    let result: string
+    try { result = await enrichOne(p, ep) } catch (e) { result = `failed: ${(e as Error).message}` }
+    if (result.startsWith('filled') || result.startsWith('failed')) {
+      const fresh = (await p.findByID({ collection: 'episodes', id: ep.id, depth: 0, overrideAccess: true })) as unknown as { enrichNote?: string | null }
+      await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: { enrichedAt: new Date().toISOString(), enrichNote: `Backfill: ${result.startsWith('failed') ? result : 'drafted'}\n${fresh.enrichNote || ''}`.trim() } as never })
+      if (today.length + 1 >= BACKFILL_DAILY) {
+        const batch = (await p.find({ collection: 'episodes', limit: 100, depth: 1, pagination: false, overrideAccess: true, where: { and: [{ enrichedAt: { greater_than: dayAgo } }, { enrichNote: { like: 'Backfill' } }] } as never, select: { title: true, show: true, enrichNote: true } as never })).docs as unknown as { id: number; title: string; enrichNote?: string | null; show?: unknown }[]
+        await digest(p, batch, false)
+      }
+      return { done: false, episode: ep.title, result }
+    }
+    skip.add(ep.id) // no transcript in Drive: leave it for a later run
+  }
+  return { done: true }
+}
+
+async function digest(p: Payload, batch: { id: number; title: string; enrichNote?: string | null; show?: unknown }[], finished: boolean) {
+  if (!batch.length) return
+  const site = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+  const left = (await p.count({ collection: 'episodes', where: { enrichedAt: { exists: false } } as never })).totalDocs
+  const lines = batch.map((e) => {
+    const show = e.show && typeof e.show === 'object' ? (e.show as { name?: string }).name + ' / ' : ''
+    const bad = /^Backfill: failed/.test(e.enrichNote || '') ? ' :warning: failed, clear "Filled from Drive" to retry' : ''
+    return `• <${site}/admin/collections/episodes/${e.id}|${show}${e.title}>${bad}`
+  })
+  await slack('alerts', [`:books: *Back catalog: ${batch.length} episode${batch.length === 1 ? '' : 's'} written up today*${finished ? ' (the last of them)' : ''}`, ...lines, finished ? 'Every back-catalog episode with a transcript is done.' : `${left} still waiting. Write-ups and guest bios need a read; quotes were checked word for word.`].join('\n'))
 }
 
 /** Transcripts folders (Shared drive > Transcripts > one folder per show). Set once, only where empty, so the CMS can change them. */

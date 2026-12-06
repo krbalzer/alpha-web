@@ -1329,9 +1329,9 @@ export interface Article {
   id: number;
   title: string;
   /**
-   * The filter it shows under on News. Partnership and Team are older labels.
+   * The filter it shows under on News. Event: anything in person, Labs included. Partnership and Team are older labels.
    */
-  category?: ('New partner' | 'Opening' | 'People' | 'University' | 'Network' | 'Press' | 'Podcast' | 'Partnership' | 'Team') | null;
+  category?: ('New partner' | 'Opening' | 'Rebrand' | 'Event' | 'People' | 'University' | 'Network' | 'Press' | 'Podcast' | 'Partnership' | 'Team') | null;
   published: string;
   headline?: string | null;
   standfirst?: string | null;
@@ -1351,6 +1351,15 @@ export interface Article {
     };
     [k: string]: unknown;
   } | null;
+  chapters?:
+    | {
+        date: string;
+        heading: string;
+        body?: string | null;
+        photos?: (number | Media)[] | null;
+        id?: string | null;
+      }[]
+    | null;
   quotes?:
     | {
         text: string;
@@ -2527,6 +2536,15 @@ export interface ArticlesSelect<T extends boolean = true> {
   standfirst?: T;
   cover?: T;
   story?: T;
+  chapters?:
+    | T
+    | {
+        date?: T;
+        heading?: T;
+        body?: T;
+        photos?: T;
+        id?: T;
+      };
   quotes?:
     | T
     | {

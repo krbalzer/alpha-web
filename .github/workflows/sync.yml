@@ -19,3 +19,10 @@ jobs:
             echo "$out"
             echo "$out" | grep -q '"done":true' && break
           done
+      - name: Back catalog (transcripts, then up to 10 write-ups a day)
+        run: |
+          for i in $(seq 1 25); do
+            out=$(curl -sS --max-time 320 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/backfill") || break
+            echo "$out"
+            echo "$out" | grep -q '"done":true' && break
+          done

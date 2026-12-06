@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Nav } from '@/components/site/Nav'
+import { JsonLd } from '@/components/site/JsonLd'
+import { abs, describe, ORG, SITE } from '@/lib/site'
 import { getNewsSlugs, getStory } from '@/lib/news'
 import { PullQuote, type Q } from '../Quote'
 import { Subscribe } from '../Subscribe'
@@ -14,7 +16,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const d = await getStory((await params).slug)
-  return d ? { title: d.s.t, description: d.s.sum, openGraph: d.s.img ? { images: [d.s.img] } : undefined } : {}
+  if (!d) return {}
+  const description = describe(d.s.sum)
+  return {
+    title: d.s.t, description, alternates: { canonical: `/news/${d.s.slug}` },
+    openGraph: { type: 'article', title: d.s.t, description, url: `/news/${d.s.slug}`, images: d.s.img ? [d.s.img] : undefined },
+    twitter: { card: 'summary_large_image', title: d.s.t, description, images: d.s.img ? [d.s.img] : undefined },
+  }
 }
 
 /** The story with its quotes set in: the first after the second paragraph, the next after the fourth, and so on. */
@@ -33,14 +41,27 @@ function Story({ html, quotes }: { html: string; quotes: Q[] }) {
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const d = await getStory((await params).slug)
   if (!d) notFound()
-  const { s, story, quotes, release, rail, timeline, share, more } = d
+  const { s, story, quotes, chapters, release, rail, timeline, share, more } = d
   return (
     <div className="pg-news">
+      <JsonLd data={[
+        {
+          '@type': 'NewsArticle', '@id': `${abs('/news/' + s.slug)}#article`, url: abs('/news/' + s.slug), headline: s.t, description: describe(s.sum),
+          ...(s.img ? { image: [s.img] } : {}), datePublished: d.iso.published, dateModified: d.iso.modified,
+          author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] }, inLanguage: 'en-US',
+          ...(rail ? { about: { '@type': 'Organization', name: rail.name, url: abs(rail.href) } } : {}),
+          ...(quotes.length ? { mentions: quotes.map((q) => ({ '@type': 'Person', name: q.name, ...(q.href ? { url: abs(q.href) } : {}) })) } : {}),
+        },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'News', item: `${SITE}/news` },
+          { '@type': 'ListItem', position: 2, name: s.t, item: abs('/news/' + s.slug) },
+        ] },
+      ]} />
       <Nav />
       <article>
         <header className="wrap nw_ah">
           <div className="nw_crumb"><a className="tlink" href="/news">← News</a><span className="nw_chip">{s.tag}</span>{s.ptr ? <span className="nw_chip">PTR {s.ptr}</span> : null}</div>
-          <div className="nw_crumb">{s.isRelease ? <span className="nw_chip is-pr">Official release attached</span> : null}<span className="nw_d">{s.d}</span></div>
+          <div className="nw_crumb">{s.isRelease ? <span className="nw_chip is-pr">Official release attached</span> : null}<span className="nw_d">{s.d}</span>{s.upd ? <span className="nw_chip is-up">Updated {s.upd}</span> : null}</div>
           <h1>{s.t}</h1>
           {s.sum ? <p className="nw_sf">{s.sum}</p> : null}
         </header>
@@ -49,6 +70,18 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <div className="wrap nw_agrid">
           <div>
             {story ? <Story html={story} quotes={quotes} /> : null}
+            {chapters.length ? (
+              <div className="nw_chs">
+                {chapters.map((c, i) => (
+                  <section key={i} className="nw_ch">
+                    <p className="nw_d">{c.d}</p>
+                    <h2>{c.heading}</h2>
+                    {c.body ? c.body.split(/\n{2,}/).map((t, j) => <p key={j}>{t}</p>) : null}
+                    {c.photos.length ? <div className={'nw_chp n' + Math.min(c.photos.length, 3)}>{c.photos.map((u) => <div key={u}><img src={u} alt="" loading="lazy" /></div>)}</div> : null}
+                  </section>
+                ))}
+              </div>
+            ) : null}
             {release ? (
               story ? (
                 <details className="nw_rel">

@@ -98,7 +98,10 @@ def convert(markup):
             if not closing:
                 a = dict((k, (v1 or v2)) for k, _, v1, v2 in ATTR.findall(tag[len('<x-rich'):-1]))
                 h = HOLE.fullmatch(a['html']).group(1)
-                out.append('<div className=' + json.dumps(a.get('class', '')) + ' dangerouslySetInnerHTML={{ __html: ' + expr(h, scope) + ' }} />')
+                c = a.get('class', '')
+                cm = HOLE.fullmatch(c)
+                cls = ('{' + expr(cm.group(1), scope) + '}') if cm else json.dumps(c)
+                out.append('<div className=' + cls + ' dangerouslySetInnerHTML={{ __html: ' + expr(h, scope) + ' }} />')
             continue
         orig = name
         name = COMPS.get(name, name)

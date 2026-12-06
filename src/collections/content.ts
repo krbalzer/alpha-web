@@ -18,13 +18,21 @@ export const Articles: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     { type: 'row', fields: [
-      { name: 'category', type: 'select', options: ['New partner', 'Opening', 'People', 'University', 'Network', 'Press', 'Podcast', 'Partnership', 'Team'], admin: { description: 'The filter it shows under on News. Partnership and Team are older labels.' } },
+      { name: 'category', type: 'select', options: ['New partner', 'Opening', 'Rebrand', 'Event', 'People', 'University', 'Network', 'Press', 'Podcast', 'Partnership', 'Team'], admin: { description: 'The filter it shows under on News. Event: anything in person, Labs included. Partnership and Team are older labels.' } },
       { name: 'published', type: 'date', required: true },
     ] },
     { name: 'headline', type: 'text', admin: { description: 'The story headline, in sentence case and our voice ("Preva Aesthetics joins Alpha, and the network reaches Colorado"). Empty: the title above is used.' } },
     { name: 'standfirst', type: 'textarea', admin: { description: 'One or two sentences under the headline. Empty: the first sentence of the release dek.' } },
     img('cover'),
     { name: 'story', type: 'richText', admin: { description: 'The story in our voice. Quotes go in Quotes below, verbatim. Empty: the official release is the story.' } },
+    { name: 'chapters', type: 'array', admin: { description: 'For stories that unfold (a tuck-in, a rebrand, a launch event): add a chapter when the next part happens. Each new chapter moves the story back to the top of News.' }, fields: [
+      { type: 'row', fields: [
+        { name: 'date', type: 'date', required: true },
+        { name: 'heading', type: 'text', required: true, admin: { description: 'e.g. "The reveal" or "Launch night in Winchester".' } },
+      ] },
+      { name: 'body', type: 'textarea' },
+      { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true },
+    ] },
     { name: 'quotes', type: 'array', admin: { description: 'Verbatim only. Pick the person so their photo shows; name and role are for anyone without a profile.' }, fields: [
       { name: 'text', type: 'textarea', required: true },
       { type: 'row', fields: [

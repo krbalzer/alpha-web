@@ -7,7 +7,7 @@ import { Who } from './Quote'
 import './news.css'
 
 export const revalidate = 300
-export const metadata: Metadata = { title: 'News', description: 'New partners, openings, people and programs across Alpha, newest first. Every official release is attached to the story it belongs to.' }
+export const metadata: Metadata = { alternates: { canonical: '/news' }, title: 'News', description: 'New partners, openings, people and programs across Alpha, newest first. Every official release is attached to the story it belongs to.' }
 
 export default async function Page() {
   const { lead, items, counts, issue, facts } = await getNewsIndex()

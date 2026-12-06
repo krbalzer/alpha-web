@@ -3,6 +3,7 @@ import 'server-only'
 import { cache } from 'react'
 import { db, html, getCtaImages } from './data'
 import { QUALIFIER } from './qualifier'
+import { abs, describe, isoDuration } from './site'
 
 /** Server-side shapes for the ported board templates. Each mirrors the board's data() so the board logic runs unchanged. */
 
@@ -579,6 +580,7 @@ export const getShow = cache(async (slug: string) => {
   const first = mine[mine.length - 1]
   return {
     show: { name: s.name, bg: s.bg, fg: s.fg, art: url(s.raw.artwork as Media, 'wide') || s.art, noArt: !s.art, sched: cleanSched(s.raw.schedule), tag: firstSentence(s.raw.tagline) },
+    seo: { path: `/podcasts/${slug}`, rss: s.raw.rss || '', description: describe(s.raw.tagline || ''), hosts: peopleOf(SP, s.raw.hosts).map((x) => ({ name: x.name.replace(/,.*$/, ''), href: x.href ? abs(x.href) : '' })), latest: mine.slice(0, 10).map((e) => ({ name: cleanTitle(e.title, e.number).title, path: `/podcasts/${slug}/${e.slug}`, published: e.published || '' })) },
     plats: platsOf(s.raw), since: first?.published ? String(new Date(first.published).getUTCFullYear()) : '',
     hosts: withLabel(peopleOf(SP, s.raw.hosts), ids(s.raw.hosts)),
     guests: String(new Set(mine.flatMap((e) => ids(e.speakers)).filter((i) => !ids(s.raw.hosts).includes(i))).size),
@@ -604,7 +606,7 @@ export const getEpisodePage = cache(async (showSlug: string, slug: string) => {
   if (!s || !e) return null
   const mine = eps.filter((x) => (x.show as Show).slug === showSlug)
   const count = (k: string) => eps.filter((x) => (x.show as Show).slug === k).length
-  const u = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL || 'https://partnerwithalpha.com'}/podcasts/${showSlug}/${slug}`)
+  const u = encodeURIComponent(abs(`/podcasts/${showSlug}/${slug}`))
   const row = epRow(e, s.raw, SP)
   const yt = ytId(e.video)
   return {
@@ -619,6 +621,22 @@ export const getEpisodePage = cache(async (showSlug: string, slug: string) => {
     share: { li: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, x: `https://x.com/intent/post?url=${u}&text=${encodeURIComponent(e.title)}`, fb: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     more: mine.filter((x) => x.id !== e.id).slice(0, 4).map((x) => epRow(x, s.raw, SP)),
     shows: shuffle6(shows.filter((x) => x.slug !== showSlug)).map((x) => showCard(x, count(x.slug))),
+    // search and AI: title, description, share image and the facts schema needs
+    seo: (() => {
+      const ppl = withLabel(peopleOf(SP, e.speakers), ids(s.raw.hosts))
+      const guests = ppl.filter((x) => x.label === 'Guest').map((x) => x.name.replace(/,.*$/, ''))
+      const t = row.title, withG = guests.length && !guests.some((g) => t.toLowerCase().includes(g.split(' ').pop()!.toLowerCase())) ? `${t}, with ${guests.slice(0, 2).join(' and ')}` : t
+      const seo = (e.seo || {}) as { title?: string | null; description?: string | null; image?: unknown }
+      return {
+        path: `/podcasts/${showSlug}/${slug}`, showPath: `/podcasts/${showSlug}`,
+        title: seo.title || (withG.length <= 70 ? withG : t), description: seo.description || describe(e.summary || firstSentence(e.summary)),
+        image: url(seo.image as Media, 'wide') || '', published: e.published || '', modified: e.updatedAt, duration: isoDuration(e.duration), audio: e.audioUrl || '',
+        n: e.number || undefined, people: ppl.map((x) => ({ name: x.name.replace(/,.*$/, ''), role: x.label, href: x.href ? abs(x.href) : '', img: x.img })),
+        topics: (e.tags || []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])),
+        chapters: (e.chapters || []).filter((c) => c.title).map((c) => ({ at: c.at || '0:00', t: c.title || '' })),
+        hasTranscript: !!e.transcript,
+      }
+    })(),
   }
 })
 

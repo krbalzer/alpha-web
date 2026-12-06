@@ -38,7 +38,7 @@ export default function EpisodeView(props: any) {
 <div className="body ep_body"><p>{v.ep.sum}</p></div>
 {v.hasChapters ? (<><h2 className="list_h">In this episode</h2><ol className="chap">{(v.chapters || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}><li><button onClick={c.go}><span className="mono">{c.at}</span><span>{c.t}</span><span className="chap_go" aria-hidden="true">▶</span></button></li></React.Fragment>))}</ol></>) : null}
 {v.artHtml ? (<><div className="body ep_body ep_art" dangerouslySetInnerHTML={{ __html: v.artHtml }} /></>) : null}
-{v.trHtml ? (<><button className="tr_btn mono" onClick={v.toggleTr} aria-expanded={v.trOpenS}>{v.trLabel}</button>{v.trOpen ? (<><div className="tr" dangerouslySetInnerHTML={{ __html: v.trHtml }} /></>) : null}</>) : null}
+{v.trHtml ? (<><button className="tr_btn mono" onClick={v.toggleTr} aria-expanded={v.trOpenS}>{v.trLabel}</button><div className={v.trCls} dangerouslySetInnerHTML={{ __html: v.trHtml }} /></>) : null}
 </div>
 </div></section>
 {v.hasPeople ? (<><section style={{"paddingBottom": "clamp(70px, 8vw, 120px)"} as React.CSSProperties}><div className="wrap">
