@@ -63,6 +63,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // hidden News drafts for announcements that are coming (created once each, live off)
   const { ensureNewsDrafts } = await import('./news-drafts')
   await ensureNewsDrafts(p).catch((e) => console.warn('news: drafts skipped', e))
+  // releases the old site never had (LexRx, Blossom, Practice Aesthetics), as distributed; fills the drafts and puts them live
+  const { importReleases } = await import('./news-imports')
+  await importReleases(p).catch((e) => console.warn('news: release import skipped', e))
   // PR Newswire links on News stories; old-site posts that never went on the wire lose the release badge
   const { linkReleases } = await import('./news-releases')
   await linkReleases(p).catch((e) => console.warn('news: release links skipped', e))

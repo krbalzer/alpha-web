@@ -135,7 +135,11 @@ export const getStory = cache(async (slug: string) => {
     d: long(c.date), heading: c.heading, body: c.body || '',
     photos: ((c.photos || []) as (Media | number)[]).map((m) => url(m, 'wide') || '').filter(Boolean),
   }))
-  const release = it.isRelease || !story ? { title: a.title, dek: a.dek || '', body: html(a.body), url: a.releaseUrl || '', d: it.d } : null
+  const relBody = html(a.body), dek = (a.dek || '').trim()
+  // the old site's dek is the release's first paragraph: show it once
+  const words = (t: string) => t.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const dekInBody = !!dek && words(relBody).startsWith(words(dek).split(' ').slice(0, 8).join(' '))
+  const release = it.isRelease || !story ? { title: a.title, dek: dekInBody ? '' : dek, body: relBody, url: a.releaseUrl || '', d: it.d } : null
   const u = encodeURIComponent(abs(it.href))
   return {
     s: { slug, t: it.t, sum: it.sum, d: long(a.published), upd: it.upd ? long(it.last) : '', tag: it.tag, ptr: it.ptr, isRelease: it.isRelease, img: url(a.cover as Media, 'full') || '' },
