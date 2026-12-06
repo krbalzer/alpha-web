@@ -25,7 +25,10 @@ export type DeptExtra = {
   plate?: { stop: string; get: string }[]
   scope?: { a: string; d: string; you: boolean }[]
   ninety?: { d: string; t: string; x: string }[]
-  faq?: { q: string; a: string }[]
+  /** by: whose words the answer is (full name, only when it is theirs); hl: the one phrase to highlight, verbatim from a */
+  faq?: { q: string; a: string; by?: string; hl?: string }[]
+  /** When the FAQ answers were recorded, shown in the source panel */
+  faqWhen?: string
   /** Brand grid: [ptr, name, r = relaunched | p = in production | k = brand kept, after image] */
   partners?: [string, string, 'r' | 'p' | 'k', string?][]
 }
@@ -65,12 +68,13 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { d: 'Days 61–90', t: 'First readout', x: 'By the end of month two, your first readout: what ran, what it cost and what it booked. Then every month.' },
     ],
     // board FAQ; "What does Marketing cost me?" stays off until John and New Partnerships sign off (draft in Open Questions)
+    faqWhen: 'Dec 3, 2026',
     faq: [
-      { q: 'Do I keep my brand?', a: 'Yes. Some partners relaunch, some refine, some keep everything as it is. The grid above shows where each one landed.' },
-      { q: 'How fast do website changes happen?', a: 'Typically within two weeks.' }, // Andrea: SLA is a 2-week turnaround
-      { q: 'Who approves what goes out?', a: 'You do. We steward your brand with you, so nothing goes out without your eyes on it, unless you choose to hand some of it to us.' }, // Andrea, Dec 3; avoid "ownership"
-      { q: 'Can I keep my current agency?', a: 'Maybe. We vet every agency of record for fit. Some work consolidates across the network, which keeps standards and costs in line, so we decide together what stays.' }, // Andrea, Dec 3
-      { q: 'How will I know what marketing is booking?', a: 'Your booking system and CRM are connected from the start, so online bookings are tied back to the ad or channel that brought them in. You see it in your monthly readout.' }, // Andrea: EMR + CRM integration, end to end
+      { q: 'Do I keep my brand?', a: 'Yes. Some partners relaunch, some refine, some keep everything as it is. The grid above shows where each one landed.', hl: 'Some partners relaunch, some refine, some keep everything as it is.' },
+      { q: 'How fast do website changes happen?', a: 'Typically within two weeks.', by: 'Andrea Beck' }, // Andrea: SLA is a 2-week turnaround
+      { q: 'Who approves what goes out?', a: 'You do. We steward your brand with you, so nothing goes out without your eyes on it, unless you choose to hand some of it to us.', by: 'Andrea Beck', hl: 'nothing goes out without your eyes on it' }, // Andrea, Dec 3; avoid "ownership"
+      { q: 'Can I keep my current agency?', a: 'Maybe. We vet every agency of record for fit. Some work consolidates across the network, which keeps standards and costs in line, so we decide together what stays.', by: 'Andrea Beck' }, // Andrea, Dec 3
+      { q: 'How will I know what marketing is booking?', a: 'Your booking system and CRM are connected from the start, so online bookings are tied back to the ad or channel that brought them in. You see it in your monthly readout.', by: 'Andrea Beck' }, // Andrea: EMR + CRM integration, end to end
     ],
     partners: [['001', 'Esthetics Center', 'r'], ['002', 'HTB Aesthetics', 'r'], ['003', 'Refined Aesthetics', 'p'], ['005', 'Laser Center of Marin', 'r'], ['006', 'Williams Center', 'p'], ['007', 'Anne Therese Aesthetics', 'k'], ['008', 'RN Esthetics', 'r'], ['009', 'Dontage', 'p'], ['010', 'CAMI Aesthetics', 'r'], ['011', 'InBloom', 'p', '/img/p-inbloom.webp'], ['012', 'Flawless', 'p', '/img/p-flawless.webp'], ['013', 'Mint + Needle', 'r', '/img/p-mint.webp'], ['014', 'Privé Med Spa', 'r', '/img/p-prive.webp'], ['015', 'LexRx', 'r', '/img/p-lexrx.webp'], ['016', 'Preva Aesthetics', 'k', '/img/p-preva.webp']],
   },
@@ -116,11 +120,11 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     // Becky McDonald, Privé (pk 00:21:58); opening "And then for me personally," trimmed
     quote: { q: '“What it means for me operationally is to have a support system for my role, which I have not had in fourteen years.”', who: 'Becky McDonald / Co-founder, Privé' },
     faq: [
-      { q: 'How much will you take off my plate?', a: 'As much as you want to hand over. Some owners keep a lot, some hand over almost everything. It’s part of the deal you make, not a policy.' },
+      { q: 'How much will you take off my plate?', a: 'As much as you want to hand over. Some owners keep a lot, some hand over almost everything. It’s part of the deal you make, not a policy.', hl: 'It’s part of the deal you make, not a policy.' },
       { q: 'Will I still be involved in the business?', a: 'As much as you want to be. Some owners stay in every decision, some step back. Your deal sets it.' },
       { q: 'Who do I call when something comes up?', a: 'Your field operations team. They’re the liaison for anything inside your four walls, and they bring in whoever else at Alpha you need.' },
       { q: 'When do I meet the operations team?', a: 'You meet our COO before close, and he meets your management team. Your field team takes over at close.' },
-      { q: 'Are you going to change what already works?', a: 'No. Partnerships are built around how your practice already runs. What changes is what’s behind it.' },
+      { q: 'Are you going to change what already works?', a: 'No. Partnerships are built around how your practice already runs. What changes is what’s behind it.', hl: 'Partnerships are built around how your practice already runs.' },
       { q: 'Do I get to keep the things that make us us?', a: 'The charity event, the vendor your team loves, the way you order supplies. Tell us early which ones matter. Those details keep a culture intact, and we’d rather protect them than find out about them later.' },
       { q: 'How will I know how we’re doing?', a: 'Plain readouts. Most owners want three answers: are my books full, are my providers happy, is my revenue growing. We start there, then get into utilization, revenue per visit and rebook when you want to.' },
       { q: 'What if I want to add a provider, a laser or a location?', a: 'Bring it to your field team. We look at it with you, using what’s worked across the network, and help make it happen.' },
@@ -157,7 +161,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
     faq: [
       { q: 'When does IT get involved?', a: 'About 30 days before close, alongside Integrations. Your systems switch over in your first 72 hours as a partner.' },
-      { q: 'Will my team have to learn new systems?', a: 'Yes. That’s the one part we can’t do for you. Sourcing, setup and security are on us.' },
+      { q: 'Will my team have to learn new systems?', a: 'Yes. That’s the one part we can’t do for you. Sourcing, setup and security are on us.', hl: 'Sourcing, setup and security are on us.' },
     ],
   },
   integrations: {
@@ -180,7 +184,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     ],
     faq: [
       { q: 'When does Integrations get involved?', a: 'At the signed LOI. We build your onboarding plan before you close, so the work starts the day you do.' },
-      { q: 'Who owns my onboarding?', a: 'We do. Every task in the plan has an owner, and we run it until your brand is fully part of Alpha.' },
+      { q: 'Who owns my onboarding?', a: 'We do. Every task in the plan has an owner, and we run it until your brand is fully part of Alpha.', hl: 'Every task in the plan has an owner' },
       { q: 'What happens in my first 72 hours?', a: 'Your systems switch over. IT runs the switch, and we keep the rest of the plan on track around it.' },
       { q: 'What happens once I’m integrated?', a: 'Day-to-day performance moves to Operations. You’ll still hear from us when new initiatives and strategies roll out across the network.' },
     ],
@@ -222,16 +226,17 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { a: 'Integration planning', d: 'Before you close, you meet the Integrations team and plan your first weeks with Alpha.', you: false },
       { a: 'Close', d: 'You’re officially a partner.', you: true },
     ],
+    faqWhen: 'Dec 2026',
     faq: [
-      { q: 'How long does it take?', a: 'From your first call to a signed LOI, about a month if we’re both moving quickly. Some owners take a year or more, and that’s fine. From LOI to close, typically 75 to 90 days.' }, // Andrew
-      { q: 'What do I control, and what does Alpha control?', a: 'You keep full clinical autonomy. We’re not providers, and we won’t tell you how to inject or care for patients. On the business, you know your practice better than anyone, so we make decisions with you, not for you.' }, // Andrew
-      { q: 'What happens to my equity?', a: 'The idea is simple: the best practices in the specialty working together, training each other and supported by a 40-plus person Alpha team, build something more valuable than any one practice alone, and you share in it. We walk you through what that means for you before any offer.' }, // Andrew, DRAFT: needs Andrew/legal sign-off before launch
+      { q: 'How long does it take?', a: 'From your first call to a signed LOI, about a month if we’re both moving quickly. Some owners take a year or more, and that’s fine. From LOI to close, typically 75 to 90 days.', by: 'Andrew Goldfein', hl: 'Some owners take a year or more, and that’s fine.' }, // Andrew
+      { q: 'What do I control, and what does Alpha control?', a: 'You keep full clinical autonomy. We’re not providers, and we won’t tell you how to inject or care for patients. On the business, you know your practice better than anyone, so we make decisions with you, not for you.', by: 'Andrew Goldfein', hl: 'You keep full clinical autonomy.' }, // Andrew
+      { q: 'What happens to my equity?', a: 'The idea is simple: the best practices in the specialty working together, training each other and supported by a 40-plus person Alpha team, build something more valuable than any one practice alone, and you share in it. We walk you through what that means for you before any offer.', by: 'Andrew Goldfein' }, // Andrew, DRAFT: needs Andrew/legal sign-off before launch
       { q: 'When do I get my portal?', a: 'Right after your intro call. It’s private, and it shows where you are, what’s next and who’s guiding you.' },
       { q: 'What do I need to send?', a: 'Six financial reports. Most come straight out of QuickBooks or your EMR, and every one has steps if you’ve never pulled it.' },
-      { q: 'Who sees my financials?', a: 'Only the team working on your partnership. Everything happens under a mutual NDA, inside your private portal.' }, // Andrew: confirmed
-      { q: 'Can I talk to a partner first?', a: 'Yes. We’ll connect you with a partner who’s been through it, and you can ask them anything.' }, // Andrew: confirmed
-      { q: 'What if the offer doesn’t work for me?', a: 'We go through it together on a call. If it doesn’t work for you, we talk it through. Nothing moves forward without you.' },
-      { q: 'Do I need an attorney?', a: 'Yes, you’ll want your own attorney for the legal documents. We walk you through everything else, step by step.' }, // Andrew: "they'll need an attorney"
+      { q: 'Who sees my financials?', a: 'Only the team working on your partnership. Everything happens under a mutual NDA, inside your private portal.', by: 'Andrew Goldfein', hl: 'Everything happens under a mutual NDA' }, // Andrew: confirmed
+      { q: 'Can I talk to a partner first?', a: 'Yes. We’ll connect you with a partner who’s been through it, and you can ask them anything.', by: 'Andrew Goldfein' }, // Andrew: confirmed
+      { q: 'What if the offer doesn’t work for me?', a: 'We go through it together on a call. If it doesn’t work for you, we talk it through. Nothing moves forward without you.', hl: 'Nothing moves forward without you.' },
+      { q: 'Do I need an attorney?', a: 'Yes, you’ll want your own attorney for the legal documents. We walk you through everything else, step by step.', by: 'Andrew Goldfein', hl: 'you’ll want your own attorney' }, // Andrew: "they'll need an attorney"
     ],
     quote: { q: 'Partnership is something we do together. It’s not something done to you.', who: 'Andrew Goldfein / New Partnerships' }, // Andrew, cleaned: "Partnership, something that we do together. It's not something done to you."
   },
@@ -268,7 +273,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { q: 'What’s the difference between cash and accrual?', a: 'It’s the question we hear most. Cash basis counts money when it moves. Accrual counts it when it’s earned or owed. We’ll walk you through what that means for your numbers.' },
       { q: 'Why is this number so high?', a: 'Ask. Usually it’s a cost, and we can break it down: new hires, more hours, a vendor change. Every number has detail behind it.' },
       { q: 'Can I do this?', a: 'Whether it’s a new hire or a new laser, bring it to us. We’ll help you find the best, easiest, most efficient way to put the money to work.' },
-      { q: 'Whose side is Finance on?', a: 'Yours, and the numbers’. An outside CPA gets paid whether you have a good year or not. We don’t, so we’re invested in the same outcome. And we keep the books accurate either way.' },
+      { q: 'Whose side is Finance on?', a: 'Yours, and the numbers’. An outside CPA gets paid whether you have a good year or not. We don’t, so we’re invested in the same outcome. And we keep the books accurate either way.', hl: 'We don’t, so we’re invested in the same outcome.' },
       { q: 'When does Finance get involved?', a: 'Six to eight weeks before close, setting up your accounts. After close we stay mostly hands-off for 30 to 60 days, then get into how your practice runs and what the numbers are telling us.' },
     ],
   },
@@ -302,14 +307,14 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { a: 'Compliance training', d: 'The required trainings, organized and tracked.', you: false },
     ],
     faq: [
-      { q: 'Will my team’s pay change?', a: 'No. People come in as is. Pay doesn’t change on day one.' },
+      { q: 'Will my team’s pay change?', a: 'No. People come in as is. Pay doesn’t change on day one.', hl: 'People come in as is.' },
       { q: 'Can we keep doing the things we do for our team?', a: 'Yes. Closing between Christmas and New Year’s, the summer trip, the year-end party. Those continue.' },
       { q: 'When are benefits available, and who can join?', a: 'Your team can enroll within their first 30 days. Medical is for full-time team members, 30 hours a week or more. Dental, vision, a 401(k) with a company match, HSA and FSA options and voluntary coverage are there too, and Headspace is available from day one.' },
       { q: 'What happens to the health plan we have now?', a: 'If you already have a medical plan, we can take over running it and keep the contract, so your team’s coverage doesn’t skip a beat. If you don’t, we get quotes from leading carriers for you.' },
       { q: 'Does our time-off policy change?', a: 'No. Your team keeps the time-off policies they have today.' }, // Karlee: we follow the current policies the practice brings on
       { q: 'Who tells my team?', a: 'You do. Before close we learn what matters to your people, so we’re ready for their questions the day they hear.' },
       { q: 'When does payroll move over?', a: 'As soon as your team is set up and trained on our timekeeping. That first paycheck matters more to us than anything else we do in the move.' },
-      { q: 'Who do we call?', a: 'A named person. We’re not a function. We’re a group of people who work within one.' },
+      { q: 'Who do we call?', a: 'A named person. We’re not a function. We’re a group of people who work within one.', hl: 'A named person.' },
     ],
   },
 }

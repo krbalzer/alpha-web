@@ -120,7 +120,7 @@ export const getDept = cache(async (slug: string) => {
       dial: x.dial || null, quote: x.quote || null,
       tlLede: x.tlLede || 'From the week you close, for as long as you’re a partner.',
       owns: (dep.owns || []).map((o) => o.item || '').filter(Boolean),
-      proof: x.proof || null, heroSig: HERO_SIG.includes(slug) },
+      faqWhen: x.faqWhen || '', proof: x.proof || null, heroSig: HERO_SIG.includes(slug) },
     partners: x.partners || [], team, faq: x.faq || [],
     Q: QUALIFIER,
   }

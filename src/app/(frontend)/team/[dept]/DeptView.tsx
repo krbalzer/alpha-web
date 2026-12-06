@@ -120,9 +120,11 @@ export default function DeptView(props: any) {
 {/* ============ FAQ ============ */}{v.hasFaq ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap faq_grid">
-<div><p className="eyebrow">Questions owners ask</p><h2 className="h3">Before you hand over the keys.</h2></div>
+<div><p className="eyebrow">Questions owners ask</p><h2 className="h3">Before you hand over the keys.</h2>
+<div className="fq_src mono"><div><span>Answered by</span><b>{v.faqSrc.by}</b></div>{v.faqSrc.hasWhen ? (<><div><span>Recorded</span><b>{v.faqSrc.when}</b></div></>) : null}<div><span>Edited for</span><b>Clarity</b></div></div></div>
 <div className="faq">
-{(v.faq || []).map((q: any, q_i: number) => (<React.Fragment key={q_i}><div className={q.cls}><button onClick={q.go} aria-expanded={q.exp}><span>{q.q}</span><i aria-hidden="true">+</i></button>{q.open ? (<><p>{q.a}</p></>) : null}</div></React.Fragment>))}
+{(v.faq || []).map((q: any, q_i: number) => (<React.Fragment key={q_i}><div className="fq"><div className="fq_r"><span className="fq_sp mono is-o">Owner</span><h3 className="fq_q">{q.q}</h3></div><div className="fq_r"><span className="fq_sp mono">{q.who}</span><p className="fq_a">{q.aPre}{q.hasHl ? (<><mark>{q.aHl}</mark></>) : null}{q.aPost}</p></div></div></React.Fragment>))}
+{v.faqMore ? (<><button className="fq_more" onClick={v.faqAll}>Show all {v.faqN} questions</button></>) : null}
 </div>
 </div>
 </section>

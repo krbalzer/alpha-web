@@ -233,11 +233,19 @@
 .pg-dept .tm_ask{font-size:13px;color:#2E2C28;margin-top:8px}
 .pg-dept .faq_grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,5vw,90px)}
 .pg-dept .faq{border-top:1px solid var(--line)}
-.pg-dept .fq{border-bottom:1px solid var(--line)}
-.pg-dept .fq button{width:100%;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 0;background:none;border:0;text-align:left;cursor:pointer;font-family:var(--h3);font-weight:700;font-size:17px}
-.pg-dept .fq i{font-style:normal;font-family:var(--mono);font-size:16px;transition:transform .3s var(--ease)}
-.pg-dept .fq.is-open i{transform:rotate(45deg)}
-.pg-dept .fq p{margin:0 0 20px;font-size:15px;line-height:1.55;color:#2E2C28;max-width:36rem}
+.pg-dept .fq{display:grid;gap:8px;padding:22px 0;border-bottom:1px solid var(--line)}
+.pg-dept .fq_r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;align-items:baseline}
+.pg-dept .fq_sp{font-size:11px;letter-spacing:.06em}
+.pg-dept .fq_sp.is-o{color:var(--muted)}
+.pg-dept .fq_q{margin:0;font-family:var(--mono);font-weight:400;font-size:14px;line-height:1.45;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+.pg-dept .fq_a{margin:0;font-size:clamp(17px,1.45vw,21px);line-height:1.45;letter-spacing:-.01em;color:var(--ink);max-width:40rem}
+.pg-dept .fq_a mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 rgba(201,162,107,.45)}
+.pg-dept .fq_src{display:grid;gap:8px;margin-top:34px;padding-top:16px;border-top:1px solid var(--ink);max-width:22rem}
+.pg-dept .fq_src div{display:flex;justify-content:space-between;gap:16px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pg-dept .fq_src b{font-weight:400;color:var(--ink);text-align:right}
+.pg-dept .fq_src span{white-space:nowrap}
+.pg-dept .fq_more{margin-top:18px;font-family:var(--mono);background:none;border:0;border-bottom:1px solid currentColor;padding:0 0 3px;cursor:pointer;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:720px){.pg-dept .fq{gap:12px}.pg-dept .fq_r{grid-template-columns:1fr;gap:4px}.pg-dept .fq_q{font-size:12.5px}}
 .pg-dept .others{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .pg-dept .other{display:flex;flex-direction:column;gap:8px;min-height:220px;padding:18px;background:#E6E2D8;text-decoration:none;transition:background .3s,transform .4s var(--ease)}
 .pg-dept .other:hover{opacity:1;background:var(--ink);color:var(--bone);transform:translateY(-3px)}

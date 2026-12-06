@@ -247,11 +247,19 @@ button{font:inherit;color:inherit}
 .tm_ask{font-size:13px;color:#2E2C28;margin-top:8px}
 .faq_grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,5vw,90px)}
 .faq{border-top:1px solid var(--line)}
-.fq{border-bottom:1px solid var(--line)}
-.fq button{width:100%;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 0;background:none;border:0;text-align:left;cursor:pointer;font-family:var(--h3);font-weight:700;font-size:17px}
-.fq i{font-style:normal;font-family:var(--mono);font-size:16px;transition:transform .3s var(--ease)}
-.fq.is-open i{transform:rotate(45deg)}
-.fq p{margin:0 0 20px;font-size:15px;line-height:1.55;color:#2E2C28;max-width:36rem}
+.fq{display:grid;gap:8px;padding:22px 0;border-bottom:1px solid var(--line)}
+.fq_r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;align-items:baseline}
+.fq_sp{font-size:11px;letter-spacing:.06em}
+.fq_sp.is-o{color:var(--muted)}
+.fq_q{margin:0;font-family:var(--mono);font-weight:400;font-size:14px;line-height:1.45;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+.fq_a{margin:0;font-size:clamp(17px,1.45vw,21px);line-height:1.45;letter-spacing:-.01em;color:var(--ink);max-width:40rem}
+.fq_a mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 rgba(201,162,107,.45)}
+.fq_src{display:grid;gap:8px;margin-top:34px;padding-top:16px;border-top:1px solid var(--ink);max-width:22rem}
+.fq_src div{display:flex;justify-content:space-between;gap:16px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.fq_src b{font-weight:400;color:var(--ink);text-align:right}
+.fq_src span{white-space:nowrap}
+.fq_more{margin-top:18px;font-family:var(--mono);background:none;border:0;border-bottom:1px solid currentColor;padding:0 0 3px;cursor:pointer;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:720px){.fq{gap:12px}.fq_r{grid-template-columns:1fr;gap:4px}.fq_q{font-size:12.5px}}
 .others{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .other{display:flex;flex-direction:column;gap:8px;min-height:220px;padding:18px;background:#E6E2D8;text-decoration:none;transition:background .3s,transform .4s var(--ease)}
 .other:hover{opacity:1;background:var(--ink);color:var(--bone);transform:translateY(-3px)}
@@ -485,9 +493,11 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 <!-- ============ FAQ ============ -->
 <section style="padding-bottom: clamp(90px, 10vw, 150px)">
 <div class="wrap faq_grid">
-<div><p class="eyebrow">Questions owners ask</p><h2 class="h3">Before you hand over the keys.</h2></div>
+<div><p class="eyebrow">Questions owners ask</p><h2 class="h3">Before you hand over the keys.</h2>
+<div class="fq_src mono"><div><span>Answered by</span><b>{{ faqSrc.by }}</b></div><sc-if value="{{ faqSrc.hasWhen }}" hint-placeholder-val="{{ true }}"><div><span>Recorded</span><b>{{ faqSrc.when }}</b></div></sc-if><div><span>Edited for</span><b>Clarity</b></div></div></div>
 <div class="faq">
-<sc-for list="{{ faq }}" as="q" hint-placeholder-count="5"><div class="{{ q.cls }}"><button onClick="{{ q.go }}" aria-expanded="{{ q.exp }}"><span>{{ q.q }}</span><i aria-hidden="true">+</i></button><sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}"><p>{{ q.a }}</p></sc-if></div></sc-for>
+<sc-for list="{{ faq }}" as="q" hint-placeholder-count="3"><div class="fq"><div class="fq_r"><span class="fq_sp mono is-o">Owner</span><h3 class="fq_q">{{ q.q }}</h3></div><div class="fq_r"><span class="fq_sp mono">{{ q.who }}</span><p class="fq_a">{{ q.aPre }}<sc-if value="{{ q.hasHl }}" hint-placeholder-val="{{ false }}"><mark>{{ q.aHl }}</mark></sc-if>{{ q.aPost }}</p></div></div></sc-for>
+<sc-if value="{{ faqMore }}" hint-placeholder-val="{{ true }}"><button class="fq_more" onClick="{{ faqAll }}">Show all {{ faqN }} questions</button></sc-if>
 </div>
 </div>
 </section>
@@ -718,7 +728,9 @@ class Component extends DCLogic {
         hasImg: after && !!sel[3], noImg: !(after && sel[3]), img: sel[3] || '', phLabel: (after ? 'After' : 'Before') + ' / ' + sel[1] + (after ? ' today' : ', brand and site before Alpha') },
       beforeCls: after ? '' : 'is-on', afterCls: after ? 'is-on' : '', showBefore: () => set({ ba: 'before' }), showAfter: () => set({ ba: 'after' }),
       cells: D.partners.map((p, i) => ({ n: p[0], tag: stat[p[2]], aria: 'PTR ' + p[0] + ', ' + p[1] + ', ' + stat[p[2]], cls: 'cell ' + ({ r: 'rel', p: 'prod', k: 'kept' })[p[2]] + ((s.sel == null ? 1 : s.sel) === i ? ' is-on' : ''), go: () => set({ sel: i, ba: 'after' }) })),
-      faq: D.faq.map((f, i) => ({ q: f.q, a: f.a, open: s.fq === i, exp: s.fq === i ? 'true' : 'false', cls: 'fq' + (s.fq === i ? ' is-open' : ''), go: () => set({ fq: s.fq === i ? null : i }) })),
+      faq: D.faq.slice(0, s.fqAll ? D.faq.length : 3).map((f) => { const k = f.hl ? f.a.indexOf(f.hl) : -1; return { q: f.q, who: f.by ? f.by.split(' ')[0] : d.name, hasHl: k >= 0, aPre: k >= 0 ? f.a.slice(0, k) : f.a, aHl: k >= 0 ? f.hl : '', aPost: k >= 0 ? f.a.slice(k + f.hl.length) : '' }; }),
+      faqMore: !s.fqAll && D.faq.length > 3, faqN: D.faq.length, faqAll: () => set({ fqAll: true }),
+      faqSrc: (() => { const by = Array.from(new Set(D.faq.map((f) => f.by).filter(Boolean))), rest = D.faq.some((f) => !f.by); return { by: by.join(', ') + (rest ? (by.length ? ' and the ' : 'The ') + d.name + ' team' : ''), when: d.faqWhen || '', hasWhen: !!d.faqWhen }; })(),
       others: D.depts.filter((x) => x.slug !== d.slug).map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line })),
       notDone: !isDone, isDone, isChoice: !isContact && !isDone, isContact,
       q: { title: qq.title, hint: qq.hint, opts: qq.opts.map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: Object.assign({}, ans, { [qq.key]: o }) }) })) },
