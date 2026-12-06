@@ -66,6 +66,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // releases the old site never had (LexRx, Blossom, Practice Aesthetics), as distributed; fills the drafts and puts them live
   const { importReleases } = await import('./news-imports')
   await importReleases(p).catch((e) => console.warn('news: release import skipped', e))
+  // headlines, standfirsts, short stories and verbatim quotes with people; brand and category (once per story)
+  const { applyNewsStories } = await import('./news-stories')
+  await applyNewsStories(p).catch((e) => console.warn('news: story layer skipped', e))
   // PR Newswire links on News stories; old-site posts that never went on the wire lose the release badge
   const { linkReleases } = await import('./news-releases')
   await linkReleases(p).catch((e) => console.warn('news: release links skipped', e))
@@ -82,6 +85,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   const { placeMedia } = await import('./place-media')
   if (blobOk) await placeMedia(p)
   else console.warn('media: placements skipped, Blob token cannot write')
+  // News covers from placed photos (Practice Aesthetics, LexRx, Blossom); after placements so the photos exist
+  const { setNewsCovers } = await import('./news-stories')
+  await setNewsCovers(p, { blob: blobOk }).catch((e) => console.warn('news: covers skipped', e))
   // tuck-in founders (Dr. Lynn Nieman): after place-media so her headshot is in
   const { ensureTuckInFounders } = await import('./founder-extras')
   await ensureTuckInFounders(p).catch((e) => console.warn('founders: tuck-in skipped', e))
