@@ -1,5 +1,6 @@
 /* News, story pages and The Standard. Hand-written (not ported): edit here. */
 .pg-news{background:var(--bone);color:var(--ink);padding-bottom:clamp(90px,10vw,150px)}
+.pg-news .b_top{background:var(--bone)} /* nav sits on the page color here, no band */
 .pg-news :is(.nw_limg,.nw_cimg,.nw_th,.nw_aimg) img{display:block;width:100%;height:100%;object-fit:cover}
 .nw_k,.nw_d,.nw_chip,.nw_fine,.nw_mo{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .nw_k,.nw_d{color:var(--muted);margin:0}
