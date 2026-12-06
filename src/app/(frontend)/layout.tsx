@@ -5,6 +5,7 @@ import { LinkCatcher } from '@/components/site/LinkCatcher'
 import { Menu } from '@/components/site/Menu'
 import { Motion } from '@/components/site/Motion'
 import { Player } from '@/components/site/Player'
+import { ReviewMode } from '@/components/site/ReviewMode'
 import { SiteProvider } from '@/components/site/SiteProvider'
 import { getLatestEpisode, getNetwork } from '@/lib/data'
 import './global.css'
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Motion />
           <LinkCatcher />
           <Analytics />
+          <ReviewMode />
         </SiteProvider>
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { ReviewNotes, Reviewers } from './collections/review'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -57,6 +58,8 @@ export default buildConfig({
     Jobs,
     // alpha university
     TrainingEvents,
+    // site review (before launch)
+    Reviewers, ReviewNotes,
     // inbox
     Leads, LeadFiles,
     // system

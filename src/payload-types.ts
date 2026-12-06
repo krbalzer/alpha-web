@@ -86,6 +86,8 @@ export interface Config {
     'training-events': TrainingEvent;
     leads: Lead;
     'lead-files': LeadFile;
+    reviewers: Reviewer;
+    'review-notes': ReviewNote;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -129,6 +131,8 @@ export interface Config {
     'training-events': TrainingEventsSelect<false> | TrainingEventsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'lead-files': LeadFilesSelect<false> | LeadFilesSelect<true>;
+    reviewers: ReviewersSelect<false> | ReviewersSelect<true>;
+    'review-notes': ReviewNotesSelect<false> | ReviewNotesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -1642,7 +1646,8 @@ export interface LeadFile {
   lead: number | Lead;
   report: 'pl' | 'svc' | 'prov' | 'payroll' | 'dist' | 'bs';
   status: 'review' | 'ok' | 'fix';
-  /**
+  
+/**
    * What to change. The prospect sees this.
    */
   feedback?: string | null;
@@ -1660,6 +1665,47 @@ export interface LeadFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviewers".
+ */
+export interface Reviewer {
+  id: number;
+  name: string;
+  department?: (number | null) | Department;
+  pages?: string | null;
+  everything?: boolean | null;
+  /**
+   * Untick to close their review (their link stops showing the Review bar). Their notes stay.
+   */
+  active?: boolean | null;
+  token?: string | null;
+  /**
+   * Copy this and send it to them. Anyone with it can leave notes as this reviewer.
+   */
+  link?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-notes".
+ */
+export interface ReviewNote {
+  id: number;
+  reviewer: number | Reviewer;
+  path: string;
+  kind: 'wording' | 'fact' | 'missing' | 'remove' | 'design' | 'general' | 'approve';
+  device?: ('desktop' | 'phone') | null;
+  quote?: string | null;
+  note?: string | null;
+  suggestion?: string | null;
+  selector?: string | null;
+  status: 'new' | 'accepted' | 'conflict' | 'done' | 'declined';
+  response?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1760,6 +1806,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lead-files';
         value: number | LeadFile;
+      } | null)
+    | ({
+        relationTo: 'reviewers';
+        value: number | Reviewer;
+      } | null)
+    | ({
+        relationTo: 'review-notes';
+        value: number | ReviewNote;
       } | null)
     | ({
         relationTo: 'media';
@@ -2507,6 +2561,40 @@ export interface LeadFilesSelect<T extends boolean = true> {
   focalX?: T;
   focalY?: T;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviewers_select".
+ */
+export interface ReviewersSelect<T extends boolean = true> {
+  name?: T;
+  department?: T;
+  pages?: T;
+  everything?: T;
+  active?: T;
+  token?: T;
+  link?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-notes_select".
+ */
+export interface ReviewNotesSelect<T extends boolean = true> {
+  reviewer?: T;
+  path?: T;
+  kind?: T;
+  device?: T;
+  quote?: T;
+  note?: T;
+  suggestion?: T;
+  selector?: T;
+  status?: T;
+  response?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
