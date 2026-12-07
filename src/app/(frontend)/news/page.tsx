@@ -15,7 +15,7 @@ export default async function Page() {
     <div className="pg-news">
       <Nav />
       <section className="wrap nw_hero">
-        <div><p className="eyebrow">News</p><h1>The network,<br />on the record</h1></div>
+        <div><p className="eyebrow">News</p><h1>What’s new<br />at Alpha</h1></div>
         <div className="nw_hside">
           <p>New partners, openings, people and programs across Alpha, newest first. Every official release is attached to the story it belongs to.</p>
           <Subscribe source="news" />
@@ -43,7 +43,7 @@ export default async function Page() {
           <div>
             <p className="eyebrow">The Standard · Monthly</p>
             <h2>No. {issue.no}</h2><p className="nw_mo">{issue.month}</p>
-            <p className="nw_ip">Everything that went on the record this month, in one place. The same issue lands in inboxes on the 1st.</p>
+            <p className="nw_ip">Everything from this month in one place. The same issue lands in inboxes on the 1st.</p>
             <a className="btn" href={issue.href}>Read the issue →</a>
           </div>
           <ol className="nw_items">

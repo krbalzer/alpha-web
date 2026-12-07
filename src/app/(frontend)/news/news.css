@@ -77,12 +77,33 @@
 .nw_meta{margin:14px 0 8px}
 .nw_card h3{font-family:var(--h3);font-weight:700;font-size:21px;line-height:1.2;letter-spacing:-.01em;margin:0 0 8px}
 .nw_card p{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
-.nw_year{margin-top:56px}
-.nw_year h4{font-family:var(--disp);font-weight:900;font-size:44px;line-height:1;margin:0 0 6px}
+.nw_year{margin-top:72px}
+.nw_yh{font-family:var(--disp);font-weight:900;font-size:44px;line-height:1;margin:0 0 6px}
+/* year spread: the strongest photo of the year, the year set huge, what happened in one mono line */
+.nw_spread{position:relative;display:block;height:clamp(300px,36vw,520px);overflow:hidden;background:var(--ink);color:var(--paper);text-decoration:none;margin-bottom:8px}
+.nw_spread:hover{opacity:1}
+.nw_spread img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;transition:transform 1.4s var(--ease)}
+.nw_spread:hover img{transform:scale(1.025)}
+.nw_spread::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,13,0) 35%,rgba(14,14,13,.72))}
+.nw_sy{position:absolute;left:clamp(20px,3vw,40px);bottom:clamp(54px,6vw,84px);z-index:1;font-family:var(--disp);font-weight:900;font-size:clamp(96px,16vw,240px);line-height:.8;letter-spacing:-.02em}
+.nw_ss,.nw_sc{position:absolute;z-index:1;bottom:clamp(20px,2.4vw,32px);font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nw_ss{left:clamp(20px,3vw,40px)}
+.nw_sc{right:clamp(20px,3vw,40px);font-weight:400;color:var(--muted-d);max-width:40%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the ledger: titles in mono bold, one quiet meta line */
 .nw_row{display:grid;grid-template-columns:88px 72px minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}
 .nw_th{width:72px;height:54px;overflow:hidden;background:#C9C3B8}
-.nw_rt{font-family:var(--h3);font-size:17px;font-weight:700;line-height:1.3}
-.nw_tags{display:flex;gap:6px;justify-content:flex-end}
+.nw_rt{font-family:var(--mono);font-weight:700;font-size:13.5px;line-height:1.35;text-transform:uppercase;letter-spacing:.02em}
+.nw_lmeta{display:inline-flex;gap:10px;align-items:center;justify-content:flex-end;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.nw_rel_dot{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.nw_rel_dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.nw_card .nw_lmeta{justify-content:flex-start;margin-top:10px}
+/* photo strip: a breath with no words */
+.nw_strip{display:grid;gap:8px;padding:8px 0 clamp(28px,3vw,40px);border-top:1px solid var(--line)}
+.nw_strip.n3{grid-template-columns:2fr 1fr 1fr}.nw_strip.n4{grid-template-columns:2fr 1fr 1fr 1fr}
+.nw_strip a{position:relative;aspect-ratio:4/5;overflow:hidden;background:#C9C3B8}
+.nw_strip a:first-child{aspect-ratio:auto}
+.nw_strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.nw_strip a:hover{opacity:1}.nw_strip a:hover img{transform:scale(1.03)}
 .nw_empty{padding:40px 0;color:var(--muted)}
 
 /* press */
@@ -202,7 +223,10 @@
   .nw_tabs::-webkit-scrollbar{display:none}
   .nw_search{display:none}
   .nw_cards{grid-template-columns:minmax(0,1fr);gap:28px}
-  .nw_row{grid-template-columns:64px minmax(0,1fr);gap:12px}.nw_row .nw_th{display:none}.nw_tags{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+  .nw_row{grid-template-columns:52px minmax(0,1fr);gap:6px 12px}.nw_row .nw_th{display:none}.nw_lmeta{grid-column:2;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+  .nw_rt{font-size:12.5px}
+  .nw_spread{height:300px;margin-left:calc(-1 * clamp(16px,4.5vw,64px));margin-right:calc(-1 * clamp(16px,4.5vw,64px))}.nw_sc{display:none}
+  .nw_strip.n3,.nw_strip.n4{grid-template-columns:1fr 1fr}.nw_strip a:first-child{grid-column:1/-1;aspect-ratio:16/10}.nw_strip.n4 a:last-child{display:none}
   .nw_pgrid{grid-template-columns:minmax(0,1fr)}
   .nw_agrid{grid-template-columns:minmax(0,1fr)}
   .nw_rail{position:static}
