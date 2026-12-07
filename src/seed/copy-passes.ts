@@ -893,7 +893,37 @@ async function johnYearbook(p: Payload) {
   p.logger.info('copy: John Wheeler yearbook card filled')
 }
 
+/**
+ * Lauren and Julia's bios, rewritten from Kevin's description of their roles (Dec 7 2026). Replaces the Webflow bio
+ * only while it is empty or still the Webflow text (`was`: its opening words); any CMS edit wins. Prior-experience
+ * paragraphs are kept verbatim from Webflow.
+ */
+const SSO_BIOS: { name: string; was: string; bio: string[] }[] = [
+  { name: 'Lauren Larocca', was: 'Lauren Larocca, Brand Account Manager at Alpha, handles all design-related tasks', bio: [
+    'Lauren Larocca is the graphic designer behind Alpha’s partner marketing. Every creative asset a partner needs runs through her, from digital ads and landing pages to print collateral and swag. She handles a wide range of work without letting quality slip, and partners know her for how quickly she responds.',
+    'She also carries a rebrand past launch day. Once a new brand goes live, Lauren updates everything it touches, from print collateral to the materials a practice uses every day, so the new identity shows up the same way everywhere.',
+    'Lauren previously worked with notable companies such as the Sacramento Kings & Golden 1 Center and Esthetics Center, Alpha\'s first partner. Her experience at Esthetics Center has given her a strong background in supporting a med spa company, enhancing her ability to create targeted and effective designs for all of our partners.',
+    'Lauren has several notable achievements in her career. One of her most significant accomplishments is drawing the life-size mural of Kobe and Gigi Bryant that was on display at the Golden 1 Center. This experience showcases her dedication to her craft, which she now brings to her role at Alpha.',
+  ] },
+  { name: 'Julia Stiger', was: 'Julia Stiger, Content &', bio: [
+    'Julia Stiger oversees Alpha’s social media accounts and manages and produces the Alpha podcast network. She travels with Alpha’s leadership to capture partner moments and industry events as they happen.',
+    'Across the network, she supports each partner’s social media strategy, bringing visibility to their milestones and the everyday moments that make each practice its own.',
+    'Prior to joining Alpha, Julia worked with the Port of San Diego and Children\'s Miracle Network.',
+  ] },
+]
+
+async function ssoBios(p: Payload) {
+  for (const x of SSO_BIOS) {
+    const m = (await p.find({ collection: 'team', where: { name: { equals: x.name } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+    const now = plain(m?.bio).trim()
+    if (!m || (now && !now.startsWith(x.was))) continue
+    await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { bio: prose(x.bio) } as never })
+    p.logger.info(`copy: ${x.name} bio updated`)
+  }
+}
+
 export async function applyCopyPasses(p: Payload) {
+  await ssoBios(p).catch((e) => p.logger.warn(`copy: SSO bios failed (${(e as Error).message})`))
   await andrewExecutive(p).catch((e) => p.logger.warn(`copy: Andrew executive failed (${(e as Error).message})`))
   await johnProfile(p).catch((e) => p.logger.warn(`copy: John profile failed (${(e as Error).message})`))
   await johnHero(p).catch((e) => p.logger.warn(`copy: John hero failed (${(e as Error).message})`))
