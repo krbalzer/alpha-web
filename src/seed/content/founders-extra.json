@@ -36,6 +36,19 @@
       [2017, "Board member, Aesthetic Masterminds."],
       [2020, "Faculty for Revance and the Academy of Injection Anatomy."],
       [2023, "Partners with Alpha as Partner 003."]
+    ],
+    "record": [
+      { "year": "Since 2023", "kind": "Trainer", "title": "Key opinion leader", "org": "Sciton" },
+      { "year": "Since 2021", "kind": "Faculty", "title": "National aesthetic speaker and instructor", "org": "MTF Biologics" },
+      { "year": "Since 2020", "kind": "Faculty", "title": "National aesthetic speaker and instructor", "org": "Revance" },
+      { "year": "Since 2020", "kind": "Faculty", "title": "Faculty member", "org": "Academy of Injection Anatomy" },
+      { "year": "Since 2017", "kind": "Board", "title": "Board member", "org": "Aesthetic Masterminds" },
+      { "year": "Since 2010", "kind": "Credentials", "title": "Affiliate member", "org": "American Society of Plastic Surgeons" },
+      { "year": "Since 2009", "kind": "Trainer", "title": "National Ambassador Trainer", "org": "Allergan" },
+      { "year": "Since 2008", "kind": "Faculty", "title": "Adjunct faculty and preceptor", "org": "Shenandoah University PA Program" },
+      { "year": "Since 2006", "kind": "Credentials", "title": "Certified Physician Assistant", "org": "Virginia Board of Medicine" },
+      { "year": "2005", "kind": "Education", "title": "Master of Physician Assistant Studies", "org": "Shenandoah University" },
+      { "year": "2002", "kind": "Education", "title": "BS, Sports Medicine", "org": "Longwood University" }
     ]
   },
   "edwin-f-williams": {
@@ -51,6 +64,16 @@
       [2015, "President, American Academy of Facial Plastic and Reconstructive Surgery, 2015 to 2016."],
       [2016, "Castle Connolly Top Doctor, New York, 2016 to 2019."],
       [2023, "Partners with Alpha as Partner 006."]
+    ],
+    "record": [
+      { "year": "2016 to 2019", "kind": "Award", "title": "Castle Connolly Top Doctor, facial plastic surgery", "org": "New York" },
+      { "year": "2015 to 2016", "kind": "Board", "title": "President", "org": "American Academy of Facial Plastic and Reconstructive Surgery" },
+      { "year": "Since 1993", "kind": "Credentials", "title": "Facial plastic surgeon in practice", "org": "Williams Center" },
+      { "year": "", "kind": "Credentials", "title": "Board certified, facial plastic and reconstructive surgery", "org": "" },
+      { "year": "", "kind": "Credentials", "title": "Board certified, otolaryngology, head and neck surgery", "org": "" },
+      { "year": "", "kind": "Credentials", "title": "Fellow, American College of Surgeons", "org": "FACS" },
+      { "year": "", "kind": "Faculty", "title": "Clinical professor, Department of Surgery", "org": "Albany Medical Center" },
+      { "year": "", "kind": "Award", "title": "Physician Recognition Award", "org": "American Medical Association" }
     ]
   }
 }

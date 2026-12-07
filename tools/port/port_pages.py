@@ -578,18 +578,19 @@ def founder_markup(b):
     b = gate(b, 'THE PATH', 'hasPath')
     b = rep(b, '<p class="eyebrow">03 / How she practices</p>', '<p class="eyebrow">03 / How {{ f.first }} practices</p>')
     b = gate(b, 'HOW SHE PRACTICES', 'hasRules')
+    b = rep(b, '<a class="led" href="#record"><span class="led_y">{{ r.y }}</span><span class="led_k">{{ r.k }}</span><b>{{ r.t }}</b><span class="led_o">{{ r.o }}</span></a>', '<div class="led"><span class="led_y">{{ r.y }}</span><span class="led_k">{{ r.k }}</span><b>{{ r.t }}</b><span class="led_o">{{ r.o }}</span></div>')
     b = gate(b, 'ON THE RECORD', 'hasRecord')
-    b = rep(b, '05 / Why she partnered', '04 / In {{ f.first }}&#39;s words')
+    b = rep(b, '05 / Why she partnered', '{{ nQ }} / In {{ f.first }}&#39;s words')
     b = sub(r'<div class="film why_film">.*?</button></div>\s*', '', b)
     b = rep(b, '<figure class="why_q"><blockquote>“I felt like they had a firm direction. They had very high standards, and it matched ours.”</blockquote><figcaption class="mono">{{ f.name }} / Interview / 00:13:16</figcaption></figure>',
             '<sc-for list="{{ quotes }}" as="q"><figure class="why_q"><blockquote>“{{ q.text }}”</blockquote><figcaption class="mono">{{ f.name }} / {{ q.source }}</figcaption></figure></sc-for>')
     b, n = cut(b, r'<div class="ba">', 'div')
     assert n == 1
     b = gate(b, 'WHY SHE PARTNERED', 'hasQuotes')
-    b = rep(b, "06 / The room she's in", '05 / The room {{ f.first }} is in')
+    b = rep(b, "06 / The room she's in", '{{ nRoom }} / The room {{ f.first }} is in')
     b = rep(b, 'These are the people Michelle calls.', 'These are the people {{ f.first }} calls.')
     b = rep(b, '<a class="peer" href="/locations#founders">', '<a class="peer" href="{{ p.href }}">')
-    b = rep(b, '07 / Her practice', '06 / {{ f.first }}&#39;s practice')
+    b = rep(b, '07 / Her practice', '{{ nPrac }} / {{ f.first }}&#39;s practice')
     b = rep(b, '<a class="prac_brand" href="/locations#brands">', '<a class="prac_brand" href="{{ b.href }}">')
     b = rep(b, '<span class="mono" style="font-size: 10.5px; opacity: .75">{{ f.markets }} · Est {{ b.est }}</span>', '<span class="mono" style="font-size: 10.5px; opacity: .75">{{ f.markets }}<sc-if value="{{ b.est }}"> · Est {{ b.est }}</sc-if></span>')
     b = rep(b, '<a class="prac_loc" href="/locations">', '<a class="prac_loc" href="{{ l.href }}">')
@@ -601,11 +602,13 @@ def founder_markup(b):
 def founder_engine(e):
     i, j = e.index('  renderVals() {'), e.rindex('}')
     return e[:i] + '''  renderVals() {
-    const { b, f, path, rules, quotes, peers } = this.data(), on = !!(this.state || {}).pathOn || this.rm;
+    const { b, f, path, rules, quotes, peers, record = [] } = this.data(), on = !!(this.state || {}).pathOn || this.rm;
+    const n0 = record.length ? 4 : 3, nn = (k) => String(k).padStart(2, '0');
     return {
       b, f, quotes,
       heroH: this.tall ? '820px' : 'calc(100svh - 126px)',
-      figs: [], hasFigs: false, hasRecord: false, record: [],
+      figs: [], hasFigs: false, hasRecord: record.length > 0, record,
+      nQ: nn(n0 + 1), nRoom: nn(n0 + (quotes.length ? 2 : 1)), nPrac: nn(n0 + (quotes.length ? 3 : 2)),
       hasPath: path.length > 1, hasRules: rules.length > 0, hasQuotes: quotes.length > 0,
       setPath: (el) => {
         if (!el || this.io || typeof IntersectionObserver === 'undefined') return;

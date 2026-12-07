@@ -434,6 +434,24 @@ export interface Founder {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Credentials, stages and press, newest first. Shown as a dated list; the Alpha partnership row is added automatically.
+   */
+  record?:
+    | {
+        /**
+         * e.g. 2019, or Since 2009 for ongoing
+         */
+        year?: string | null;
+        /**
+         * Credentials, Education, Trainer, Faculty, Stage, Board, Press or Award
+         */
+        kind?: string | null;
+        title: string;
+        org?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   episodes?: (number | Episode)[] | null;
   /**
    * Off hides it everywhere on the site.
@@ -2282,6 +2300,15 @@ export interface FoundersSelect<T extends boolean = true> {
     | {
         year?: T;
         line?: T;
+        id?: T;
+      };
+  record?:
+    | T
+    | {
+        year?: T;
+        kind?: T;
+        title?: T;
+        org?: T;
         id?: T;
       };
   episodes?: T;

@@ -6,15 +6,17 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { bioWas?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
 export async function applyFounderExtras(p: Payload) {
   let n = 0
   for (const [slug, x] of Object.entries(extra as unknown as Record<string, X>)) {
-    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown; traits?: unknown[]; milestones?: unknown[] } | undefined
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown; traits?: unknown[]; milestones?: unknown[]; record?: unknown[] } | undefined
     if (!f) continue
+    // On the record fills on its own, once, while the founder has none
+    if (x.record && !(f.record || []).length) await p.update({ collection: 'founders', id: f.id, data: { record: x.record } as never })
     // once: a founder with traits or milestones already has page copy (ours or the CMS's). bioWas: replace copy that
     // came from an earlier pass, only while the bio still holds that text (interview traits and quotes are kept)
     const text = JSON.stringify(f.bio || '')

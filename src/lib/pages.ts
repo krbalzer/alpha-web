@@ -317,6 +317,9 @@ export const getFounder = cache(async (slug: string) => {
       portrait: heroOf(fd), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
+    // On the record: the founder's dated credentials, then the partnership row (only when there is a list to end)
+    record: (fd.record || []).length ? [...(fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '' })),
+      { y: String(tkYear || sinceYear || ''), k: 'Network', t: `Partner ${n}, Alpha Aesthetics Partners`, o: 'Alpha' }] : [],
     quotes: (fd.quotes || []).map((q) => ({ text: q.text, source: q.source })), peers: others,
   }
 })
