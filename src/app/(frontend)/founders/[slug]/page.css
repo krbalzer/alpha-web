@@ -201,8 +201,8 @@
 .pg-founder .step i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;background:#0E0E0D;border:1px solid var(--paper)}
 .pg-founder .step.now i{background:var(--paper)}
 .pg-founder .step.alpha i{background:#C9A26B;border-color:#C9A26B}
-.pg-founder .tl_y{display:block;font-family:var(--mono);font-weight:700;font-size:clamp(18px,1.5vw,22px);letter-spacing:.02em;line-height:1}
-.pg-founder .step b{display:block;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.01em;line-height:1.45;margin:14px 0 8px}
+.pg-founder .tl_y{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(26px,2.3vw,36px);line-height:1}
+.pg-founder .step b{display:block;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;line-height:1.5;margin:14px 0 8px}
 .pg-founder .tl_d{display:block;font-size:13px;line-height:1.5;color:var(--muted-d)}
 .pg-founder .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);margin-top:clamp(10px,1vw,16px)}
 .pg-founder .rule3{border-top:1px solid var(--ink);padding-top:22px}
