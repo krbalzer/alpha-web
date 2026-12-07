@@ -66,6 +66,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // releases the old site never had (LexRx, Blossom, Practice Aesthetics), as distributed; fills the drafts and puts them live
   const { importReleases } = await import('./news-imports')
   await importReleases(p).catch((e) => console.warn('news: release import skipped', e))
+  // paste damage in the old releases (run-together words, stray share box, empty paragraphs); exact strings only
+  const { cleanReleases } = await import('./news-cleanup')
+  await cleanReleases(p).catch((e) => console.warn('news: cleanup skipped', e))
   // headlines, standfirsts, short stories and verbatim quotes with people; brand and category (once per story)
   const { applyNewsStories } = await import('./news-stories')
   await applyNewsStories(p).catch((e) => console.warn('news: story layer skipped', e))
