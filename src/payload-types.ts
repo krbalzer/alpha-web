@@ -1138,8 +1138,19 @@ export interface Team {
    */
   metrics?:
     | {
+        /**
+         * Typed number. Ignored when "Count from" is set.
+         */
         value?: string | null;
         label?: string | null;
+        /**
+         * Live: counted from the site on every build.
+         */
+        count?: ('releases' | 'rebrands' | 'partners' | 'msm' | 'issues') | null;
+        /**
+         * Only count from this month (when they joined). Empty: all time.
+         */
+        since?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2380,6 +2391,8 @@ export interface TeamSelect<T extends boolean = true> {
     | {
         value?: T;
         label?: T;
+        count?: T;
+        since?: T;
         id?: T;
       };
   background?:

@@ -21,6 +21,7 @@ export const getLegal = cache(async () => {
 import type { Department, Team as TeamDoc, Media } from '@/payload-types'
 import { DEPT_EXTRA } from './content/departments'
 import { url } from './data'
+import { metricOf } from './metrics'
 
 const LIVE = { live: { equals: true } }
 const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
@@ -136,7 +137,8 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
   const members = membersOf(people, deptSlug)
   const i = members.findIndex((m) => m.slug === person)
   if (i < 0) return null
-  const team = members.map((m) => {
+  const stats = await Promise.all(members.map((m) => Promise.all((m.raw.metrics || []).map(metricOf)).then((xs) => xs.filter((x): x is { n: string; l: string } => !!x))))
+  const team = members.map((m, mi) => {
     const r = m.raw
     const [first, ...rest] = m.name.split(' ')
     const owns = (r.ownsForYou || []).map((o) => o.item || '').filter(Boolean)
@@ -145,7 +147,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     return {
       slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
-      stats: (r.metrics || []).map((s) => ({ n: s.value || '', l: s.label || '' })),
+      stats: stats[mi],
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
       yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim(), home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
     }

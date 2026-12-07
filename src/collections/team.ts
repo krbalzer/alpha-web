@@ -61,7 +61,17 @@ export const Team: CollectionConfig = {
     { name: 'bio', type: 'richText' },
     { name: 'ownsForYou', label: 'What they own for a partner', type: 'array', fields: [{ name: 'item', type: 'text' }] },
     { name: 'metrics', type: 'array', maxRows: 3, admin: { description: 'Role metrics that replace vanity stats in the hero.' }, fields: [
-      { name: 'value', type: 'text' }, { name: 'label', type: 'text' },
+      { name: 'value', type: 'text', admin: { description: 'Typed number. Ignored when "Count from" is set.' } }, { name: 'label', type: 'text' },
+      { type: 'row', fields: [
+        { name: 'count', label: 'Count from', type: 'select', options: [
+          { label: 'Press releases (News, with an official release)', value: 'releases' },
+          { label: 'Partner rebrands (Work case studies)', value: 'rebrands' },
+          { label: 'New partners announced (News)', value: 'partners' },
+          { label: 'MSM episodes', value: 'msm' },
+          { label: 'Issues of The Standard', value: 'issues' },
+        ], admin: { description: 'Live: counted from the site on every build.' } },
+        { name: 'since', type: 'date', admin: { date: { pickerAppearance: 'monthOnly', displayFormat: 'MMM yyyy' }, description: 'Only count from this month (when they joined). Empty: all time.' } },
+      ] },
     ] },
     { name: 'background', type: 'array', fields: [{ name: 'org', type: 'text' }, { name: 'role', type: 'text' }, { name: 'years', type: 'text' }] },
     { name: 'linkedin', type: 'text' },
