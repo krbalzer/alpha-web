@@ -45,6 +45,9 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   // Mitchell Outka, studio set (Dec 2026)
   { file: 'team/mitchell-outka-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { headshot: id }) },
   { file: 'team/mitchell-outka-full-length-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { portrait: id }) },
+  // Matthew Feldman, studio set (Dec 2026): the 2:3 shot as his headshot, the square one as his profile hero (per Kevin)
+  { file: 'team/matthew-feldman.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamShot(p, 'matthew-feldman', id) },
+  { file: 'team/matthew-feldman-portrait.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamByName(p, 'Matthew Feldman', { portrait: id }) },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
