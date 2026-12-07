@@ -94,4 +94,29 @@ export async function fillTeamFromWebflow(p: Payload, { photos }: { photos: bool
     n++
   }
   if (n) p.logger.info(`team: filled ${n} profiles from the current site`)
+  // live hero metrics (counted from the site, src/lib/metrics.ts), from each person's start month (Kevin, Dec 7 2026)
+  for (const [name, list] of Object.entries(LIVE_METRICS)) {
+    const m = team.find((t) => t.name === name)
+    if (!m || (m.metrics || []).length) continue
+    await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { metrics: list } as never })
+    p.logger.info(`team: live metrics for ${name}`)
+  }
+}
+
+const LAUREN = '2023-03-01T00:00:00.000Z', JULIA = '2025-09-01T00:00:00.000Z', KEVIN = '2023-10-01T00:00:00.000Z'
+const LIVE_METRICS: Record<string, { label: string; count: string; since: string }[]> = {
+  'Lauren Larocca': [
+    { label: 'Press releases distributed', count: 'releases', since: LAUREN },
+    { label: 'Partner rebrands', count: 'rebrands', since: LAUREN },
+    { label: 'New partners announced', count: 'partners', since: LAUREN },
+  ],
+  'Julia Stiger': [
+    { label: 'Partner rebrands', count: 'rebrands', since: JULIA },
+    { label: 'New partners announced', count: 'partners', since: JULIA },
+    { label: 'MSM episodes', count: 'msm', since: JULIA },
+  ],
+  'Kevin Balzer': [
+    { label: 'Partner rebrands', count: 'rebrands', since: KEVIN },
+    { label: 'MSM episodes', count: 'msm', since: KEVIN },
+  ],
 }
