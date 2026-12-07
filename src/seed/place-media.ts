@@ -38,7 +38,7 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
     if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { yearbook: { ...(m.yearbook || {}), photo: id } } as never })
   } },
   // Lauren Larocca, studio set (Dec 2026): the full-length cutout is her profile hero
-  { file: 'team/lauren-larocca-full-length.jpg', alt: 'Lauren Larocca', apply: (p, id) => teamByName(p, 'Lauren Larocca', { portrait: id }) },
+  { file: 'team/lauren-larocca-full-length-2.jpg', alt: 'Lauren Larocca', apply: (p, id) => teamByName(p, 'Lauren Larocca', { portrait: id }) },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
