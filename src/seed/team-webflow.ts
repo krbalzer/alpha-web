@@ -51,7 +51,7 @@ const HERO: Record<string, { line: string; was?: string; metrics?: { value: stri
   'Kristina Williams': { line: 'Your primary point of contact through integration.', metrics: [{ value: '30 Under 30', label: 'St. Louis Business Journal, 2018' }] }, // "In 2018, she received the 30 Under 30 Award from the St. Louis Business Journal"
   'Janelle Cordtz': { line: 'Every operational piece of your business, working toward your goals.', metrics: [{ value: '2024', label: 'Culture Keeper Award, SkinSpirit' }] }, // "winning the Culture Keeper Award at SkinSpirit in 2024"
   'Katie Gaffney': { line: 'Keeps every integration activity organized and on track.' },
-  'Lauren Larocca': { line: 'Partner-branded ads, print and social, designed in house.' },
+  'Lauren Larocca': { line: 'Every partner’s go-to designer.', was: 'Partner-branded ads, print and social, designed in house.' },
   'Kevin Balzer': { line: 'Your brand, wherever and however it’s experienced.' },
   'Rebekah Brannon': { line: 'The right offers in front of the right people, on every channel.', was: 'Growth through new services, training and pricing.' }, // Andrea, Dec 3 2026 (adapted)
   'Mitchell Outka': { line: 'Paid performance, analytics and the tech that tracks it all.', was: 'Digital ads and automation, tuned for return.' }, // Andrea, Dec 3 2026 (adapted)
