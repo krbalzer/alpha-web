@@ -21,6 +21,7 @@
     ]
   },
   "sarah-safa": {
+    "bioWas": "still calls aesthetics happy medicine",
     "credentials": "MS, PA-C",
     "brandEstablished": ["refined-aesthetics", 2010],
     "bio": [
@@ -34,7 +35,22 @@
       [2010, "Founds Refined Aesthetics in Leesburg."],
       [2017, "Board member, Aesthetic Masterminds."],
       [2020, "Faculty for Revance and the Academy of Injection Anatomy."],
-      [2023, "Joins Alpha as Partner 003."]
+      [2023, "Partners with Alpha as Partner 003."]
+    ]
+  },
+  "edwin-f-williams": {
+    "bioWas": "still does the facelift surgery he teaches",
+    "credentials": "MD, FACS",
+    "bio": [
+      "Dr. Edwin Williams has practiced facial plastic surgery since 1993. He is double board certified, in facial plastic and reconstructive surgery and in otolaryngology, head and neck surgery, and specializes in facial rejuvenation and rhinoplasty. He founded the Williams Center Plastic Surgery Specialists in Latham, New York, which has grown into a 21,000 square foot facility with more than 75 staff and now includes the Saratoga Hair Transplant Center.",
+      "He served on the board of the American Academy of Facial Plastic and Reconstructive Surgery for more than a decade, as its president from 2015 to 2016, and was named a Castle Connolly Top Doctor in New York for facial plastic surgery from 2016 to 2019. He holds an academic appointment as a clinical professor of surgery, teaches residents at Albany Medical Center and received the American Medical Association Physician Recognition Award for his teaching. His fellowship trains two facial plastic surgeons a year."
+    ],
+    "milestones": [
+      [1993, "Begins practicing facial plastic surgery."],
+      [2015, "Acquires Saratoga Hair Transplant Center."],
+      [2015, "President, American Academy of Facial Plastic and Reconstructive Surgery, 2015 to 2016."],
+      [2016, "Castle Connolly Top Doctor, New York, 2016 to 2019."],
+      [2023, "Partners with Alpha as Partner 006."]
     ]
   }
 }

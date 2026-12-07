@@ -6,16 +6,19 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { bioWas?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
 export async function applyFounderExtras(p: Payload) {
   let n = 0
   for (const [slug, x] of Object.entries(extra as unknown as Record<string, X>)) {
-    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as { id: number; traits?: unknown[]; milestones?: unknown[] } | undefined
-    // once: a founder with traits or milestones already has page copy (ours or the CMS's)
-    if (!f || (f.traits || []).length || (f.milestones || []).length) continue
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown; traits?: unknown[]; milestones?: unknown[] } | undefined
+    if (!f) continue
+    // once: a founder with traits or milestones already has page copy (ours or the CMS's). bioWas: replace copy that
+    // came from an earlier pass, only while the bio still holds that text (interview traits and quotes are kept)
+    const text = JSON.stringify(f.bio || '')
+    if (x.bioWas ? !text.includes(x.bioWas) : (f.traits || []).length || (f.milestones || []).length) continue
     if (x.brandEstablished) {
       const [bslug, year] = x.brandEstablished
       const b = (await p.find({ collection: 'brands', where: { slug: { equals: bslug } }, limit: 1, depth: 0 })).docs[0]
