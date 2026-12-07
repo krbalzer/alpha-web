@@ -37,8 +37,11 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
     const m = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; yearbook?: Record<string, unknown> } | undefined
     if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { yearbook: { ...(m.yearbook || {}), photo: id } } as never })
   } },
-  // Lauren Larocca, studio set (Dec 2026): the full-length cutout is her profile hero
   { file: 'team/lauren-larocca-full-length-2.jpg', alt: 'Lauren Larocca', apply: (p, id) => teamByName(p, 'Lauren Larocca', { portrait: id }) },
+  // Lauren Larocca + Julia Stiger, studio set (Dec 2026): square headshot everywhere; the full-length cutout is the profile hero
+  { file: 'team/lauren-larocca.jpg', alt: 'Lauren Larocca', apply: (p, id) => teamByName(p, 'Lauren Larocca', { headshot: id }) },
+  { file: 'team/julia-stiger.jpg', alt: 'Julia Stiger', apply: (p, id) => teamByName(p, 'Julia Stiger', { headshot: id }) },
+  { file: 'team/julia-stiger-full-length.jpg', alt: 'Julia Stiger', apply: (p, id) => teamByName(p, 'Julia Stiger', { portrait: id }) },
   { file: 'preva/practice-team.jpg', alt: 'The Preva team between appointments', apply: (p, id) => brand(p, 'preva', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'preva/why-reception.jpg', alt: 'Preva reception through the gold doorway', apply: (p, id) => brand(p, 'preva', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'preva/film-poster-laser.jpg', alt: 'Laser treatment at Preva', apply: (p, id) => brand(p, 'preva', (b) => ({ film: { ...(b.film as object), poster: id } })) },
@@ -626,6 +629,7 @@ async function orderLocations(p: Payload) {
 
 export async function placeMedia(p: Payload) {
   await ensureLocations(p)
+  await ensureJulia(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -640,4 +644,23 @@ export async function placeMedia(p: Payload) {
   }
   await blossom(p)
   await orderLocations(p)
+}
+
+/**
+ * Julia Stiger is a draft in Webflow, so the Webflow import skipped her. Added once (Dec 2026) with her Webflow
+ * title, department, order and bio + experience, verbatim; anything edited in the CMS afterwards is left alone.
+ */
+async function ensureJulia(p: Payload) {
+  const have = await p.find({ collection: 'team', where: { name: { equals: 'Julia Stiger' } }, limit: 1, depth: 0, overrideAccess: true })
+  if (have.docs.length) return
+  const dept = (await p.find({ collection: 'departments', where: { slug: { equals: 'marketing' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (!dept) return
+  const { htmlToLexical } = await import('./webflow')
+  const bio = '<p>Julia Stiger, Content &amp;&nbsp;Communications Specialist, manages Alpha’s social media platforms, leading content strategy and execution across each channel. She supports partner launches, is involved in the production of Alpha’s podcast network, and works to keep marketing efforts aligned across the partner portfolio. Julia also travels with Alpha’s leadership and M&amp;A teams to capture content in real time at industry events and conferences, helping tell the story of what’s happening across the business.</p><p>Through her role, Julia supports Alpha’s partners by amplifying their presence across social channels. She brings visibility to partner milestones, achievements, and day-to-day moments through engaging content that highlights what makes each practice unique. She also contributes to branded asset creation and website initiatives, helping ensure each partner is represented in a way that feels both elevated and authentic.</p>'
+    + '<p>Prior to joining Alpha, Julia worked with the Port of San Diego and Children\'s Miracle Network. With two years of experience, she brings a thoughtful and growing skill set in content creation, communications, and graphic design.</p><p>Julia loves that her role allows her to be creative every day while using storytelling to grow Alpha’s presence and build awareness. She enjoys working behind the scenes to support how the brand shows up and takes pride in ensuring partners are represented thoughtfully across every touchpoint.</p>'
+  await p.create({ collection: 'team', overrideAccess: true, data: {
+    name: 'Julia Stiger', slug: 'julia-stiger', title: 'Content & Communications Specialist', department: dept.id, order: 25, leader: false,
+    bio: htmlToLexical(bio), live: true,
+  } as never })
+  p.logger.info('team: added Julia Stiger')
 }
