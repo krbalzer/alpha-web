@@ -442,6 +442,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .ph_cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:clamp(28px,3vw,44px)}
 .pg-profile .btn.is-ink{background:var(--ink);color:var(--bone);border-color:var(--ink)}
 .pg-profile .btn.is-icon{width:34px;padding:0;justify-content:center}
+.pg-profile .ph_txt .pill{text-transform:uppercase;letter-spacing:.06em}
 .pg-profile .btn.is-ink:hover{background:transparent;color:var(--ink)}
 .pg-profile .ph_arw{position:absolute;top:50%;z-index:4;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:1px solid var(--ink);background:rgba(211,207,197,.6);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pg-profile .ph_arw:hover{background:var(--ink);color:var(--bone)}
