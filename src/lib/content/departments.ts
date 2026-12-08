@@ -149,6 +149,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       { stop: 'Chasing outside IT firms', get: 'We manage them' },
       { stop: 'Wondering if you’re secure', get: 'Security comes standard' },
     ],
+    plateH: ['The tech', 'is handled.'],
     scopeH: 'We own the stack. Your team uses it.',
     scopeP: 'IT configures, engineers and deploys the systems across every practice. The outside IT firms work for us, not you.',
     scopeYou: 'You weigh in',
@@ -174,7 +175,7 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       'New initiatives and strategies roll out across the network through us.',
     ],
     tlLede: 'From LOI through onboarding, and every network rollout after.',
-    scopeH: 'Onboarding, done task by task.',
+    scopeH: 'Your onboarding, then every rollout after it.',
     scopeP: 'Integrations owns getting your brand onboarded to Alpha, start to finish. Performance after that sits with Operations.',
     scopeYou: 'With you',
     scope: [

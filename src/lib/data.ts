@@ -56,13 +56,13 @@ export const getNetwork = cache(async (): Promise<NetworkNums & { address: strin
 })
 
 /** Player payload. Pass `faces` (speaker id -> name + photo, see getSpeakers) so the sticky player shows real headshots;
- *  without it, populated speakers fall back to their own headshot, then to initials. */
+ *  without it, populated speakers fall back to their team headshot (if linked and populated), their own, then initials. */
 export const toEp = (e: Episode, faces?: Map<number, { name: string; img?: string }>, art?: string): Ep => {
   const show = (typeof e.show === 'object' ? e.show : null) as Show | null
   const raw = (e.speakers || []) as (Speaker | number)[]
   const speakers = faces
     ? raw.map((s) => faces.get(typeof s === 'object' ? s.id : s)).filter((x): x is { name: string; img?: string } => !!x).map((x) => ({ name: x.name, initials: initials(x.name), img: x.img || '' }))
-    : raw.filter((s): s is Speaker => typeof s === 'object').map((s) => ({ name: s.name, initials: initials(s.name), img: url(s.headshot, 'card') || '' }))
+    : raw.filter((s): s is Speaker => typeof s === 'object').map((s) => ({ name: s.name, initials: initials(s.name), img: url(typeof s.teamMember === 'object' ? s.teamMember?.headshot : null, 'card') || url(s.headshot, 'card') || '' }))
   return {
     id: String(e.id), slug: e.slug, href: show?.slug ? `/podcasts/${show.slug}/${e.slug}` : undefined, title: cleanTitle(e.title, e.number).title,
     show: show?.name || '', showShort: show?.short || show?.name || '',

@@ -479,7 +479,8 @@ export const getSpeakers = cache(async () => {
     const t = sp.teamMember && typeof sp.teamMember === 'object' ? sp.teamMember : null
     const dept = t && typeof t.department === 'object' ? t.department : null
     m.set(sp.id, { id: sp.id, name: sp.name, init: initialsOf(sp.name), role: sp.role || t?.title || '', bio: bioShort(sp.bio),
-      img: url(sp.headshot as Media, 'card') || url(t?.headshot as Media, 'card') || '', href: t && dept ? `/team/${dept.slug}/${t.slug}` : '' })
+      // a speaker on the Alpha team wears their team headshot, so a new studio photo updates both at once
+      img: url(t?.headshot as Media, 'card') || url(sp.headshot as Media, 'card') || '', href: t && dept ? `/team/${dept.slug}/${t.slug}` : '' })
   }
   return m
 })
