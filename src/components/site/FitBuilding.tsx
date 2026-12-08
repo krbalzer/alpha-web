@@ -6,6 +6,7 @@
  * Everyone else is small and faded; click a face to open that profile.
  */
 import { useEffect, useRef } from 'react'
+import './fit-building.css'
 
 export type FitPerson = { slug: string; name: string; img: string; init: string; dept: string; href: string }
 export type FitB = { people: FitPerson[]; focus: string; floors: [string, string][]; partners: number }
@@ -14,7 +15,9 @@ const W = 760, D = 300, RZ = -34, RX = 60, GAP = 104
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 
-export function FitBuilding({ b }: { b: FitB }) {
+/** onPick: a click on a face follows that person here instead of opening their profile (About). */
+export function FitBuilding({ b, onPick }: { b: FitB; onPick?: (slug: string) => void }) {
+  const pick = useRef(onPick); pick.current = onPick
   const cam = useRef<HTMLDivElement>(null), tip = useRef<HTMLSpanElement>(null)
   const api = useRef<{ focus: (slug: string) => void } | null>(null)
   const key = b.people.map((p) => p.slug + p.dept).join() + b.partners
@@ -60,6 +63,8 @@ export function FitBuilding({ b }: { b: FitB }) {
     const onOver = (e: Event) => { const a = (e.target as HTMLElement).closest<HTMLElement>('.fb_bb'); if (a && tip.current) { tip.current.textContent = a.dataset.n || ''; tip.current.classList.add('on') } }
     const onOut = () => tip.current?.classList.remove('on')
     const onMove = (e: PointerEvent) => { if (!tip.current) return; const r = root.getBoundingClientRect(); tip.current.style.left = e.clientX - r.left + 12 + 'px'; tip.current.style.top = e.clientY - r.top - 30 + 'px' }
+    const onClick = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest<HTMLElement>('.fb_bb'); if (a && pick.current) { e.preventDefault(); pick.current(a.dataset.slug || '') } }
+    root.addEventListener('click', onClick)
     root.addEventListener('pointerover', onOver); root.addEventListener('pointerout', onOut); root.addEventListener('pointermove', onMove)
 
     let focus = b.focus, ex = 0, fo = 0, raf = 0
@@ -106,7 +111,7 @@ export function FitBuilding({ b }: { b: FitB }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     const ro = new ResizeObserver(onScroll); ro.observe(root)
     api.current = { focus: (slug) => { if (slug === focus) return; focus = slug; if (fo > 0.99 && !reduce) replay(); else onScroll() } }
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); ro.disconnect(); root.removeEventListener('pointerover', onOver); root.removeEventListener('pointerout', onOut); root.removeEventListener('pointermove', onMove); world.remove(); api.current = null }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); ro.disconnect(); root.removeEventListener('click', onClick); root.removeEventListener('pointerover', onOver); root.removeEventListener('pointerout', onOut); root.removeEventListener('pointermove', onMove); world.remove(); api.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 

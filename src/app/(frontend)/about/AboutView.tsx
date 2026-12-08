@@ -5,6 +5,8 @@ import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { AboutEngine } from './engine'
 import { Network } from './Network'
+import { Voices } from './Voices'
+import { AboutBuilding } from './AboutBuilding'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -16,13 +18,15 @@ export default function AboutView(props: any) {
 <div className="dh_dark"><Nav dark></Nav></div>
 {props.net ? <Network count={props.net.count} depts={props.net.depts} foot={props.net.foot} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}
 
-<section className="who dark">
+{props.voices ? <Voices voices={props.voices} /> : null}
+
+<section className="who">
 <div className="wrap">
 <div className="pg_grid"><div><p className="eyebrow">Who are you?</p><h2 className="display h2">Three reasons owners<br />call us</h2></div><p className="lede">Most owners we talk to fit one of these. Pick yours.</p></div>
 <div className="who_tabs">{(v.who || []).map((w: any, w_i: number) => (<React.Fragment key={w_i}><button className={w.cls} onClick={w.go}><b>{w.t}</b><span>{w.s}</span></button></React.Fragment>))}</div>
 <div className="who_body">
 <p className="who_q">{v.cur.q}</p>
-<div><ul className="who_list">{(v.cur.pts || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><li><span>{p.n}</span>{p.t}</li></React.Fragment>))}</ul><a className="btn" href={v.cur.href} style={{"marginTop": "24px", "color": "#E8E4DA"} as React.CSSProperties}>{v.cur.cta}</a></div>
+<div><ul className="who_list">{(v.cur.pts || []).map((p: any, p_i: number) => (<React.Fragment key={p_i}><li><span>{p.n}</span>{p.t}</li></React.Fragment>))}</ul><a className="btn" href={v.cur.href} style={{"marginTop": "24px"} as React.CSSProperties}>{v.cur.cta}</a></div>
 </div>
 </div>
 </section>
@@ -40,6 +44,8 @@ export default function AboutView(props: any) {
 </div>
 </div>
 </section>
+
+{props.building ? <AboutBuilding {...props.building} /> : null}
 
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">

@@ -1,0 +1,17 @@
+/* Shared UI (Dec 2026): one look for faces and filter pills across the site. Light by default; inside .on-dark they flip. */
+.ui-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ui-chips .ui-chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(14,14,13,.16);background:transparent;color:inherit;font-family:var(--mono,"Diatype Mono",ui-monospace,monospace);font-size:10px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.ui-chips .ui-chip:hover{border-color:currentColor}
+.ui-chips .ui-chip.is-on{background:var(--ink,#0E0E0D);color:var(--bone,#DEDAD1);border-color:var(--ink,#0E0E0D)}
+.on-dark .ui-chips .ui-chip{border-color:rgba(232,228,218,.24)}
+.on-dark .ui-chips .ui-chip.is-on{background:var(--paper,#E8E4DA);color:var(--ink,#0E0E0D);border-color:var(--paper,#E8E4DA)}
+/* a face: a round headshot (initials when there is none). Selected: a ring with a gap, the same everywhere. */
+.ui-face,button.ui-face{--s:44px;--bg:var(--bone,#DEDAD1);position:relative;flex:none;width:var(--s);height:var(--s);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#C2BBAF;font-family:var(--disp,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:900;font-size:calc(var(--s) * .28);color:rgba(14,14,13,.45);padding:0;border:0;transition:opacity .2s,box-shadow .2s}
+.ui-face img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.ui-face.is-on{overflow:visible;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink,#0E0E0D)}
+.ui-face.is-on img{border-radius:50%}
+.ui-face.is-off{opacity:.45}
+button.ui-face{cursor:pointer}
+button.ui-face:hover{opacity:1}
+.on-dark .ui-face{--bg:#0E0E0D}
+.on-dark .ui-face.is-on{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--paper,#E8E4DA)}

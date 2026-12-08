@@ -1,0 +1,22 @@
+/* The Alpha building (FitBuilding.tsx), shared by SSO profiles and About. Dark by default; a page can set the panel background. */
+.fb{position:relative;height:clamp(440px,48vw,640px);perspective:1700px;perspective-origin:50% 35%;overflow:hidden;background:#0E0E0D;color:var(--paper,#E8E4DA)}
+.fb_world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.fb_floor{position:absolute;transform-style:preserve-3d;border:1px solid rgba(232,228,218,.26)}
+.fb_floor.is-roof{background:rgba(232,228,218,.045);border-color:rgba(232,228,218,.5)}
+.fb_floor.is-hit{border-color:var(--paper,#E8E4DA)}
+.fb_lab{position:absolute;left:12px;bottom:10px;font-family:var(--mono,"Diatype Mono",ui-monospace,monospace);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-d,#9B978E);white-space:nowrap}
+.fb_floor.is-hit .fb_lab{color:var(--paper,#E8E4DA)}
+.fb_bx{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.fb_bx i{position:absolute;display:block;border:1px solid rgba(232,228,218,.42);background:#121211;transition:background .5s,border-color .5s}
+.fb_bx.is-lit i{border-color:rgba(14,14,13,.35)}
+.fb_bx.is-lit .t{background:#E8E4DA}
+.fb_bx.is-lit .s1{background:#A9A59C}
+.fb_bx.is-lit .s2{background:#C4C0B7}
+.fb_pin{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.fb_bb{position:absolute;left:-22px;bottom:0;width:44px;height:44px;transform-origin:50% 100%;display:block;border-radius:50%;text-decoration:none}
+.fb_bb img,.fb_bb span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#C2BBAF;font-family:var(--disp,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:900;font-size:12px;color:rgba(14,14,13,.5)}
+.fb_bb.is-me img,.fb_bb.is-me span{box-shadow:0 0 0 3px #0E0E0D,0 0 0 4px var(--paper,#E8E4DA)}
+.fb_bb:hover{opacity:1!important}
+.fb_riser{position:absolute;left:-1px;top:0;width:2px;background:var(--paper,#E8E4DA);transform-origin:50% 0;display:block}
+.fb_tip{position:absolute;z-index:3;pointer-events:none;background:var(--paper,#E8E4DA);color:var(--ink,#0E0E0D);font-family:var(--mono,"Diatype Mono",ui-monospace,monospace);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:2px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.fb_tip.on{opacity:1}

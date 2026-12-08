@@ -688,3 +688,28 @@ export const getResources = cache(async () => {
       return { slug: x.slug, access, cat: x.category || 'Growth', t: x.title, type: x.kind || x.format || '', fmt: fmtOf(file, link), d: x.summary || '', href: access === 'open' ? file || link : '', has: !!(file || link), feat: !!x.featured, img: url(x.cover, 'card') || '' }
     })
 })
+
+/* ---------- About: founder voices and the building (Dec 2026) ---------- */
+import { VOICES } from './content/voices'
+import { FIT } from './content/fit'
+
+/** "In their words": each curated line with its founder's photo, credentials, practice and partner-since year. */
+export const getVoices = cache(async () => {
+  const { brands, founders } = await getNetworkAll()
+  return VOICES.map((v) => {
+    const f = founders.find((x) => x.slug === v.founder)
+    if (!f) return null
+    const b = brands.find((x) => ((x.founders || []) as (number | Founder)[]).some((y) => (typeof y === 'object' ? y.id : y) === f.id))
+    const year = b?.since ? String(new Date(b.since).getUTCFullYear()) : ''
+    return { slug: f.slug, name: f.name, cred: f.credentials || '', img: url((f.portrait || f.headshot) as Media, 'card') || url(f.headshot as Media, 'card') || '',
+      brand: b?.name || '', since: year, href: `/founders/${f.slug}`, reason: v.reason, text: v.text }
+  }).filter((x): x is NonNullable<typeof x> => !!x && !!x.img)
+})
+
+/** The building for About: every live SSO member on their floor (the C-suite on Leadership), one roof block per practice. */
+export const getBuilding = cache(async () => {
+  const [{ people }, { brands }] = await Promise.all([getTeamAll(), getNetworkAll()])
+  const ppl = people.filter((m) => FIT.skip.indexOf(m.slug || '') < 0 && m.dept).map((m) => ({ slug: m.slug || '', name: m.name, title: m.title || '', img: m.img, init: m.init, href: m.href,
+    dept: FIT.exec.indexOf(m.slug || '') >= 0 ? 'leadership' : m.dept }))
+  return { people: ppl, floors: FIT.floors, partners: brands.length }
+})
