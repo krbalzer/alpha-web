@@ -37,6 +37,6 @@ export async function ensureInvites(p: Payload) {
   if (n) p.logger.info(`invites: ${n} profile invites ready`)
   // A card in #alpha-site: "Send all N links" DMs each of them from the Alpha Site app. It comes back on each
   // deploy while any of these invites is still unsent, so a missed or failed card is never the end of it.
-  const { offerSendAll } = await import('@/lib/invites')
+  const { offerSendAll } = await import('@/lib/invite-card')
   await offerSendAll(p, NEW.map((x) => x.name))
 }

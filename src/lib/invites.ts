@@ -2,6 +2,7 @@ import 'server-only'
 import type { Payload } from 'payload'
 import { db } from './data'
 import { slack, slackApi } from './slack'
+export { offerSendAll } from './invite-card'
 
 /**
  * Team profile invites (src/collections/invites.ts): the personal link page, saving answers onto the hidden team
@@ -169,17 +170,6 @@ export async function inviteAction(action: string, value: string, url: string, b
     for (const id of ids) { const err = await sendInvite(p, id); if (err) out.push(err) }
     return void done(url, `:white_check_mark: ${ids.length - out.length} profile links sent (<@${by}>).${out.length ? `\n:warning: ${out.join('; ')}` : ''}`)
   }
-}
-
-/** One card to send the links for invites made by hand or by the seed (each has a Slack user ID, none sent yet). */
-export async function offerSendAll(p: Payload, names?: string[]) {
-  const ready = (await p.find({ collection: 'profile-invites', limit: 100, depth: 0, overrideAccess: true, where: { and: [{ status: { equals: 'new' } }, { slackUser: { exists: true } }, ...(names ? [{ name: { in: names } }] : [])] } as never })).docs as unknown as Invite[]
-  if (!ready.length) return
-  const ok = await slack('site', `${ready.length} team members are ready for their profile links`, [
-    { type: 'section', text: { type: 'mrkdwn', text: `:wave: *${ready.length} team members aren't on the team page yet:* ${ready.map((x) => esc(x.name)).join(', ')}.\nSend each of them their profile link as a DM from the Alpha Site app?` } },
-    { type: 'actions', block_id: 'invite_all', elements: [{ type: 'button', style: 'primary', text: { type: 'plain_text', text: `Send all ${ready.length} links` }, action_id: 'invite_send_all', value: ready.map((x) => x.id).join(',') }] },
-  ])
-  console.log(ok ? `invites: send card posted for ${ready.length}` : 'invites: send card could not post (check SLACK_WEBHOOK_SITE / SLACK_BOT_TOKEN)')
 }
 
 /** A friendly reminder DM after three days, twice at most; then #alpha-site hears who is still out. */
