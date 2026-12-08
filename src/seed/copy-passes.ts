@@ -1071,6 +1071,29 @@ const PRAISE: Record<string, { text: string; member?: string; founder?: string; 
   ],
 }
 
+/** People who have left Alpha: hidden from the site (live off), record kept. Kevin, Dec 8 2026. */
+const DEPARTED = ['Katie Blaschak']
+/** Titles as they are in Slack (Kevin, Dec 8 2026: Slack is right). Changed only while the site still shows the old one. */
+const TITLES: Record<string, [string, string]> = {
+  'Karin Durham': ['CHRO', 'Chief People Officer'],
+  'Karlee Fleury': ['Senior HR Specialist', 'HR Integrations Specialist'],
+  'Lydia Williams': ['FP&A Analyst', 'Financial Analyst'],
+  'Lauren Larocca': ['Brand Account Manager', 'Graphic Designer & LinkedIn Manager'],
+  'Andrea Beck': ['CMO', 'Fractional CMO'],
+  'Kristina Williams': ['Senior Director of Integrations & Project Management', 'Sr. Director of Project Management & Integration'],
+}
+async function slackTitles(p: Payload) {
+  const team = (await p.find({ collection: 'team', where: { name: { in: Object.keys(TITLES) } }, limit: 50, depth: 0, overrideAccess: true })).docs as unknown as { id: number; name: string; title?: string | null }[]
+  for (const m of team) {
+    const [was, now] = TITLES[m.name]
+    if ((m.title || '').trim() === was) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { title: now } as never })
+  }
+}
+
+async function departed(p: Payload) {
+  await p.update({ collection: 'team', where: { and: [{ name: { in: DEPARTED } }, { live: { equals: true } }] }, overrideAccess: true, data: { live: false } as never })
+}
+
 async function teamPraise(p: Payload) {
   const team = (await p.find({ collection: 'team', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; praise?: unknown[] | null }[]
   for (const [name, list] of Object.entries(PRAISE)) {
@@ -1088,6 +1111,8 @@ async function teamPraise(p: Payload) {
 }
 
 export async function applyCopyPasses(p: Payload) {
+  await slackTitles(p).catch((e) => p.logger.warn(`copy: titles failed (${(e as Error).message})`))
+  await departed(p).catch((e) => p.logger.warn(`copy: departed failed (${(e as Error).message})`))
   await teamPraise(p).catch((e) => p.logger.warn(`copy: team praise failed (${(e as Error).message})`))
   await ssoBios(p).catch((e) => p.logger.warn(`copy: SSO bios failed (${(e as Error).message})`))
   await andrewExecutive(p).catch((e) => p.logger.warn(`copy: Andrew executive failed (${(e as Error).message})`))

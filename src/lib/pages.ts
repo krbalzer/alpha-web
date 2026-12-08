@@ -51,7 +51,7 @@ export const getTeamAll = cache(async () => {
 
 /** Faces on a timeline bar: the department's live team from the CMS, leads first, four shown, then +N. */
 type Person = { dept: string; img: string; init: string; title: string; executive: boolean }
-const EXEC_ORDER = ['CEO', 'COO', 'CFO', 'CHRO']
+const EXEC_ORDER = ['CEO', 'COO', 'CFO', 'CHIEF PEOPLE OFFICER', 'CHRO']
 const facesOf = (people: Person[], slug: string) => {
   const rank = (m: Person) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
   const ex = people.some((m) => m.executive) ? people.filter((m) => m.executive) : people.filter((m) => EXEC_ORDER.includes(m.title.trim().toUpperCase()))
@@ -98,7 +98,7 @@ export const getTeamIndex = cache(async () => {
 /** Departments whose page opens on their signature scene instead of the text hero (all of them, Dec 2026). */
 const HERO_SIG = ['operations', 'integrations', 'it', 'marketing', 'finance', 'hr', 'new-partnerships']
 
-/** Leadership is the executive team (the Executive team box in the CMS), wherever their department sits: CEO, COO, CFO, CHRO, then the rest. */
+/** Leadership is the executive team (the Executive team box in the CMS), wherever their department sits: CEO, COO, CFO, Chief People Officer, then the rest. */
 const execs = (people: Awaited<ReturnType<typeof getTeamAll>>['people']) => {
   const rank = (m: { title: string }) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
   return people.filter((m) => m.executive).sort((a, b) => rank(a) - rank(b))
