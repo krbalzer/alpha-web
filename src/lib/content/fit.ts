@@ -4,7 +4,7 @@
  * Lanes point at department slugs; the profile's own department is lit. DRAFT: steps, groupings and lines are for
  * each department lead to correct.
  */
-export type FitLane = { d?: string; end?: boolean; role: string; who?: string; act: string }
+export type FitLane = { d?: string; end?: boolean; role: string; who?: string; act: string; from?: string }
 export type FitStep = { k: string; label?: string; lanes: FitLane[] }
 
 export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record<string, string>; skip: string[]; exec: string[]; floors: [string, string][] } = {
@@ -22,8 +22,9 @@ export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record
     { k: '06', lanes: [{ end: true, role: 'Back to the partner', who: 'Day 90', act: 'A practice running on Alpha.' }] },
   ],
   rails: [
-    { d: 'it', role: 'IT', act: 'Every login, device and system, from signing day on.' },
-    { d: 'leadership', role: 'Leadership', act: 'Sets the direction every step runs on.' },
+    // a rail starts under its first step (from) and runs to the end
+    { d: 'it', from: '03', role: 'IT', act: 'Every login, device and system, from kickoff on.' },
+    { d: 'leadership', from: '02', role: 'Leadership', act: 'Sets the direction every step runs on, from the first conversation.' },
   ],
   // the face each lane leads with (team slugs); a department without one falls back to its first member
   leads: { 'new-partnerships': 'andrew-goldfein', integrations: 'kristina-williams', marketing: 'andrea-beck-2', finance: 'henry-neely', hr: 'karen-durham', operations: 'jeff-peel', it: 'alexandra-fitzpatrick', leadership: 'john-wheeler' },

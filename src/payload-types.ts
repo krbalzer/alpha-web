@@ -1203,6 +1203,7 @@ export interface Team {
       }[]
     | null;
   linkedin?: string | null;
+  fitLine?: string | null;
   /**
    * Their own line, verbatim. Shows under "What they own".
    */
@@ -2511,6 +2512,7 @@ export interface TeamSelect<T extends boolean = true> {
         id?: T;
       };
   linkedin?: T;
+  fitLine?: T;
   quote?:
     | T
     | {

@@ -368,7 +368,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .pg-profile .fl_st.is-open .fl_sb{grid-template-rows:1fr}
 .pg-profile .fl_sb>div{overflow:hidden;min-height:0}
-.pg-profile .fl_lane{display:flex;gap:14px;align-items:flex-start;padding:4px 16px 20px}
+.pg-profile .fl_lane{display:flex;gap:14px;align-items:flex-start;padding:10px 16px 20px 22px}
 .pg-profile .fl_big{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#C2BBAF;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:14px;color:rgba(14,14,13,.45)}
 .pg-profile .fl_big img{width:100%;height:100%;object-fit:cover}
 .pg-profile .fl_lane:not(.is-on) .fl_big{width:48px;height:48px;margin:8px;opacity:.6}
@@ -397,6 +397,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_sh{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px}
 .pg-profile .fl_sh .fl_k{grid-column:1/-1}
 .pg-profile .fl_rail .fl_sh .fl_k{grid-column:auto}
+.pg-profile .fl_rail{margin-left:0!important}
 }
 @media (prefers-reduced-motion:reduce){.pg-profile .fl_st,.pg-profile .fl_sb{transition:none}}
 /* where they fit, the building (Dec 2026): a dark panel on the cream section; practices on the roof, a floor per team, this person's line to the roof, tied to scroll (FitBuilding.tsx) */
@@ -433,6 +434,18 @@ PROFILE_V2_CSS = '''
 .pg-profile .fit_band .fb{background:transparent}
 .pg-profile .fit_band .fit_top{margin-bottom:0}
 .pg-profile .fit_body{padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(80px,9vw,140px)}
+/* hero CTAs and side arrows (Dec 2026): LinkedIn + Ask {first}; previous/next sit on the hero's edges, centred */
+.pg-profile .ph_cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:clamp(28px,3vw,44px)}
+.pg-profile .btn.is-ink{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.pg-profile .btn.is-ink:hover{background:transparent;color:var(--ink)}
+.pg-profile .ph_arw{position:absolute;top:50%;z-index:4;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:1px solid var(--ink);background:rgba(211,207,197,.6);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pg-profile .ph_arw:hover{background:var(--ink);color:var(--bone)}
+.pg-profile .ph_arw.is-prev{left:clamp(12px,2.2vw,36px)}
+.pg-profile .ph_arw.is-next{right:clamp(12px,2.2vw,36px)}
+@media (max-width:820px){
+.pg-profile .ph_arw{width:42px;height:42px;margin-top:0;top:clamp(140px,38vw,220px)}
+.pg-profile .ph_cta{margin-top:24px}
+}
 '''
 
 
@@ -526,6 +539,9 @@ def profile_engine(e):
     e = rep(e, "faces: x.slug === p.dept ? D.team.map((t) => t.init) : ['', '', '', ''],", 'faces: x.faces || [],')
     e = rep(e, "cls: 'tlb' + (x.r > 100 ? ' ongoing' : '')", "cls: 'tlb' + (x.slug === 'leadership' ? ' lead' : '') + (x.r > 100 ? ' ongoing' : '')")
     e = rep(e, "this.setState({ i: 0, g: 0 });", "this.setState({ g: 0 });")
+    # hero CTAs (Dec 2026): LinkedIn + "Ask {first}" (Let's Talk tags the lead "Asked {name}"); prev/next move to the hero's sides
+    e = rep(e, "nextName: D.team[(i + 1) % N].first + ' ' +", "askHref: '/talk?ask=' + encodeURIComponent(p.first + ' ' + p.last),\n      nextName: D.team[(i + 1) % N].first + ' ' +")
+    e = rep(e, "componentWillUnmount() { if (this.io) this.io.disconnect(); }", "componentWillUnmount() { if (this.io) this.io.disconnect(); if (this.flRo) this.flRo.disconnect(); }")
     e = rep(e, "const N = D.team.length, i = s.i || 0,", "const N = D.team.length, i = s.i == null ? (D.start || 0) : s.i,")
     e = rep(e, "set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null }); };",
             "set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null }); if (typeof history !== 'undefined' && D.team[j].href) history.replaceState(history.state, '', D.team[j].href); };")
@@ -549,20 +565,24 @@ def profile_engine(e):
       const on = l.d === myDept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
       return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
         who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
-        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: l.act };
+        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: on ? (p.fitLine || p.line || l.act) : l.act };
     };
-    const stage = (k, lanes, base, rail) => {
+    const stage = (k, lanes, base, rail, from) => {
       const mine = lanes.some((l) => l.d === myDept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
       const faces = end ? [] : one ? (lanes[0].d === myDept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
-      return { k: rail ? 'Always on' : k + (base ? ' · ' + base : ''), cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
+      return { k: rail ? 'Always on · ' + from + ' → ' + FIT.steps[FIT.steps.length - 1].k : k + (base ? ' · ' + base : ''), ml: rail ? ((s.railX || {})[k] || 0) : 0, cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
         isEnd: end, faces, role: lanes.map((l) => l.role).join(' / '), hasTag: mine && !open, tag: p.first, lanes: lanes.map(lane), go: () => set({ fitOpen: Object.assign({}, fo, { [k]: !open }) }) };
     };
-    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true));
+    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true, r.from || FIT.steps[0].k));
     const fitAllOpen = fitSteps.every((x) => x.open === 'true');""")
     e = rep(e, "      hasPods: p.pods.length > 0,", """      hasPods: p.pods.length > 0,
       hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === myDept)), fitH: FIT.h, fitSteps, fitRails,
       fitB: { people: ev.map((o) => ({ slug: o.slug, name: o.first + ' ' + o.last, img: o.img || '', init: o.init || '', dept: o.dept, href: o.href })), focus: p.slug, floors: FIT.floors, partners: D.partners || 0 },
       fitLede: FIT.rails.some((r) => r.d === myDept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
+      // rails start under their first step: measure where that column sits (columns grow as stages open)
+      setFlRow: (el) => { if (!el || this.flRow === el || typeof ResizeObserver === 'undefined') return; this.flRow = el; if (this.flRo) this.flRo.disconnect();
+        const measure = () => { const r0 = el.getBoundingClientRect(), row = getComputedStyle(el).flexDirection === 'row', x = {}; FIT.rails.forEach((r) => { const i = FIT.steps.findIndex((st) => st.k === r.from), c = el.children[i]; x['r-' + r.d] = row && c && i > 0 ? Math.round(c.getBoundingClientRect().left - r0.left + el.scrollLeft) : 0; }); const old = this.st().railX || {}; if (Object.keys(x).some((k) => x[k] !== old[k])) this.setState({ railX: x }); };
+        this.flRo = new ResizeObserver(measure); this.flRo.observe(el); Array.from(el.children).forEach((c) => this.flRo.observe(c)); measure(); },
       fitAllT: fitAllOpen ? 'Close all' : 'Open all', fitAll: () => { const o = {}; FIT.steps.forEach((st) => { o[st.k] = !fitAllOpen; }); set({ fitOpen: Object.assign({}, fo, o) }); },""")
     return e
 

@@ -10,7 +10,7 @@ export { offerSendAll } from './invite-card'
  */
 type Invite = {
   id: number; name: string; title?: string | null; token: string; status?: string | null; openedAt?: string | null; createdAt: string; nudgedAt?: string | null
-  department?: { id: number; name: string } | number | null; team?: { id: number; bio?: unknown; line?: string | null; headshot?: unknown; yearbook?: Record<string, unknown> | null } | number | null
+  department?: { id: number; name: string } | number | null; team?: { id: number; bio?: unknown; line?: string | null; fitLine?: string | null; headshot?: unknown; yearbook?: Record<string, unknown> | null } | number | null
   what?: string | null; before?: string | null; askFor?: string | null; classOf?: string | null; ybQuote?: string | null; hometown?: string | null; coffee?: string | null; animal?: string | null; hobbies?: string | null
   ybPhoto?: { url?: string | null } | number | null; photo?: { url?: string | null } | number | null
 }
@@ -74,6 +74,7 @@ export async function submitInvite(token: string, form: FormData) {
       ...(photo && !team.headshot ? { headshot: photo } : {}),
       ...(draft && bioEmpty ? { bio: prose(draft.bio) } : {}),
       ...(draft?.line && !team.line ? { line: draft.line } : {}),
+      ...(draft?.fit && !team.fitLine ? { fitLine: draft.fit } : {}),
       ...(v.before ? { background: [{ org: v.before, role: '', years: '' }] } : {}),
       yearbook: { ...yb, ...fill('quote', v.ybQuote), ...fill('year', v.classOf), ...fill('hometown', v.hometown), ...fill('coffee', v.coffee), ...fill('animal', v.animal), ...fill('hobbies', v.hobbies), ...(ybPhoto && !yb.photo ? { photo: ybPhoto } : {}) },
     } as never })
@@ -86,12 +87,13 @@ const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: '
 const prose = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((x) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(x)] })) } })
 
 /** A two-paragraph bio and a one-line hero statement, built only from what they wrote. */
-async function draftBio(name: string, v: Record<string, string>): Promise<{ bio: string[]; line: string } | null> {
+async function draftBio(name: string, v: Record<string, string>): Promise<{ bio: string[]; line: string; fit?: string } | null> {
   const key = process.env.ANTHROPIC_API_KEY
   if (!key || !(v.what || v.before || v.askFor)) return null
   const tool = { name: 'profile', description: 'The profile copy.', input_schema: { type: 'object', required: ['bio', 'line'], properties: {
     bio: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string' }, description: 'Third person, 2 to 4 sentences each. Only facts they gave.' },
-    line: { type: 'string', description: 'What they are to a partner, under 8 words, e.g. "Every partner\'s go-to designer."' } } } }
+    line: { type: 'string', description: 'What they are to a partner, under 8 words, e.g. "Every partner\'s go-to designer."' },
+    fit: { type: 'string', description: 'One sentence, under 14 words, on what they personally do for a new partner, e.g. "Designs the launch assets, from the first ad to the print menu."' } } } }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 800, tools: [tool], tool_choice: { type: 'auto' },
@@ -100,7 +102,7 @@ async function draftBio(name: string, v: Record<string, string>): Promise<{ bio:
     signal: AbortSignal.timeout(40_000),
   })
   if (!r.ok) return null
-  const j = (await r.json()) as { content: { type: string; input?: { bio: string[]; line: string } }[] }
+  const j = (await r.json()) as { content: { type: string; input?: { bio: string[]; line: string; fit?: string } }[] }
   return j.content.find((c) => c.type === 'tool_use')?.input || null
 }
 

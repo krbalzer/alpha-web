@@ -41,6 +41,7 @@ import * as migration_20261208_120000_episode_paths from './20261208_120000_epis
 import * as migration_20261208_130000_team_praise from './20261208_130000_team_praise';
 import * as migration_20261208_140000_profile_invites from './20261208_140000_profile_invites';
 import * as migration_20261208_150000_profile_invites_slack from './20261208_150000_profile_invites_slack';
+import * as migration_20261208_160000_team_fit_line from './20261208_160000_team_fit_line';
 
 export const migrations = [
   {
@@ -257,5 +258,10 @@ export const migrations = [
     up: migration_20261208_150000_profile_invites_slack.up,
     down: migration_20261208_150000_profile_invites_slack.down,
     name: '20261208_150000_profile_invites_slack'
+  },
+  {
+    up: migration_20261208_160000_team_fit_line.up,
+    down: migration_20261208_160000_team_fit_line.down,
+    name: '20261208_160000_team_fit_line'
   },
 ];

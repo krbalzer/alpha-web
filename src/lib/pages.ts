@@ -155,6 +155,8 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     const before = (r.background || []).map((b) => ({ y: b.years || '', role: b.role || '', org: b.org || '' }))
     const quotes = praiseOf(r)
     return {
+      linkedin: /^https?:\/\//.test((r.linkedin || '').trim()) ? r.linkedin!.trim() : (r.linkedin || '').trim() ? 'https://' + r.linkedin!.trim().replace(/^\/+/, '') : '',
+      fitLine: r.fitLine || '',
       own: r.quote?.text || '', noteHref: NOTES[m.slug] ? `${m.href}/${NOTES[m.slug].slug}` : '', noteT: NOTES[m.slug]?.label || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: stats[mi],

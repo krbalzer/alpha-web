@@ -5,7 +5,7 @@ import { FIT } from '@/lib/content/fit'
 
 export class ProfileEngine extends DCLogic {
   componentDidMount() { this.tall = typeof window !== 'undefined' && window.innerHeight > 1800; this.setState({ g: 0 }); }
-  componentWillUnmount() { if (this.io) this.io.disconnect(); }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); if (this.flRo) this.flRo.disconnect(); }
   st() { return this.state || {}; }
 
   /* CMS: Team Member items, filtered to one Department for the hero slider */
@@ -33,15 +33,15 @@ export class ProfileEngine extends DCLogic {
       const on = l.d === myDept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
       return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
         who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
-        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: l.act };
+        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: on ? (p.fitLine || p.line || l.act) : l.act };
     };
-    const stage = (k, lanes, base, rail) => {
+    const stage = (k, lanes, base, rail, from) => {
       const mine = lanes.some((l) => l.d === myDept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
       const faces = end ? [] : one ? (lanes[0].d === myDept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
-      return { k: rail ? 'Always on' : k + (base ? ' · ' + base : ''), cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
+      return { k: rail ? 'Always on · ' + from + ' → ' + FIT.steps[FIT.steps.length - 1].k : k + (base ? ' · ' + base : ''), ml: rail ? ((s.railX || {})[k] || 0) : 0, cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
         isEnd: end, faces, role: lanes.map((l) => l.role).join(' / '), hasTag: mine && !open, tag: p.first, lanes: lanes.map(lane), go: () => set({ fitOpen: Object.assign({}, fo, { [k]: !open }) }) };
     };
-    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true));
+    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true, r.from || FIT.steps[0].k));
     const fitAllOpen = fitSteps.every((x) => x.open === 'true');
     return {
       p: Object.assign({}, p, { noImg: !p.img }), deptName: dept ? dept.name : '', deptHref: D.deptHref,
@@ -51,6 +51,7 @@ export class ProfileEngine extends DCLogic {
       roster: D.team.map((t, j) => ({ init: t.init || '+', head: t.head || '', name: t.first + ' ' + t.last, cls: 'rf' + (j === i ? ' is-on' : ''), cur: j === i ? 'true' : 'false', go: () => go(j, j > i ? 1 : -1) })),
       figCls: 'ph_fig' + anim, txtCls: 'ph_txt' + anim, dx: s.dx || 0,
       next: () => go(i + 1, 1), prev: () => go(i - 1, -1),
+      askHref: '/talk?ask=' + encodeURIComponent(p.first + ' ' + p.last),
       nextName: D.team[(i + 1) % N].first + ' ' + D.team[(i + 1) % N].last, prevName: D.team[(i - 1 + N) % N].first,
       heroKey: (e) => { if (e.key === 'ArrowRight') go(i + 1, 1); if (e.key === 'ArrowLeft') go(i - 1, -1); },
       attrs: p.attrs.map((a, j) => ({ t: a.t, cls: 'attr' + (j === ai ? ' is-on' : ''), go: () => set({ attr: j === ai ? null : j }) })),
@@ -68,6 +69,10 @@ export class ProfileEngine extends DCLogic {
       hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === myDept)), fitH: FIT.h, fitSteps, fitRails,
       fitB: { people: ev.map((o) => ({ slug: o.slug, name: o.first + ' ' + o.last, img: o.img || '', init: o.init || '', dept: o.dept, href: o.href })), focus: p.slug, floors: FIT.floors, partners: D.partners || 0 },
       fitLede: FIT.rails.some((r) => r.d === myDept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
+      // rails start under their first step: measure where that column sits (columns grow as stages open)
+      setFlRow: (el) => { if (!el || this.flRow === el || typeof ResizeObserver === 'undefined') return; this.flRow = el; if (this.flRo) this.flRo.disconnect();
+        const measure = () => { const r0 = el.getBoundingClientRect(), row = getComputedStyle(el).flexDirection === 'row', x = {}; FIT.rails.forEach((r) => { const i = FIT.steps.findIndex((st) => st.k === r.from), c = el.children[i]; x['r-' + r.d] = row && c && i > 0 ? Math.round(c.getBoundingClientRect().left - r0.left + el.scrollLeft) : 0; }); const old = this.st().railX || {}; if (Object.keys(x).some((k) => x[k] !== old[k])) this.setState({ railX: x }); };
+        this.flRo = new ResizeObserver(measure); this.flRo.observe(el); Array.from(el.children).forEach((c) => this.flRo.observe(c)); measure(); },
       fitAllT: fitAllOpen ? 'Close all' : 'Open all', fitAll: () => { const o = {}; FIT.steps.forEach((st) => { o[st.k] = !fitAllOpen; }); set({ fitOpen: Object.assign({}, fo, o) }); },
       filters: ['all', p.dept].concat(D.depts.map((x) => x.slug)).filter((v, k, a) => a.indexOf(v) === k && (v === 'all' || D.everyone.some((o) => o.dept === v))).map((f) => ({ t: f === 'all' ? 'Everyone' : dn(f), cls: 'flt' + (flt === f ? ' is-on' : ''), go: () => set({ flt: f }) })),
       others: D.everyone.filter((o) => o.slug !== p.slug && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, iOnly: o.img ? '' : o.init, img: o.img, href: o.href, title: o.title, dept: dn(o.dept),
