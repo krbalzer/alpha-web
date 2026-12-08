@@ -7,7 +7,7 @@
 export type FitLane = { d?: string; end?: boolean; role: string; who?: string; act: string }
 export type FitStep = { k: string; label?: string; lanes: FitLane[] }
 
-export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record<string, string>; skip: string[] } = {
+export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record<string, string>; skip: string[]; exec: string[]; floors: [string, string][] } = {
   h: 'Every partner’s first 90 days, start to finish.',
   steps: [
     { k: '01', lanes: [{ end: true, role: 'The partner', who: 'The practice', act: 'Signs with Alpha.' }] },
@@ -28,4 +28,8 @@ export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record
   // the face each lane leads with (team slugs); a department without one falls back to its first member
   leads: { 'new-partnerships': 'andrew-goldfein', integrations: 'kristina-williams', marketing: 'andrea-beck-2', finance: 'henry-neely', hr: 'karen-durham', operations: 'jeff-peel', it: 'alexandra-fitzpatrick', leadership: 'john-wheeler' },
   skip: ['sticky'],
+  // the C-suite sits together on Leadership (stage rail and building floor), not on their department floors
+  exec: ['john-wheeler', 'jeff-peel', 'henry-neely', 'karen-durham'],
+  // the building, roof down: the practices on top, the exec team as the foundation
+  floors: [['operations', 'Operations'], ['integrations', 'Integrations'], ['marketing', 'Marketing'], ['new-partnerships', 'New Partnerships'], ['finance', 'Finance'], ['hr', 'People'], ['it', 'IT'], ['leadership', 'Leadership']],
 }

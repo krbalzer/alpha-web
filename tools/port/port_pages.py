@@ -367,7 +367,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_tag{justify-self:start;background:var(--ink);color:var(--bone);font-size:9.5px;letter-spacing:.08em;padding:4px 7px;border-radius:2px}
 .pg-profile .fl_sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .pg-profile .fl_st.is-open .fl_sb{grid-template-rows:1fr}
-.pg-profile .fl_sb>div{overflow:hidden}
+.pg-profile .fl_sb>div{overflow:hidden;min-height:0}
 .pg-profile .fl_lane{display:flex;gap:14px;align-items:flex-start;padding:4px 16px 20px}
 .pg-profile .fl_big{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#C2BBAF;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:14px;color:rgba(14,14,13,.45)}
 .pg-profile .fl_big img{width:100%;height:100%;object-fit:cover}
@@ -384,20 +384,49 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_mini.sm .fl_av{width:22px;height:22px;margin-left:-6px;border-width:1.5px;font-size:7px}
 .pg-profile .fl_mini.sm .fl_av:first-child{margin-left:0}
 .pg-profile .fl_mini.sm em{font:normal 10px var(--mono);color:var(--muted);margin-left:6px}
-.pg-profile .fl_rails{display:grid;gap:10px;margin-top:18px}
-.pg-profile .fl_rail{border-left:0;border-top:5px solid var(--line);min-width:0}
-.pg-profile .fl_rail.is-mine{border-top-color:var(--ink)}
+.pg-profile .fl_rails{display:grid;border-bottom:1px solid var(--line)}
+.pg-profile .fl_rail{border-left:0;border-top:0;min-width:0}
+.pg-profile .fl_rail+.fl_rail{border-top:1px solid var(--line)}
 .pg-profile .fl_rail .fl_sh{grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 14px}
 .pg-profile .fl_rail .fl_k{order:3;justify-content:flex-end;gap:14px}
 @media (max-width:820px){
 .pg-profile .fit_head{grid-template-columns:minmax(0,1fr);gap:14px}
 .pg-profile .fl_row{flex-direction:column;overflow:visible}
-.pg-profile .fl_st,.pg-profile .fl_st.is-open{min-width:0;border-left:0;border-top:1px solid var(--line)}
+.pg-profile .fl_st,.pg-profile .fl_st.is-open{flex:none;min-width:0;border-left:0;border-top:1px solid var(--line)}
 .pg-profile .fl_st:first-child{border-top:0}
 .pg-profile .fl_sh{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px}
 .pg-profile .fl_sh .fl_k{grid-column:1/-1}
+.pg-profile .fl_rail .fl_sh .fl_k{grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){.pg-profile .fl_st,.pg-profile .fl_sb{transition:none}}
+/* where they fit, the building (Dec 2026): practices on the roof, a floor per team, this person's line to the roof (FitBuilding.tsx) */
+.pg-profile .fit_top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:32px;align-items:center;margin-bottom:clamp(20px,2.5vw,36px)}
+.pg-profile .fit_top .fit_head{display:block;margin:0}
+.pg-profile .fit_top .fit_head .lede{margin:18px 0 0}
+.pg-profile .fb{position:relative;height:clamp(420px,46vw,620px);perspective:1700px;perspective-origin:50% 35%;overflow:hidden}
+.pg-profile .fb_world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.pg-profile .fb_floor{position:absolute;transform-style:preserve-3d;border:1px solid rgba(14,14,13,.2)}
+.pg-profile .fb_floor.is-roof{background:rgba(14,14,13,.035);border-color:rgba(14,14,13,.4)}
+.pg-profile .fb_floor.is-hit{border-color:var(--ink)}
+.pg-profile .fb_lab{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.pg-profile .fb_floor.is-hit .fb_lab{color:var(--ink)}
+.pg-profile .fb_bx{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.pg-profile .fb_bx i{position:absolute;display:block;border:1px solid rgba(14,14,13,.35);background:var(--bone);transition:background .5s}
+.pg-profile .fb_bx.is-lit .t{background:#0E0E0D}
+.pg-profile .fb_bx.is-lit .s1{background:#3A3833}
+.pg-profile .fb_bx.is-lit .s2{background:#26251F}
+.pg-profile .fb_pin{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.pg-profile .fb_bb{position:absolute;left:-22px;bottom:0;width:44px;height:44px;transform-origin:50% 100%;display:block;border-radius:50%;text-decoration:none}
+.pg-profile .fb_bb img,.pg-profile .fb_bb span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#C2BBAF;font-family:var(--disp);font-weight:900;font-size:12px;color:rgba(14,14,13,.5)}
+.pg-profile .fb_bb.is-me img,.pg-profile .fb_bb.is-me span{box-shadow:0 0 0 3px var(--bone),0 0 0 4px var(--ink)}
+.pg-profile .fb_bb:hover{opacity:1!important}
+.pg-profile .fb_riser{position:absolute;left:-1px;top:0;width:2px;background:var(--ink);transform-origin:50% 0;display:block}
+.pg-profile .fb_tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--bone);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:2px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.pg-profile .fb_tip.on{opacity:1}
+@media (max-width:820px){
+.pg-profile .fit_top{grid-template-columns:minmax(0,1fr);gap:8px}
+.pg-profile .fb{height:clamp(340px,92vw,460px);margin:0 calc(-1 * clamp(16px,4.5vw,64px))}
+}
 '''
 
 
@@ -483,7 +512,8 @@ def profile_markup(b):
 def drop_profile_talk(j):
     """Profile: no "Want X on your first call?" block (Dec 2026)."""
     a, b = j.find('{/* ============ TALK ============ */}'), j.find('{/* ============ MEET THE OTHERS ============ */}')
-    return j[:a] + j[b:] if 0 <= a < b else j
+    j = j[:a] + j[b:] if 0 <= a < b else j
+    return j.replace('<div className="fit_bld"></div>', '<div className="fit_bld"><FitBuilding b={v.fitB} /></div>', 1)  # the building (Where they fit)
 
 
 def profile_engine(e):
@@ -503,28 +533,30 @@ def profile_engine(e):
     # where they fit (Dec 2026): src/lib/content/fit.ts; a stage opens on click, the person's own stage starts open
     e = rep(e, "qi: 0, attr: null }); if (typeof history", "qi: 0, attr: null, fitOpen: null }); if (typeof history")
     e = rep(e, "    if (!dept) return {};", """    if (!dept) return {};
-    const ev = D.everyone.filter((o) => FIT.skip.indexOf(o.slug) < 0), byD = (d) => ev.filter((o) => o.dept === d);
+    const ev = D.everyone.filter((o) => FIT.skip.indexOf(o.slug) < 0).map((o) => FIT.exec.indexOf(o.slug) >= 0 ? Object.assign({}, o, { dept: 'leadership' }) : o), byD = (d) => ev.filter((o) => o.dept === d);
+    const myDept = FIT.exec.indexOf(p.slug) >= 0 ? 'leadership' : p.dept;
     const teamOf = (d) => { const l = ev.find((o) => o.slug === FIT.leads[d]); return l ? [l].concat(byD(d).filter((o) => o !== l)) : byD(d); };
     const me = ev.find((o) => o.slug === p.slug) || { first: p.first, last: p.last, img: p.head, init: p.init, slug: p.slug };
     const fo = s.fitOpen || {}, face = (o) => ({ img: o.img || '', iOnly: o.img ? '' : (o.init || '') });
     const lane = (l) => {
       if (l.end) return { end: true, cls: 'fl_lane is-end', big: '', bigInit: '', hasTag: false, tag: '', role: l.role, who: l.who || '', hasTeam: false, team: [], more: '', act: l.act };
-      const on = l.d === p.dept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
+      const on = l.d === myDept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
       return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
         who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
         hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: l.act };
     };
     const stage = (k, lanes, base, rail) => {
-      const mine = lanes.some((l) => l.d === p.dept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
-      const faces = end ? [] : one ? (lanes[0].d === p.dept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
+      const mine = lanes.some((l) => l.d === myDept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
+      const faces = end ? [] : one ? (lanes[0].d === myDept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
       return { k: rail ? 'Always on' : k + (base ? ' · ' + base : ''), cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
         isEnd: end, faces, role: lanes.map((l) => l.role).join(' / '), hasTag: mine && !open, tag: p.first, lanes: lanes.map(lane), go: () => set({ fitOpen: Object.assign({}, fo, { [k]: !open }) }) };
     };
     const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true));
     const fitAllOpen = fitSteps.every((x) => x.open === 'true');""")
     e = rep(e, "      hasPods: p.pods.length > 0,", """      hasPods: p.pods.length > 0,
-      hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === p.dept)), fitH: FIT.h, fitSteps, fitRails,
-      fitLede: FIT.rails.some((r) => r.d === p.dept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
+      hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === myDept)), fitH: FIT.h, fitSteps, fitRails,
+      fitB: { people: ev.map((o) => ({ slug: o.slug, name: o.first + ' ' + o.last, img: o.img || '', init: o.init || '', dept: o.dept, href: o.href })), focus: p.slug, floors: FIT.floors, partners: D.partners || 0 },
+      fitLede: FIT.rails.some((r) => r.d === myDept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
       fitAllT: fitAllOpen ? 'Close all' : 'Open all', fitAll: () => { const o = {}; FIT.steps.forEach((st) => { o[st.k] = !fitAllOpen; }); set({ fitOpen: Object.assign({}, fo, o) }); },""")
     return e
 
@@ -1827,7 +1859,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, engine_imports="import { FIT } from '@/lib/content/fit'\n", jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, engine_imports="import { FIT } from '@/lib/content/fit'\n", imports="import { FitBuilding } from '@/components/site/FitBuilding'\n", jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     # Newswire and Article retired Dec 2026: /news is hand-written (src/app/(frontend)/news)
     # 'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     # 'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),

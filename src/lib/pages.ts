@@ -163,7 +163,8 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     }
   })
   const everyone = people.map((m) => ({ first: m.name.split(' ')[0], last: m.name.split(' ').slice(1).join(' '), init: m.init, title: m.title, dept: m.dept || 'lead', img: m.img, href: m.href, slug: m.slug }))
-  return { marks: MARKS, depts: bars(depts, people), team, everyone, start: i, deptHref: `/team/${deptSlug}` }
+  const partners = (await getNetworkAll()).brands.length // one building per live practice on the roof (Where they fit)
+  return { marks: MARKS, depts: bars(depts, people), team, everyone, start: i, deptHref: `/team/${deptSlug}`, partners }
 })
 
 export const getTeamParams = async () => {
