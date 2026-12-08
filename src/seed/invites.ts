@@ -18,9 +18,15 @@ const NEW: { name: string; title: string; dept: string; slack: string }[] = [
 ]
 
 export async function ensureInvites(p: Payload) {
-  const have = new Set(((await p.find({ collection: 'profile-invites', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { name: string }[]).map((x) => x.name))
+  const all = (await p.find({ collection: 'profile-invites', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; slackUser?: string | null }[]
+  const have = new Set(all.map((x) => x.name))
   const depts = (await p.find({ collection: 'departments', limit: 50, depth: 0, overrideAccess: true })).docs as unknown as { id: number; slug: string }[]
   let n = 0
+  // invites made before Slack IDs were added get theirs once (then the card below goes out once)
+  for (const inv of all) {
+    const x = NEW.find((y) => y.name === inv.name)
+    if (x && !inv.slackUser) { await p.update({ collection: 'profile-invites', id: inv.id, overrideAccess: true, data: { slackUser: x.slack } as never }); n++ }
+  }
   for (const x of NEW) {
     if (have.has(x.name)) continue
     await p.create({ collection: 'profile-invites', overrideAccess: true, data: { name: x.name, title: x.title, slackUser: x.slack, department: depts.find((d) => d.slug === x.dept)?.id } as never })
