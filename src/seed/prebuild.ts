@@ -52,6 +52,9 @@ const blobOk = await checkBlob((m) => console.log(m))
       // people on episodes newer than the Webflow export (current site's Podcast people refs)
       const { seedEpisodePeople } = await import('./episode-people')
       await seedEpisodePeople(p, { photos: blobOk }).catch((e) => console.warn('episode people: skipped', e))
+      // guest headshots from Drive (Finalized > Headshots > SHOW_E###_Name.png), WebP, onto each episode's people
+      const { seedEpisodeHeadshots } = await import('./episode-headshots')
+      if (blobOk) await seedEpisodeHeadshots(p).catch((e) => console.warn('headshots: skipped', e))
     } catch (e) { console.warn('episodes: import skipped', e) }
   }
 }
