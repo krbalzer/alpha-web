@@ -1201,10 +1201,30 @@ export interface Team {
       }[]
     | null;
   linkedin?: string | null;
+  /**
+   * Their own line, verbatim. Shows under "What they own".
+   */
   quote?: {
     text?: string | null;
     source?: string | null;
   };
+  /**
+   * Lines other people wrote or said about them, verbatim (Slack kudos with the taco language cut, interviews). Pick the person so their photo shows; name and role are for anyone without a profile. Ask the author before adding.
+   */
+  praise?:
+    | {
+        text: string;
+        member?: (number | null) | Team;
+        founder?: (number | null) | Founder;
+        name?: string | null;
+        role?: string | null;
+        /**
+         * Where it came from, e.g. #props, Mar 4 2026. Not shown.
+         */
+        source?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Off hides it everywhere on the site.
    */
@@ -2456,6 +2476,17 @@ export interface TeamSelect<T extends boolean = true> {
     | {
         text?: T;
         source?: T;
+      };
+  praise?:
+    | T
+    | {
+        text?: T;
+        member?: T;
+        founder?: T;
+        name?: T;
+        role?: T;
+        source?: T;
+        id?: T;
       };
   live?: T;
   slug?: T;

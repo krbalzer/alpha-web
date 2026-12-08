@@ -138,14 +138,22 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
   const i = members.findIndex((m) => m.slug === person)
   if (i < 0) return null
   const stats = await Promise.all(members.map((m) => Promise.all((m.raw.metrics || []).map(metricOf)).then((xs) => xs.filter((x): x is { n: string; l: string } => !!x))))
+  // "What people say": lines from others, with the author's face from their team profile or founder page
+  const founders = members.some((m) => (m.raw.praise || []).some((x) => x.founder)) ? (await getNetworkAll()).founders : []
+  const praiseOf = (r: TeamDoc) => (r.praise || []).filter((x) => x.text).map((x) => {
+    const mid = typeof x.member === 'object' ? x.member?.id : x.member, fid = typeof x.founder === 'object' ? x.founder?.id : x.founder
+    const tm = mid ? people.find((y) => y.id === mid) : undefined, fd = fid ? founders.find((y) => y.id === fid) : undefined
+    const who = tm?.name || fd?.name || x.name || '', img = tm?.img || (fd ? url(fd.headshot as Media, 'card') || '' : '')
+    return { q: x.text, who, role: x.role || tm?.title || '', img, init: img ? '' : initialsOf(who) }
+  })
   const team = members.map((m, mi) => {
     const r = m.raw
     const [first, ...rest] = m.name.split(' ')
     const owns = (r.ownsForYou || []).map((o) => o.item || '').filter(Boolean)
     const before = (r.background || []).map((b) => ({ y: b.years || '', role: b.role || '', org: b.org || '' }))
-    const quotes = r.quote?.text ? [{ q: r.quote.text, who: r.quote.source || '', role: '', init: '' }] : []
+    const quotes = praiseOf(r)
     return {
-      slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
+      own: r.quote?.text || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: stats[mi],
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],

@@ -927,7 +927,43 @@ async function ssoBios(p: Payload) {
   }
 }
 
+/**
+ * "What people say about them" (Dec 8 2026): kudos from #props and #yass, approved by Kevin. Verbatim, with only the
+ * HeyTaco language, emoji and @handles taken out (handles become names; a cut mid-sentence shows as "…").
+ * Each line ties to its author's team profile or founder page for the photo. Set once, while a profile has none.
+ */
+const PRAISE: Record<string, { text: string; member?: string; founder?: string; name?: string; role?: string; source: string }[]> = {
+  'John Wheeler': [
+    { member: 'Rebekah Brannon', source: '#props, Mar 4 2026', text: 'A partner asked me if I envisioned “this” back at the beginning. And I said - no. I thought we\'d become a corporate beast (in a good way) buttoned up nice and proper. But you have stayed true to yourself, to your vision, and the culture even when others challenged it. As a result we have the most talked about, respected, and LOVED platform.' },
+    { member: 'Andrew Goldfein', source: '#props, Mar 4 2026', text: 'The culture and connection last week was so obvious, and it starts with how much you care.' },
+    { member: 'Janelle Cordtz', source: '#yass, Jul 7 2026', text: 'Thanks for being an inspiring leader and continuing this culture throughout all of Alpha, John!!' },
+    { name: 'Karenda Caron', role: 'Esthetics Center', source: '#yass, Oct 19 2024', text: 'Thank you John for carrying the vision and forging ahead. It’s lonely at the top, but I hope you feel the love, support and community from all of us!' },
+    { member: 'Henry Neely', source: '#props, Mar 3 2026', text: 'Proud to work for a leader such as yourself and even prouder to call you a friend.' },
+    { member: 'Sarah Kiser', source: '#props, Mar 4 2026', text: '…we are all part of this Alpha family because of YOU. Your leadership is the reason we all come together so seamlessly and the reason we all believe in the vision wholeheartedly.' },
+    { member: 'Robyn Palazzolo', source: '#props, Mar 7 2026', text: 'Alpha would not, and could not, be Alpha without you.' },
+    { member: 'Katie Gaffney', source: '#props, Mar 4 2026', text: 'I have you to thank for literally changing my LIFE' },
+    { founder: 'amanda-holden-md', source: '#yass, Aug 23 2024', text: 'it was a dream night for our team, and our hearts are very full right now.' },
+  ],
+}
+
+async function teamPraise(p: Payload) {
+  const team = (await p.find({ collection: 'team', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; praise?: unknown[] | null }[]
+  for (const [name, list] of Object.entries(PRAISE)) {
+    const m = team.find((t) => t.name === name)
+    if (!m || (m.praise || []).length) continue
+    const praise = []
+    for (const x of list) {
+      const member = x.member ? team.find((t) => t.name === x.member)?.id : undefined
+      const founder = x.founder ? (await p.find({ collection: 'founders', where: { slug: { equals: x.founder } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]?.id : undefined
+      praise.push({ text: x.text, member, founder, name: member || founder ? undefined : x.name || x.member, role: x.role, source: x.source })
+    }
+    await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { praise } as never })
+    p.logger.info(`copy: what people say about ${name} (${praise.length})`)
+  }
+}
+
 export async function applyCopyPasses(p: Payload) {
+  await teamPraise(p).catch((e) => p.logger.warn(`copy: team praise failed (${(e as Error).message})`))
   await ssoBios(p).catch((e) => p.logger.warn(`copy: SSO bios failed (${(e as Error).message})`))
   await andrewExecutive(p).catch((e) => p.logger.warn(`copy: Andrew executive failed (${(e as Error).message})`))
   await johnProfile(p).catch((e) => p.logger.warn(`copy: John profile failed (${(e as Error).message})`))

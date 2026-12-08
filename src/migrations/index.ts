@@ -38,6 +38,7 @@ import * as migration_20261206_130000_news_chapters from './20261206_130000_news
 import * as migration_20261207_120000_team_metric_counts from './20261207_120000_team_metric_counts';
 import * as migration_20261207_130000_founder_record from './20261207_130000_founder_record';
 import * as migration_20261208_120000_episode_paths from './20261208_120000_episode_paths';
+import * as migration_20261208_130000_team_praise from './20261208_130000_team_praise';
 
 export const migrations = [
   {
@@ -239,5 +240,10 @@ export const migrations = [
     up: migration_20261208_120000_episode_paths.up,
     down: migration_20261208_120000_episode_paths.down,
     name: '20261208_120000_episode_paths'
+  },
+  {
+    up: migration_20261208_130000_team_praise.up,
+    down: migration_20261208_130000_team_praise.down,
+    name: '20261208_130000_team_praise'
   },
 ];

@@ -45,7 +45,7 @@ export default function ProfileView(props: any) {
 <p className="eyebrow">01 / What {v.p.first} owns</p>
 <div>
 {v.p.owns ? (<><h2 className="lead">{v.p.owns}</h2></>) : null}
-<div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />
+<div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />{v.p.own ? (<><figure className="own_q"><blockquote>“{v.p.own}”</blockquote><figcaption className="mono">In {v.p.first}&#39;s words</figcaption></figure></>) : null}
 {v.hasAttrs ? (<><div className="attrs"><span className="mono attrs_k">How partners describe {v.p.first}</span>{(v.attrs || []).map((a: any, a_i: number) => (<React.Fragment key={a_i}><button className={a.cls} onClick={a.go}>{a.t}</button></React.Fragment>))}</div>
 <p className="attr_d">{v.attrLine}</p></>) : null}
 </div>
@@ -97,7 +97,7 @@ export default function ProfileView(props: any) {
 <p className="eyebrow">04 / What people say about {v.p.first}</p>
 <figure className="say">
 <blockquote>“{v.q.q}”</blockquote>
-<figcaption><span className="say_av">{v.q.init}</span><span><b>{v.q.who}</b><span className="mono">{v.q.role}</span></span></figcaption>
+<figcaption><span className="say_av">{v.q.img ? (<><img src={v.q.img} alt="" loading="lazy" /></>) : null}{v.q.init}</span><span><b>{v.q.who}</b><span className="mono">{v.q.role}</span></span></figcaption>
 </figure>
 <div className={v.qNavCls}><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button></div>
 </div>

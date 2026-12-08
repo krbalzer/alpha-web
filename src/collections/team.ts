@@ -75,7 +75,16 @@ export const Team: CollectionConfig = {
     ] },
     { name: 'background', type: 'array', fields: [{ name: 'org', type: 'text' }, { name: 'role', type: 'text' }, { name: 'years', type: 'text' }] },
     { name: 'linkedin', type: 'text' },
-    { name: 'quote', type: 'group', fields: [{ name: 'text', type: 'textarea' }, { name: 'source', type: 'text' }] },
+    { name: 'quote', label: 'In their own words', type: 'group', admin: { description: 'Their own line, verbatim. Shows under "What they own".' }, fields: [{ name: 'text', type: 'textarea' }, { name: 'source', type: 'text' }] },
+    { name: 'praise', label: 'What people say about them', type: 'array', admin: { description: 'Lines other people wrote or said about them, verbatim (Slack kudos with the taco language cut, interviews). Pick the person so their photo shows; name and role are for anyone without a profile. Ask the author before adding.' }, fields: [
+      { name: 'text', type: 'textarea', required: true },
+      { type: 'row', fields: [
+        { name: 'member', label: 'Alpha team member', type: 'relationship', relationTo: 'team' },
+        { name: 'founder', type: 'relationship', relationTo: 'founders' },
+      ] },
+      { type: 'row', fields: [{ name: 'name', type: 'text' }, { name: 'role', type: 'text' }] },
+      { name: 'source', type: 'text', admin: { description: 'Where it came from, e.g. #props, Mar 4 2026. Not shown.' } },
+    ] },
     live,
     slug(),
     seo,
