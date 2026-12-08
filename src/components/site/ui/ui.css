@@ -15,3 +15,25 @@ button.ui-face{cursor:pointer}
 button.ui-face:hover{opacity:1}
 .on-dark .ui-face{--bg:#0E0E0D}
 .on-dark .ui-face.is-on{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--paper,#E8E4DA)}
+/* department cards (TeamCards): moved here from the department page so About can use the same ones (Dec 2026) */
+.ui-teams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ui-team{display:flex;flex-direction:column;gap:8px;min-height:220px;padding:18px;background:#E6E2D8;color:var(--ink,#0E0E0D);text-decoration:none;transition:background .3s,color .3s,transform .4s var(--ease)}
+.ui-team:hover{opacity:1;background:var(--ink,#0E0E0D);color:var(--bone,#DEDAD1);transform:translateY(-3px)}
+.ui-team_top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ui-team_n{font-size:10px;color:var(--muted)}
+.ui-team:hover .ui-team_n{color:var(--muted-d)}
+.ui-team b{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(20px,1.7vw,26px);line-height:.95;margin-top:auto}
+.ui-team_l{font-size:13.5px;line-height:1.45}
+.ui-team_go{font-size:10px;margin-top:6px}
+.ui-team_avs{display:flex}
+.ui-team_av{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;border:2px solid #E6E2D8;margin-left:-14px;background:#C9C3B8;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:10px;color:rgba(14,14,13,.5);transition:margin .45s var(--ease),border-color .3s}
+.ui-team_av:first-child{margin-left:0}
+.ui-team_av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ui-team_av.more{background:var(--ink,#0E0E0D);color:var(--bone,#DEDAD1);font-family:var(--mono);font-weight:700;font-size:11px}
+.ui-team:hover .ui-team_av{border-color:var(--ink,#0E0E0D);margin-left:-6px}
+.ui-team:hover .ui-team_av:first-child{margin-left:0}
+.ui-team:hover .ui-team_av.more{background:var(--bone,#DEDAD1);color:var(--ink,#0E0E0D)}
+@media (max-width:980px){.ui-teams{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.ui-teams{grid-template-columns:1fr;gap:8px}
+.ui-team{min-height:0;padding:18px 18px 16px}
+.ui-team b{margin-top:14px;font-size:24px}}

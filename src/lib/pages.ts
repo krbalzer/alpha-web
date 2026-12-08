@@ -223,7 +223,9 @@ export const getAboutNet = cache(async () => {
   const D = BACK_OFFICE.map((k) => depts.find((d) => d.slug === k)).filter((d): d is NonNullable<typeof d> => !!d)
   const states = new Set(locations.map((l) => (l.state || '').trim()).filter(Boolean)).size
   return {
-    count: brands.length, depts: D.map((d) => ({ slug: d.slug, name: d.name, line: lineOf(d), href: `/team/${d.slug}` })),
+    // every team but Leadership (it sits right above on About), as the department pages' cards
+    teams: bars(depts, people).filter((x) => x.slug !== 'leadership').map((x, i) => ({ k: String(i + 1).padStart(2, '0'), name: x.name, line: x.line, href: `/team/${x.slug}`, faces: x.faces })),
+    count: brands.length, states, depts: D.map((d) => ({ slug: d.slug, name: d.name, line: lineOf(d), href: `/team/${d.slug}` })),
     // the corner the department pages give their team: here, the executive team and the size of the network
     foot: { faces: execs(people).map((m) => ({ img: m.img, t: m.img ? '' : m.init, name: m.name })), label: 'Meet the leadership', href: '/team/leadership',
       proof: { n: String(brands.length), l: states ? `Partner practices, in ${states} states` : 'Partner practices' } },
@@ -701,7 +703,7 @@ export const getVoices = cache(async () => {
     if (!f) return null
     const b = brands.find((x) => ((x.founders || []) as (number | Founder)[]).some((y) => (typeof y === 'object' ? y.id : y) === f.id))
     const year = b?.since ? String(new Date(b.since).getUTCFullYear()) : ''
-    return { slug: f.slug, name: f.name, cred: f.credentials || '', img: url((f.portrait || f.headshot) as Media, 'card') || url(f.headshot as Media, 'card') || '',
+    return { slug: f.slug, name: f.name, cred: f.credentials || '', img: url(f.headshot as Media, 'card') || url(f.portrait as Media, 'card') || '', // the profile headshot, as on the founder pages
       brand: b?.name || '', since: year, href: `/founders/${f.slug}`, reason: v.reason, text: v.text }
   }).filter((x): x is NonNullable<typeof x> => !!x && !!x.img)
 })

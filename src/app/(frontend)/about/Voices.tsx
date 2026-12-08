@@ -25,7 +25,7 @@ export function Voices({ voices }: { voices: V[] }) {
         <div className="ab_vo_main">
           <div className="ab_vo_ph"><img src={v.img} alt={v.name} loading="lazy" />{reason ? <span className="ab_vo_tag mono">{reason}</span> : null}</div>
           <div>
-            <blockquote className={'ab_vo_q' + (v.text.length > 110 ? ' is-long' : '')}>“{v.text}”</blockquote>
+            <blockquote className="ab_vo_q">“{v.text}”</blockquote>
             <div className="ab_vo_by">
               <div><b>{v.name}</b><span className="mono">{[v.cred, v.brand, v.since ? 'Partner since ' + v.since : ''].filter(Boolean).join(' · ')}</span></div>
               <a className="mono ab_vo_go" href={v.href}>Read {first(v.name)}’s story →</a>

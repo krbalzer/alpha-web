@@ -549,12 +549,16 @@
 .pg-about .ph_img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pg-about .tp_i,.pg-about .tm_img,.pg-about .o2_img,.pg-about .face,.pg-about .ph_cut{position:relative;overflow:hidden}
 .pg-about .ex_i{position:relative;overflow:hidden}
-/* Since 2023 (Dec 2026): one line and a link; the full record is the Newswire */
-.pg-about .ab_since{padding:clamp(48px,6vw,88px) 0;border-top:1px solid var(--line,rgba(14,14,13,.16));border-bottom:1px solid var(--line,rgba(14,14,13,.16))}
-.pg-about .ab_since_in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:center}
-.pg-about .ab_since_in .eyebrow{margin:0}
-.pg-about .ab_since_t{margin:0;font-family:var(--h3,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:700;font-size:clamp(20px,1.8vw,26px);line-height:1.2;letter-spacing:-.01em}
-@media (max-width:820px){.pg-about .ab_since_in{grid-template-columns:minmax(0,1fr);gap:14px}.pg-about .ab_since_in .btn{justify-self:start}}
+/* Since 2023 (Dec 2026): the network in two numbers and a link; the full record is the Newswire */
+.pg-about .ab_since{padding:clamp(48px,6vw,88px) 0;border-top:1px solid var(--line)}
+.pg-about .ab_since_in{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:clamp(20px,4vw,64px);align-items:end}
+.pg-about .ab_since_in .eyebrow{margin:0 0 14px}
+.pg-about .ab_since_t{margin:0;font-family:var(--h3,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:700;font-size:clamp(20px,1.8vw,26px);line-height:1.2;letter-spacing:-.01em;max-width:24rem}
+.pg-about .ab_since_n{display:flex;gap:clamp(20px,3vw,48px)}
+.pg-about .ab_since_n div{border-left:1px solid var(--line);padding-left:16px}
+.pg-about .ab_since_n b{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(44px,4.6vw,72px);line-height:.9;font-variant-numeric:tabular-nums}
+.pg-about .ab_since_n .mono{display:block;font-size:10.5px;color:var(--muted);margin-top:10px}
+@media (max-width:820px){.pg-about .ab_since_in{grid-template-columns:minmax(0,1fr);gap:24px}.pg-about .ab_since_in .btn{justify-self:start}}
 
 
 /* In their words (Dec 2026): founders on why they partnered; shared Chips and Face */
@@ -564,8 +568,7 @@
 .pg-about .ab_vo_ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#C2BBAF}
 .pg-about .ab_vo_ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
 .pg-about .ab_vo_tag{position:absolute;left:14px;top:14px;background:var(--ink);color:var(--bone);font-size:10px;letter-spacing:.08em;padding:5px 8px;border-radius:2px}
-.pg-about .ab_vo_q{margin:0;font-family:var(--h3,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:700;font-style:italic;font-size:clamp(28px,3.1vw,46px);line-height:1.12;letter-spacing:-.016em;text-wrap:balance}
-.pg-about .ab_vo_q.is-long{font-size:clamp(22px,2.2vw,32px);line-height:1.2}
+.pg-about .ab_vo_q{margin:0;font-family:var(--h3,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:700;font-style:italic;font-size:clamp(24px,2.4vw,36px);line-height:1.2;letter-spacing:-.014em}
 .pg-about .ab_vo_by{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(24px,2.6vw,40px);padding-top:18px;border-top:1px solid var(--line)}
 .pg-about .ab_vo_by b{display:block;font-family:var(--h3,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:700;font-size:17px}
 .pg-about .ab_vo_by .mono{display:block;font-size:10.5px;color:var(--muted);margin-top:5px}

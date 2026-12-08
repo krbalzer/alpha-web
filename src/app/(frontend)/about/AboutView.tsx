@@ -7,6 +7,7 @@ import { AboutEngine } from './engine'
 import { Network } from './Network'
 import { Voices } from './Voices'
 import { AboutBuilding } from './AboutBuilding'
+import { TeamCards } from '@/components/site/ui/TeamCards'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,7 +34,11 @@ export default function AboutView(props: any) {
 
 {/* ============ SINCE 2023: one line; the full record lives on the Newswire ============ */}
 <section className="ab_since">
-<div className="wrap ab_since_in"><p className="eyebrow">Since 2023</p><p className="ab_since_t">{v.since}</p><a className="btn" href="/news">Every announcement <span aria-hidden="true">→</span></a></div>
+<div className="wrap ab_since_in">
+<div><p className="eyebrow">Since 2023</p><p className="ab_since_t">Every partnership is on the Newswire.</p></div>
+<div className="ab_since_n"><div><b>{v.sinceN}</b><span className="mono">Partner practices</span></div>{v.sinceS ? (<div><b>{v.sinceS}</b><span className="mono">States</span></div>) : null}</div>
+<a className="btn" href="/news">Every announcement <span aria-hidden="true">→</span></a>
+</div>
 </section>
 
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
@@ -47,10 +52,13 @@ export default function AboutView(props: any) {
 
 {props.building ? <AboutBuilding {...props.building} /> : null}
 
-<section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
+<section style={{"padding": "clamp(90px, 10vw, 150px) 0"} as React.CSSProperties}>
 <div className="wrap">
 <div className="split_head"><h2 className="display h2">Leadership</h2><a className="btn" href="/team">Meet the whole team</a></div>
 <div className="execs">{(v.execs || []).map((e: any, e_i: number) => (<React.Fragment key={e_i}><a className="ex" href={e.href}><span className="ex_i">{e.img ? (<><img className="ph_img" src={e.img} alt="" loading="lazy" /></>) : null}{e.iOnly}</span><b>{e.n}</b><span>{e.t}</span></a></React.Fragment>))}</div>
+{props.net && props.net.teams && props.net.teams.length ? (<><hr className="rule" style={{"margin": "clamp(56px, 6vw, 90px) 0 clamp(28px, 3vw, 44px)"} as React.CSSProperties} />
+<p className="eyebrow">Every team behind the partnership</p>
+<TeamCards items={props.net.teams} /></>) : null}
 </div>
 </section>
 

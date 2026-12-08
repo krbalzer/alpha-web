@@ -5,6 +5,7 @@ import { Nav } from '@/components/site/Nav'
 import { useDC } from '@/lib/dc'
 import { DeptEngine } from './engine'
 import { Signature } from './Signature'
+import { TeamCards } from '@/components/site/ui/TeamCards'
 import './page.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -135,7 +136,7 @@ export default function DeptView(props: any) {
 <div className="wrap">
 <hr className="rule" style={{"marginBottom": "clamp(28px, 3vw, 44px)"} as React.CSSProperties} />
 <p className="eyebrow">The rest of the Alpha team</p>
-<div className="others">{(v.others || []).map((o: any, o_i: number) => (<React.Fragment key={o_i}><a className="other" href={o.href}><span className="other_top"><span className="other_avs" aria-hidden="true">{(o.faces || []).map((f: any, f_i: number) => (<i key={f_i} className={f.cls ? 'oav ' + f.cls : 'oav'}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : null}{f.t}</i>))}</span><span className="mono other_n">{o.k}</span></span><b>{o.name}</b><span>{o.line}</span><span className="mono other_go">Meet {o.name} →</span></a></React.Fragment>))}</div>
+<TeamCards items={v.others} />
 </div>
 </section>
 

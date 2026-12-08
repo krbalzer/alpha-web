@@ -217,9 +217,9 @@ def dept_jsx(j):
     j = j.replace(m, '<Signature slug={v.d.slug} />\n' + m)
     # a department quote also shows without the involvement dial (Marketing, Dec 2026)
     # department cards carry their team's faces (Dec 2026)
-    jo = '<a className="other" href={o.href}><span className="mono other_n">{o.k}</span>'
-    assert j.count(jo) == 1
-    j = j.replace(jo, '<a className="other" href={o.href}><span className="other_top"><span className="other_avs" aria-hidden="true">{(o.faces || []).map((f: any, f_i: number) => (<i key={f_i} className={f.cls ? \'oav \' + f.cls : \'oav\'}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : null}{f.t}</i>))}</span><span className="mono other_n">{o.k}</span></span>')
+    # department cards are the shared TeamCards (components/site/ui), also used on About (Dec 2026)
+    a = j.index('<div className="others">'); b = j.index('</React.Fragment>))}</div>', a) + len('</React.Fragment>))}</div>')
+    j = j[:a] + '<TeamCards items={v.others} />' + j[b:]
     q_old = '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div></>) : null}'
     assert j.count(q_old) == 1
     return j.replace(q_old, '<i className={s.you} aria-label={s.youLabel}></i></div></React.Fragment>))}\n</div>{v.hasQuote ? (<><figure className="dq"><blockquote>{v.d.quote.q}</blockquote><figcaption className="mono">{v.d.quote.who}</figcaption></figure></>) : null}</>) : null}')
@@ -261,20 +261,6 @@ DEPT_SCOPE_M_CSS = '''
 .pg-dept .scope_r .dot{justify-self:center;grid-row:1;margin-top:4px}
 .pg-dept .scope_r .dot:nth-of-type(1){grid-column:2}
 .pg-dept .scope_r .dot:nth-of-type(2){grid-column:3}}
-/* The rest of the Alpha team, on phones: one column, shorter cards (Dec 2026) */
-@media (max-width:720px){.pg-dept .others{grid-template-columns:1fr;gap:8px}
-.pg-dept .other{min-height:0;padding:18px 18px 16px}
-.pg-dept .other b{margin-top:14px;font-size:24px}}
-/* The rest of the Alpha team: the team's faces at the top of each card, overlapping like the home page (Dec 2026) */
-.pg-dept .other_top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.pg-dept .other_avs{display:flex}
-.pg-dept .oav{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;border:2px solid #E6E2D8;margin-left:-14px;background:#C9C3B8;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:10px;color:rgba(14,14,13,.5);transition:margin .45s var(--ease),border-color .3s}
-.pg-dept .oav:first-child{margin-left:0}
-.pg-dept .oav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pg-dept .oav.more{background:var(--ink);color:var(--bone);font-family:var(--mono);font-weight:700;font-size:11px}
-.pg-dept .other:hover .oav{border-color:var(--ink);margin-left:-6px}
-.pg-dept .other:hover .oav:first-child{margin-left:0}
-.pg-dept .other:hover .oav.more{background:var(--bone);color:var(--ink)}
 '''
 
 PROFILE_V2_CSS = '''
@@ -1858,7 +1844,7 @@ PAGES = {
     'Legal': dict(dir='legal/[slug]', board='Legal', markup=legal_markup, engine=legal_engine),
     'NotFound': dict(dir='_notfound', board='NotFound'),
     'Team': dict(dir='team', board='Team', data=True, markup=team_markup, engine=team_engine, css=IMG_CSS),
-    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: tl_mobile_jsx(dept_flow_jsx(qualifier_jsx(dept_jsx(j)))), imports="import { Signature } from './Signature'\n", css=DEPT_SCOPE_M_CSS + IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
+    'Dept': dict(dir='team/[dept]', board='Dept', data=True, markup=dept_markup, engine=dept_engine, jsx=lambda j: tl_mobile_jsx(dept_flow_jsx(qualifier_jsx(dept_jsx(j)))), imports="import { Signature } from './Signature'\nimport { TeamCards } from '@/components/site/ui/TeamCards'\n", css=DEPT_SCOPE_M_CSS + IMG_CSS + TL_FACE_CSS + '.plate_p{margin:-12px 0 32px;max-width:34rem;color:var(--muted)}\n' + DEPT_V2_CSS
               + '.dial{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 18px}\n'
               '.dial_k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '.dial_b{display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px}\n'
