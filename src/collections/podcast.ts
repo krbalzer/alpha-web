@@ -66,6 +66,14 @@ export const Episodes: CollectionConfig = {
       { label: 'Practice owners', value: 'owners' }, { label: 'Directors', value: 'directors' }, { label: 'Providers', value: 'providers' },
       { label: 'Front desk', value: 'front-desk' }, { label: 'Marketers', value: 'marketers' }, { label: 'Patients', value: 'patients' },
     ] },
+    { name: 'paths', label: 'Start with a path', type: 'select', hasMany: true, admin: { description: 'Which of the four starter paths on /podcasts it shows under. Set by the transcript audit; edit freely.' }, options: [
+      { label: 'New to ownership', value: 'ownership' }, { label: 'Train your front desk', value: 'front-desk' },
+      { label: 'Thinking about partnering', value: 'partnering' }, { label: 'Marketing that books', value: 'marketing' },
+    ] },
+    { type: 'row', fields: [
+      { name: 'retaggedAt', label: 'Re-tagged', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'When the transcript audit set topics, audience and paths. Clear it to run it again.' } },
+      { name: 'tagsBefore', label: 'Tags before the audit', type: 'json', admin: { readOnly: true, description: 'What the audit replaced, to restore by hand if needed.' } },
+    ] },
     { name: 'brands', label: 'Brands mentioned', type: 'relationship', relationTo: 'brands', hasMany: true },
     { name: 'chapters', type: 'array', fields: [{ name: 'at', type: 'text', admin: { description: 'mm:ss' } }, { name: 'title', type: 'text' }] },
     { name: 'pullQuotes', type: 'array', admin: { description: 'Verbatim from the transcript, with timestamp.' }, fields: [

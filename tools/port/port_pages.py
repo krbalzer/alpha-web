@@ -992,6 +992,9 @@ def podcasts_engine(e):
     e = rep(e, "return { short: D.S[k].short, sched: D.S[k].sched,", "return { logo: D.S[k].logo || '', noLogo: !D.S[k].logo, ar: D.S[k].ar, short: D.S[k].short, sched: D.S[k].sched,")
     e = rep(e, "spk: e.spk.map((p) => ({ name: D.P[p], init: this.init(D.P[p]), go: () => setF('spk', p) })),",
             "spk: e.spk.slice(0, 3).map((p) => { const img = (D.PI || {})[p] || ''; return { name: D.P[p], img, init: img ? '' : this.init(D.P[p]), go: () => setF('spk', p) }; }),")
+    # starter paths filter on each episode's own path tags (a fifth filter key), shown as an active "Path" chip
+    e = e.replace("['show', 'topics', 'aud', 'spk']", "['show', 'topics', 'aud', 'spk', 'paths']").replace("['show','topics','aud','spk']", "['show','topics','aud','spk','paths']")
+    e = rep(e, "    if (q) active.push({ k: 'Search',", "    (f.paths || []).forEach((v) => { const pp = D.paths.find((x) => x.f.paths[0] === v); active.push({ k: 'Path', t: pp ? pp.t : v, go: () => setF('paths', v) }); });\n    if (q) active.push({ k: 'Search',")
     e = rep(e, "faceCls: g.face ? 'of' : 'nf', init: g.face ? this.init(o.t) : '' };",
             "faceCls: g.face ? 'of' : 'nf', img: g.face ? (D.PI || {})[o.v] || '' : '', init: g.face && !(D.PI || {})[o.v] ? this.init(o.t) : '' };")
     e = rep(e, "return { href: e.href, art: sh.art,", "return { ep: e.ep, href: e.href, art: sh.art,")

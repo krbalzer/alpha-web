@@ -26,3 +26,17 @@ jobs:
             echo "$out"
             echo "$out" | grep -q '"done":true' && break
           done
+  # its own job, after sync: each call tags a few episodes in about four minutes, so it gets its own time budget
+  retag:
+    needs: sync
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Episode tag audit (topics, audience, paths from each transcript; a few per call)
+        run: |
+          for i in $(seq 1 16); do
+            out=$(curl -sS --max-time 320 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/retag") || break
+            echo "$out"
+            echo "$out" | grep -q '"done":true' && break
+          done

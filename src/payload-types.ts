@@ -919,6 +919,26 @@ export interface Episode {
   speakers?: (number | Speaker)[] | null;
   tags?: (number | Tag)[] | null;
   audience?: ('owners' | 'directors' | 'providers' | 'front-desk' | 'marketers' | 'patients')[] | null;
+  /**
+   * Which of the four starter paths on /podcasts it shows under. Set by the transcript audit; edit freely.
+   */
+  paths?: ('ownership' | 'front-desk' | 'partnering' | 'marketing')[] | null;
+  /**
+   * When the transcript audit set topics, audience and paths. Clear it to run it again.
+   */
+  retaggedAt?: string | null;
+  /**
+   * What the audit replaced, to restore by hand if needed.
+   */
+  tagsBefore?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   brands?: (number | Brand)[] | null;
   chapters?:
     | {
@@ -2506,6 +2526,9 @@ export interface EpisodesSelect<T extends boolean = true> {
   speakers?: T;
   tags?: T;
   audience?: T;
+  paths?: T;
+  retaggedAt?: T;
+  tagsBefore?: T;
   brands?: T;
   chapters?:
     | T

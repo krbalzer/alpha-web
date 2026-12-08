@@ -511,12 +511,17 @@ const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; he
 
 const AUD: Record<string, string> = { owners: 'Practice owners', directors: 'Directors', providers: 'Providers', 'front-desk': 'Front desk', marketers: 'Marketers', patients: 'Patients' }
 const TOPIC_ORDER = ['Leadership', 'Clinical', 'Cosmetic surgery', 'Culture', 'Financials', 'Growth', 'KPIs', 'Marketing', 'Private equity', 'Public speaking', 'Sales', 'Technology', 'Entertainment']
-const PATHS: { t: string; f: { topics?: string[]; aud?: string[] } }[] = [
-  { t: 'New to ownership', f: { aud: ['Practice owners'], topics: ['Leadership', 'Financials'] } },
-  { t: 'Train your front desk', f: { aud: ['Front desk'] } },
-  { t: 'Thinking about partnering', f: { topics: ['Private equity'] } },
-  { t: 'Marketing that books', f: { topics: ['Marketing', 'Sales'] } },
+/** Starter paths: each episode's own path tags, set from its transcript (src/seed/retag-episodes.ts). Until an episode is
+ *  audited it falls back to the old rule (`was`): audience and topic combinations from the Webflow tags. */
+const PATHS: { t: string; key: string; was: { topics?: string[]; aud?: string[] } }[] = [
+  { t: 'New to ownership', key: 'ownership', was: { aud: ['Practice owners'], topics: ['Leadership', 'Financials'] } },
+  { t: 'Train your front desk', key: 'front-desk', was: { aud: ['Front desk'] } },
+  { t: 'Thinking about partnering', key: 'partnering', was: { topics: ['Private equity'] } },
+  { t: 'Marketing that books', key: 'marketing', was: { topics: ['Marketing', 'Sales'] } },
 ]
+const pathsOf = (e: { paths?: string[] | null; retaggedAt?: string | null }, topics: string[], aud: string[]) => e.retaggedAt
+  ? (e.paths || [])
+  : PATHS.filter((p) => (!p.was.aud || p.was.aud.some((a) => aud.includes(a))) && (!p.was.topics || p.was.topics.some((t) => topics.includes(t)))).map((p) => p.key)
 
 export const getPodcasts = cache(async () => {
   const [shows, eps, SP] = await Promise.all([getShows(), getEpisodes(), getSpeakers()])
@@ -529,8 +534,8 @@ export const getPodcasts = cache(async () => {
   const E = eps.map((e, i) => {
     const sh = e.show as Show
     const ct = cleanTitle(e.title, e.number)
-    return { id: i, show: sh.slug, n: ct.n, title: ct.title,
-      topics: (e.tags || []).map((t) => (typeof t === 'object' ? t.name : '')).filter(Boolean), aud: (e.audience || []).map((a) => AUD[a]).filter(Boolean),
+    const topics = (e.tags || []).map((t) => (typeof t === 'object' ? t.name : '')).filter(Boolean), aud = (e.audience || []).map((a) => AUD[a]).filter(Boolean)
+    return { id: i, show: sh.slug, n: ct.n, title: ct.title, topics, aud, paths: pathsOf(e, topics, aud),
       spk: ids(e.speakers).filter((x) => SP.has(x)).map(String),
       date: iso(e.published), len: lenOf(e.duration), sec: e.duration || 0, href: `/podcasts/${sh.slug}/${e.slug}`, ep: toEp(e, SP, shows.find((x) => x.slug === sh.slug)?.art) }
   }).map((x) => Object.assign(x, { label: (x.n ? `EP ${x.n} / ` : '') + x.title }))
@@ -550,8 +555,8 @@ export const getPodcasts = cache(async () => {
     { key: 'aud', t: 'Who it’s for', opts: Object.values(AUD).filter((v) => ac.has(v)).map((v) => ({ v, t: v })) },
     { key: 'spk', t: 'Speakers', face: true, opts: spk.map((v) => ({ v, t: P[v] })) },
   ].filter((g) => g.opts.length)
-  // the board's starter paths, kept only when every value they filter on exists
-  const paths = PATHS.filter((x) => (x.f.topics || []).every((t) => tc.has(t)) && (x.f.aud || []).every((a) => ac.has(a)))
+  // starter paths, each a filter on the episodes' own path tags; a path with no episodes is left out
+  const paths = PATHS.filter((x) => E.some((e) => e.paths.includes(x.key))).map((x) => ({ t: x.t, f: { paths: [x.key] } }))
   return { S, P, PI, E, G, paths, feat }
 })
 

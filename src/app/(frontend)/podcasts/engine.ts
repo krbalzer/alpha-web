@@ -8,7 +8,7 @@ export class PodcastsEngine extends DCLogic {
     this.timer = setInterval(() => this.tick(), 100);
     // shared links (/podcasts?topics=Growth&show=…), also used by the topic chips on every episode row
     const init = { hi: 0, he: 0, hg: 0 }, f = {};
-    try { const u = new URLSearchParams(location.search); ['show', 'topics', 'aud', 'spk'].forEach((k) => { const v = u.get(k); if (v) f[k] = v.split(','); }); if (u.get('q')) init.q = u.get('q'); } catch (err) {}
+    try { const u = new URLSearchParams(location.search); ['show', 'topics', 'aud', 'spk', 'paths'].forEach((k) => { const v = u.get(k); if (v) f[k] = v.split(','); }); if (u.get('q')) init.q = u.get('q'); } catch (err) {}
     if (Object.keys(f).length) init.f = f;
     this.setState(init);
   }
@@ -25,7 +25,7 @@ export class PodcastsEngine extends DCLogic {
   data() { return this.props.data; }
   hit(e, f, q, skip) {
     const has = (k, v) => !f[k] || !f[k].length || f[k].some((x) => (k === 'show' ? e.show === x : e[k].indexOf(x) >= 0));
-    for (const k of ['show', 'topics', 'aud', 'spk']) if (k !== skip && !has(k)) return false;
+    for (const k of ['show', 'topics', 'aud', 'spk', 'paths']) if (k !== skip && !has(k)) return false;
     if (q) { const D = this.data(), hay = (e.title + ' ' + D.S[e.show].name + ' ' + e.topics.join(' ') + ' ' + e.aud.join(' ') + ' ' + e.spk.map((x) => D.P[x]).join(' ')).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
     return true;
   }
@@ -44,10 +44,11 @@ export class PodcastsEngine extends DCLogic {
     res.sort((a, b) => sort === 'old' ? a.date.localeCompare(b.date) : sort === 'short' ? a.sec - b.sec : b.date.localeCompare(a.date));
     const shown = s.shown || 10;
     const active = []; D.G.forEach((g) => (f[g.key] || []).forEach((v) => { const o = g.opts.find((x) => x.v === v); active.push({ k: g.t, t: o ? o.t : v, go: () => setF(g.key, v) }); }));
+    (f.paths || []).forEach((v) => { const pp = D.paths.find((x) => x.f.paths[0] === v); active.push({ k: 'Path', t: pp ? pp.t : v, go: () => setF('paths', v) }); });
     if (q) active.push({ k: 'Search', t: '“' + s.q + '”', go: () => set({ q: '' }) });
     const last = active[active.length - 1], nAct = active.length;
     const now = s.now != null ? D.E[s.now] : null;
-    const eq = (a, b) => ['show','topics','aud','spk'].every((k) => JSON.stringify((a[k] || []).slice().sort()) === JSON.stringify((b[k] || []).slice().sort()));
+    const eq = (a, b) => ['show','topics','aud','spk','paths'].every((k) => JSON.stringify((a[k] || []).slice().sort()) === JSON.stringify((b[k] || []).slice().sort()));
     return {
       slides: D.feat.map((k, i) => ({ hero: D.S[k].hero || '', art: D.S[k].art, noArt: !D.S[k].art, cls: 'tv_slide' + (D.S[k].hero ? ' has-hero' : '') + (D.S[k].heroSide === 'right' ? ' hero-right' : '') + (i === hi ? ' is-on' : ''), bg: D.S[k].bg, fg: D.S[k].fg, short: D.S[k].short, hidden: i === hi ? 'false' : 'true' })),
       heroTxtCls: 'tv_txt' + (s.hg ? ((s.hg % 2) ? ' gA' : ' gB') : ''),
@@ -68,7 +69,7 @@ export class PodcastsEngine extends DCLogic {
       activeCountLabel: nAct ? '(' + nAct + ')' : '',
       sorts: [['new', 'Newest'], ['old', 'Oldest'], ['short', 'Shortest']].map((o) => ({ t: o[1], cls: 'sb' + (sort === o[0] ? ' is-on' : ''), go: () => set({ sort: o[0] }) })),
       hasActive: nAct > 0, active, clearAll: () => set({ f: {}, q: '', shown: 10 }),
-      share: () => { const qs = []; ['show','topics','aud','spk'].forEach((k) => { if ((f[k] || []).length) qs.push(k + '=' + encodeURIComponent(f[k].join(','))); }); if (q) qs.push('q=' + encodeURIComponent(s.q)); try { navigator.clipboard.writeText(location.origin + '/podcasts?' + qs.join('&')); } catch (err) {} set({ shared: true }); },
+      share: () => { const qs = []; ['show','topics','aud','spk','paths'].forEach((k) => { if ((f[k] || []).length) qs.push(k + '=' + encodeURIComponent(f[k].join(','))); }); if (q) qs.push('q=' + encodeURIComponent(s.q)); try { navigator.clipboard.writeText(location.origin + '/podcasts?' + qs.join('&')); } catch (err) {} set({ shared: true }); },
       shareLabel: s.shared ? 'Link copied' : 'Share this list',
       rows: res.slice(0, shown).map((e) => { const sh = D.S[e.show]; return { ep: e.ep, href: e.href, art: sh.art, artText: sh.art ? '' : sh.short, meta: sh.name + (e.n ? ' · EP ' + e.n : '') + ' · ' + this.dfmt(e.date), title: e.title, n: e.n, show: sh.name, short: sh.short, bg: sh.bg, fg: sh.fg, date: this.dfmt(e.date), len: e.len,
         cls: 'row' + (s.now === e.id ? ' is-now' : ''), icon: s.now === e.id && s.playing ? '❚❚' : '▶', play: () => play(e.id),
