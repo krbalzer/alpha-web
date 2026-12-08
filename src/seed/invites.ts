@@ -64,6 +64,14 @@ export async function ensureInvites(p: Payload) {
       p.logger.info('invites: Eric Herrera edited and live')
     }
   }
+  // Eric's work history as a list. His edits went live a deploy before the list existed, so the block above no
+  // longer runs for him: swap his own sentence for the three employers, only while that sentence is still the history.
+  {
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: 'eric-herrera' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; background?: { org?: string | null }[] | null } | undefined
+    const bg = m?.background || []
+    if (m && bg.length === 1 && /^my experience includes/i.test(bg[0].org || ''))
+      await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { background: ['Deloitte', 'D4C Dental Brands', 'Pond and Company'].map((org) => ({ org, role: '', years: '' })) } as never })
+  }
   // IT (Dec 8): Eric Herrera, IT Manager, leads the team; Alexandra FitzPatrick and Juliet Rosales report to him
   for (const [slug, leader] of [['eric-herrera', true], ['alexandra-fitzpatrick', false]] as const) {
     const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; leader?: boolean | null } | undefined

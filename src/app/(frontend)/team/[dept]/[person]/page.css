@@ -323,6 +323,8 @@
 .pg-profile .arw_d:hover{background:var(--ink);color:var(--bone)}
 .pg-profile .dark .arw_d:hover{background:var(--paper);color:var(--ink)}
 .pg-profile .pr_intro{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(24px,3vw,48px)}
+/* no eyebrow on "what they own" (Dec 2026): the copy keeps its place in the right column */
+@media (min-width:981px){.pg-profile .pr_intro>div{grid-column:2}}
 .pg-profile .lead{font-family:var(--h3);font-weight:700;font-size:clamp(28px,2.9vw,46px);line-height:1.08;letter-spacing:-.018em;margin:0 0 clamp(24px,2.4vw,36px);max-width:20ch}
 .pg-profile .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.6vw,40px);max-width:none}
 .pg-profile .attrs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:clamp(28px,3vw,44px)}
