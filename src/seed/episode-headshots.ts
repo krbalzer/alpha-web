@@ -37,7 +37,7 @@ const same = (a: string, b: string) => {
   return xf === yf && xr.length > 0 && yr.length > 0 && lev(xr.join(' '), yr.join(' ')) <= 1
 }
 
-type Sp = { id: number; name: string; headshot?: number | { id: number } | null; teamMember?: unknown }
+type Sp = { id: number; name: string; headshot?: number | { id: number } | null; teamMember?: unknown; founder?: unknown }
 type Ep = { id: number; title: string; number?: number | null; slug?: string | null; speakers?: (number | { id: number })[] | null }
 type Hit = { file: DriveFile; show: string; n: number; name: string }
 
@@ -120,7 +120,7 @@ export async function seedEpisodeHeadshots(p: Payload) {
   for (const [spId, h] of best) {
     const sp = speakers.find((s) => s.id === spId)!
     // the Alpha team wears its team headshot; a photo already loaded by hand is kept. Only empty ones, or ones this sync set, change.
-    if (sp.teamMember) continue
+    if (sp.teamMember || sp.founder) continue
     if (sp.headshot && !ours.has(idOf(sp.headshot))) continue
     const have = done.get(h.file.id)
     if (have && idOf(sp.headshot) === have) continue

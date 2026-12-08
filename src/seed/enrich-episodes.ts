@@ -451,10 +451,34 @@ async function linkTeamSpeakers(p: Payload) {
   }
 }
 
+/**
+ * Speakers who are partner founders (e.g. Dr. Ed Williams on White Coat Entrepreneur): link them so the site shows the
+ * founder headshot and links to the founder page. Matches first + last name, ignoring "Dr.", middle initials, credentials
+ * after a comma and short forms (Ed/Edwin). Live, current founders only.
+ */
+const NICK: Record<string, string> = { ed: 'edwin', eddie: 'edwin', mike: 'michael', chris: 'christopher', liz: 'elizabeth', beth: 'elizabeth', kate: 'katherine', katie: 'katherine', jen: 'jennifer', jenn: 'jennifer', jim: 'james', bob: 'robert', rob: 'robert', bill: 'william', will: 'william', tom: 'thomas', dan: 'daniel', dave: 'david', steve: 'steven', stephen: 'steven', sam: 'samuel', alex: 'alexandra' }
+const personKey = (name: string) => {
+  const w = norm(name.replace(/,.*$/, '')).replace(/^(dr|doctor) /, '').split(' ').filter((x) => x.length > 1 && !['md', 'facs', 'do', 'rn', 'np', 'pa'].includes(x))
+  return w.length < 2 ? '' : `${NICK[w[0]] || w[0]} ${w[w.length - 1]}`
+}
+async function linkFounderSpeakers(p: Payload) {
+  const founders = ((await p.find({ collection: 'founders', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string; live?: boolean | null; status?: string | null }[])
+    .filter((f) => f.live !== false && f.status !== 'former')
+  const loose = (await p.find({ collection: 'speakers', limit: 5000, depth: 0, pagination: false, overrideAccess: true, where: { founder: { exists: false } } as never })).docs as unknown as { id: number; name: string }[]
+  for (const sp of loose) {
+    const k = personKey(sp.name)
+    const f = k ? founders.filter((x) => personKey(x.name) === k) : []
+    if (f.length !== 1) continue
+    await p.update({ collection: 'speakers', id: sp.id, overrideAccess: true, data: { founder: f[0].id } as never })
+    p.logger.info(`speakers: linked ${sp.name} to founder ${f[0].name}`)
+  }
+}
+
 /** Shared drive > Episode Guests: one headshot folder for all shows (name files jane-smith.jpg). */
 const GUESTS = '1x9_8TWfeh_Y-FtuYmXb9F1rPO5qBdI3J'
 export async function seedDriveFolders(p: Payload) {
   await linkTeamSpeakers(p)
+  await linkFounderSpeakers(p)
   // one-time: the first live run (Dec 4) failed every episode on a forced tool_choice; let those retry
   const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { or: [{ enrichNote: { like: 'tool_choice' } }, { enrichNote: { like: 'Transcript (source)' } }] } as never })
   for (const e of stuck.docs) await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { enrichedAt: null, enrichNote: null } as never })

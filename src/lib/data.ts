@@ -62,7 +62,7 @@ export const toEp = (e: Episode, faces?: Map<number, { name: string; img?: strin
   const raw = (e.speakers || []) as (Speaker | number)[]
   const speakers = faces
     ? raw.map((s) => faces.get(typeof s === 'object' ? s.id : s)).filter((x): x is { name: string; img?: string } => !!x).map((x) => ({ name: x.name, initials: initials(x.name), img: x.img || '' }))
-    : raw.filter((s): s is Speaker => typeof s === 'object').map((s) => ({ name: s.name, initials: initials(s.name), img: url(typeof s.teamMember === 'object' ? s.teamMember?.headshot : null, 'card') || url(s.headshot, 'card') || '' }))
+    : raw.filter((s): s is Speaker => typeof s === 'object').map((s) => ({ name: s.name, initials: initials(s.name), img: url(typeof s.teamMember === 'object' ? s.teamMember?.headshot : null, 'card') || url(typeof s.founder === 'object' ? s.founder?.headshot : null, 'card') || url(s.headshot, 'card') || '' }))
   return {
     id: String(e.id), slug: e.slug, href: show?.slug ? `/podcasts/${show.slug}/${e.slug}` : undefined, title: cleanTitle(e.title, e.number).title,
     show: show?.name || '', showShort: show?.short || show?.name || '',
