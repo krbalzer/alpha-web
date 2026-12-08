@@ -57,7 +57,6 @@ export default function ProfileView(props: any) {
 <p className="eyebrow">02 / Track record</p>
 <div className="rec2">
 <div>
-<h3 className="rec_h">Before Alpha</h3>
 <div className="ledger">{(v.p.before || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="led2"><span className="mono">{r.y}</span><b>{r.role}</b><span>{r.org}</span></div></React.Fragment>))}</div>
 </div>
 {v.hasWork ? (<><div>

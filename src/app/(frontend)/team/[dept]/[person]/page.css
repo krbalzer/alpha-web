@@ -337,6 +337,8 @@
 .pg-profile .led2 .mono{font-size:10px;color:var(--muted);grid-row:span 2;padding-top:3px}
 .pg-profile .led2 b{font-family:var(--h3);font-weight:700;font-size:16px}
 .pg-profile .led2 span:last-child{font-size:14px;color:#2E2C28}
+.pg-profile .led2:has(.mono:empty){grid-template-columns:minmax(0,1fr)}
+.pg-profile .led2 .mono:empty,.pg-profile .led2 span:not(.mono):empty{display:none}
 .pg-profile .pw{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .pg-profile .pw_c{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:14px;background:#E6E2D8;text-decoration:none;transition:background .3s}
 .pg-profile .pw_c:hover{opacity:1;background:#EDEAE2}

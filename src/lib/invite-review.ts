@@ -15,7 +15,7 @@ const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: '
 export const prose = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((x) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(x)] })) } })
 const plain = (rt: unknown) => { const out: string[] = []; const walk = (n: any) => { if (n?.type === 'paragraph') out.push((n.children || []).map((c: any) => c.text || '').join('')); (n?.children || []).forEach(walk) }; walk((rt as any)?.root); return out.filter(Boolean) }
 
-export type Draft = { bio: string[]; line: string; fit?: string; ask?: string; owns?: string[] }
+export type Draft = { bio: string[]; line: string; fit?: string; ask?: string; owns?: string[]; before?: { org: string; role?: string; years?: string }[] }
 
 /** Everything a profile needs, built only from what they wrote. */
 export async function draftBio(name: string, v: Record<string, string>): Promise<Draft | null> {
@@ -26,7 +26,8 @@ export async function draftBio(name: string, v: Record<string, string>): Promise
     line: { type: 'string', description: 'What they are to a partner, under 8 words, e.g. "Every partner\'s go-to designer."' },
     fit: { type: 'string', description: 'One sentence, under 14 words, on what they personally do for a new partner, e.g. "Designs the launch assets, from the first ad to the print menu."' },
     ask: { type: 'string', description: 'Ask me about: two to four words, lower case, what people should come to them for, e.g. "the 90-day plan".' },
-    owns: { type: 'array', minItems: 2, maxItems: 4, items: { type: 'string' }, description: 'What they own for a partner: 2 to 4 short items, under 6 words each, e.g. "Laptops and logins on day one".' } } } }
+    owns: { type: 'array', minItems: 2, maxItems: 4, items: { type: 'string' }, description: 'What they own for a partner: 2 to 4 short items, under 6 words each, e.g. "Laptops and logins on day one".' },
+    before: { type: 'array', maxItems: 6, description: 'Where they worked before Alpha, one entry per employer, most recent first, from their "Before Alpha" answer only. Company names exactly as they wrote them; role and years only if they gave them, otherwise leave them out.', items: { type: 'object', required: ['org'], properties: { org: { type: 'string' }, role: { type: 'string' }, years: { type: 'string' } } } } } } }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 1000, tools: [tool], tool_choice: { type: 'auto' },
@@ -39,7 +40,7 @@ export async function draftBio(name: string, v: Record<string, string>): Promise
   return j.content.find((c) => c.type === 'tool_use')?.input || null
 }
 
-type Team = { id: number; slug?: string | null; bio?: unknown; line?: string | null; fitLine?: string | null; askAbout?: string | null; ownsForYou?: { item?: string | null }[] | null; headshot?: unknown; yearbook?: Record<string, unknown> | null; live?: boolean | null; department?: unknown }
+type Team = { id: number; slug?: string | null; background?: unknown[] | null; bio?: unknown; line?: string | null; fitLine?: string | null; askAbout?: string | null; ownsForYou?: { item?: string | null }[] | null; headshot?: unknown; yearbook?: Record<string, unknown> | null; live?: boolean | null; department?: unknown }
 
 /** Their answers and the draft onto the hidden profile, only where the profile is still empty (hand edits always win). */
 export async function fillDraft(p: Payload, teamId: number, v: Record<string, any>, draft: Draft | null) {
@@ -55,7 +56,8 @@ export async function fillDraft(p: Payload, teamId: number, v: Record<string, an
     ...(draft?.fit && !team.fitLine ? { fitLine: draft.fit } : {}),
     ...(draft?.ask && !team.askAbout ? { askAbout: draft.ask } : {}),
     ...(draft?.owns?.length && !(team.ownsForYou || []).length ? { ownsForYou: draft.owns.map((item) => ({ item })) } : {}),
-    ...(v.before ? { background: [{ org: v.before, role: '', years: '' }] } : {}),
+    // employers as a list (never their sentence), only while the profile has none
+    ...(draft?.before?.length && !(team.background || []).length ? { background: draft.before.map((b) => ({ org: b.org, role: b.role || '', years: b.years || '' })) } : {}),
     yearbook: { ...yb, ...fill('quote', v.ybQuote), ...fill('year', v.classOf), ...fill('hometown', v.hometown), ...fill('coffee', v.coffee), ...fill('animal', v.animal), ...fill('hobbies', v.hobbies), ...(v.ybPhoto && !yb.photo ? { photo: v.ybPhoto } : {}) },
   } as never })
 }

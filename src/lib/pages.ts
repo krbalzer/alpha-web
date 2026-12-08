@@ -152,7 +152,8 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     const r = m.raw
     const [first, ...rest] = m.name.split(' ')
     const owns = (r.ownsForYou || []).map((o) => o.item || '').filter(Boolean)
-    const before = (r.background || []).map((b) => ({ y: b.years || '', role: b.role || '', org: b.org || '' }))
+    // a company with no role reads as the name itself
+    const before = (r.background || []).map((b) => ({ y: b.years || '', role: b.role || b.org || '', org: b.role ? b.org || '' : '' }))
     const quotes = praiseOf(r)
     return {
       linkedin: /^https?:\/\//.test((r.linkedin || '').trim()) ? r.linkedin!.trim() : (r.linkedin || '').trim() ? 'https://' + r.linkedin!.trim().replace(/^\/+/, '') : '',

@@ -56,6 +56,7 @@ export async function ensureInvites(p: Payload) {
         ]),
         // his own quote, without the "Beatles Quote" label he typed in front of it
         yearbook: { ...yb, quote: String(yb.quote || '').replace(/^\s*Beatles Quote\s*/i, '').replace(/^[“"]|[”"]$/g, '').trim() || yb.quote },
+        background: [{ org: 'Deloitte', role: '', years: '' }, { org: 'D4C Dental Brands', role: '', years: '' }, { org: 'Pond and Company', role: '', years: '' }],
         live: true,
       } as never })
       const inv = (await p.find({ collection: 'profile-invites', where: { name: { equals: 'Eric Herrera' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
