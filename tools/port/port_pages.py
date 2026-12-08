@@ -384,7 +384,10 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_mini.sm .fl_av{width:22px;height:22px;margin-left:-6px;border-width:1.5px;font-size:7px}
 .pg-profile .fl_mini.sm .fl_av:first-child{margin-left:0}
 .pg-profile .fl_mini.sm em{font:normal 10px var(--mono);color:var(--muted);margin-left:6px}
-.pg-profile .fl_rails{display:grid;border-bottom:1px solid var(--line)}
+.pg-profile .fl_rails{display:grid;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+/* each rail's start column keeps its divider running down to that rail's bottom line */
+.pg-profile .fl_rail{position:relative}
+.pg-profile .fl_rail::before{content:"";position:absolute;left:0;top:-2000px;bottom:0;width:1px;background:var(--line);pointer-events:none}
 .pg-profile .fl_rail{border-left:0;border-top:0;min-width:0}
 .pg-profile .fl_rail+.fl_rail{border-top:1px solid var(--line)}
 .pg-profile .fl_rail .fl_sh{grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 14px}
@@ -398,6 +401,7 @@ PROFILE_V2_CSS = '''
 .pg-profile .fl_sh .fl_k{grid-column:1/-1}
 .pg-profile .fl_rail .fl_sh .fl_k{grid-column:auto}
 .pg-profile .fl_rail{margin-left:0!important}
+.pg-profile .fl_rail::before{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pg-profile .fl_st,.pg-profile .fl_sb{transition:none}}
 /* where they fit, the building (Dec 2026): a dark panel on the cream section; practices on the roof, a floor per team, this person's line to the roof, tied to scroll (FitBuilding.tsx) */
@@ -437,6 +441,7 @@ PROFILE_V2_CSS = '''
 /* hero CTAs and side arrows (Dec 2026): LinkedIn + Ask {first}; previous/next sit on the hero's edges, centred */
 .pg-profile .ph_cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:clamp(28px,3vw,44px)}
 .pg-profile .btn.is-ink{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.pg-profile .btn.is-icon{width:34px;padding:0;justify-content:center}
 .pg-profile .btn.is-ink:hover{background:transparent;color:var(--ink)}
 .pg-profile .ph_arw{position:absolute;top:50%;z-index:4;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:1px solid var(--ink);background:rgba(211,207,197,.6);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pg-profile .ph_arw:hover{background:var(--ink);color:var(--bone)}
