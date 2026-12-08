@@ -1,0 +1,10 @@
+.pg-note{--bone:#DEDAD1;--paper:#E8E4DA;--ink:#0E0E0D;--muted:#5C5952;--line:rgba(14,14,13,.16);--mono:"Diatype Mono",ui-monospace,Menlo,monospace;--h3:"NHD","Helvetica Neue",Arial,sans-serif;background:var(--bone);color:var(--ink);min-height:100vh}
+.pg-note .nt_wrap{max-width:720px;margin:0 auto;padding:clamp(48px,7vw,110px) 16px clamp(80px,10vw,150px)}
+.pg-note .nt_back{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:clamp(20px,2.4vw,32px)}
+.pg-note .nt_back:hover{color:var(--ink)}
+.pg-note .nt_card{background:var(--paper);border:1px solid var(--line);padding:clamp(28px,5vw,64px);box-shadow:0 1px 0 rgba(14,14,13,.04),0 18px 40px -28px rgba(14,14,13,.35)}
+.pg-note .nt_eyebrow{margin:0 0 clamp(22px,2.6vw,34px);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pg-note .nt_p{margin:0 0 1.1em;font-size:clamp(17px,1.35vw,19px);line-height:1.6}
+.pg-note .nt_sign{margin:clamp(26px,3vw,40px) 0 0;font-family:var(--h3);font-weight:700;font-style:italic;font-size:clamp(22px,2vw,28px)}
+.pg-note .nt_cta{display:inline-block;margin-top:clamp(24px,3vw,36px);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:12px 18px}
+.pg-note .nt_cta:hover{background:var(--ink);color:var(--bone)}

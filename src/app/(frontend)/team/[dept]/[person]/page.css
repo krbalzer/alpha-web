@@ -508,3 +508,5 @@
 .pg-profile .own_q{margin:clamp(28px,3vw,40px) 0 0;padding-left:18px;border-left:2px solid var(--ink)}
 .pg-profile .own_q blockquote{margin:0;font-family:var(--h3);font-weight:700;font-style:italic;font-size:clamp(20px,1.7vw,24px);line-height:1.25;letter-spacing:-.01em}
 .pg-profile .own_q figcaption{margin-top:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pg-profile .note_lnk{display:inline-block;margin-top:clamp(22px,2.4vw,32px);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.pg-profile .note_lnk:hover{color:var(--ink)}

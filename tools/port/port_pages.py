@@ -314,6 +314,8 @@ PROFILE_V2_CSS = '''
 .pg-profile .ph_nav{margin-top:26px}
 .pg-profile .ph_txt{padding-bottom:44px}
 .pg-profile .say_av:empty{display:none}
+.pg-profile .note_lnk{display:inline-block;margin-top:clamp(22px,2.4vw,32px);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.pg-profile .note_lnk:hover{color:var(--ink)}
 .pg-profile .say_av{overflow:hidden}
 .pg-profile .say_av img{width:100%;height:100%;object-fit:cover}
 .pg-profile .own_q{margin:clamp(28px,3vw,40px) 0 0;padding-left:18px;border-left:2px solid var(--ink)}
@@ -405,7 +407,7 @@ def profile_markup(b):
     b = sub(r'<span class="ph ph_note">.*?</span>\s*', '', b)
     b = rep(b, '<sc-if value="{{ p.line }}">', '<sc-if value="{{ p.line }}">') if '{{ p.line }}</p>' not in b else b.replace('<p class="ph_line mono">{{ p.line }}</p>', '<sc-if value="{{ p.line }}"><p class="ph_line mono">{{ p.line }}</p></sc-if>')
     b = rep(b, '<h2 class="lead">{{ p.owns }}</h2>', '<sc-if value="{{ p.owns }}"><h2 class="lead">{{ p.owns }}</h2></sc-if>')
-    b = rep(b, '<div class="body cols"><sc-for list="{{ p.bio }}" as="b" hint-placeholder-count="2"><p>{{ b }}</p></sc-for></div>', '<x-rich class="body cols" html="{{ p.bioHtml }}"></x-rich><sc-if value="{{ p.own }}"><figure class="own_q"><blockquote>“{{ p.own }}”</blockquote><figcaption class="mono">In {{ p.first }}&#39;s words</figcaption></figure></sc-if>')
+    b = rep(b, '<div class="body cols"><sc-for list="{{ p.bio }}" as="b" hint-placeholder-count="2"><p>{{ b }}</p></sc-for></div>', '<x-rich class="body cols" html="{{ p.bioHtml }}"></x-rich><sc-if value="{{ p.own }}"><figure class="own_q"><blockquote>“{{ p.own }}”</blockquote><figcaption class="mono">In {{ p.first }}&#39;s words</figcaption></figure></sc-if><sc-if value="{{ p.noteHref }}"><a class="note_lnk mono" href="{{ p.noteHref }}">{{ p.noteT }} →</a></sc-if>')
     # what people say: the author's face when there is one
     b = rep(b, '<span class="say_av">{{ q.init }}</span>', '<span class="say_av"><sc-if value="{{ q.img }}"><img src="{{ q.img }}" alt="" loading="lazy"></sc-if>{{ q.init }}</span>')
     b = sub(r'(<div class="attrs">.*?</div>\s*<p class="attr_d">\{\{ attrLine \}\}</p>)', r'<sc-if value="{{ hasAttrs }}">\1</sc-if>', b)
