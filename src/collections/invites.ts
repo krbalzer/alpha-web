@@ -13,21 +13,26 @@ export const ProfileInvites: CollectionConfig = {
   slug: 'profile-invites',
   labels: { singular: 'Profile invite', plural: 'Profile invites' },
   access: { read: admin, create: admin, update: admin, delete: admin },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'title', 'status', 'submittedAt'], group: 'Team', description: 'Add a person, copy "Their link", send it in Slack. Their answers fill a hidden team profile; turn on "Live" on the profile to publish.' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'title', 'status', 'submittedAt'], group: 'Team', description: 'New Slack members get a card in #alpha-site; "Send profile link" makes the invite and DMs them. Or add one here and send "Their link" yourself. Answers fill a hidden team profile; turn on "Live" on the profile to publish.' },
   fields: [
     { type: 'row', fields: [{ name: 'name', type: 'text', required: true }, { name: 'title', type: 'text' }] },
     { type: 'row', fields: [
       { name: 'department', type: 'relationship', relationTo: 'departments' },
       { name: 'team', label: 'Their profile', type: 'relationship', relationTo: 'team', admin: { description: 'Made hidden when the invite is saved.' } },
     ] },
-    { name: 'token', type: 'text', index: true, unique: true, admin: { readOnly: true } },
+    { type: 'row', fields: [
+      { name: 'slackUser', label: 'Slack user ID', type: 'text', admin: { description: 'Set when they joined Slack; the link goes to them as a DM from the Alpha Site app.' } },
+      { name: 'token', type: 'text', index: true, unique: true, admin: { readOnly: true } },
+    ] },
     { name: 'link', label: 'Their link', type: 'text', virtual: true, admin: { readOnly: true, description: 'Send this to them in Slack. Anyone with it can fill in this profile.' },
       hooks: { afterRead: [({ siblingData }) => (siblingData?.token ? `${siteUrl()}/team/hello/${siblingData.token}` : '')] } },
     { type: 'row', fields: [
-      { name: 'status', type: 'select', defaultValue: 'sent', options: [{ label: 'Sent', value: 'sent' }, { label: 'Opened', value: 'opened' }, { label: 'Submitted', value: 'submitted' }, { label: 'Live', value: 'live' }] },
+      { name: 'status', type: 'select', defaultValue: 'new', options: [{ label: 'Not sent', value: 'new' }, { label: 'Sent', value: 'sent' }, { label: 'Opened', value: 'opened' }, { label: 'Submitted', value: 'submitted' }, { label: 'Live', value: 'live' }] },
+      { name: 'sentAt', type: 'date', admin: { readOnly: true } },
       { name: 'openedAt', type: 'date', admin: { readOnly: true } },
       { name: 'submittedAt', type: 'date', admin: { readOnly: true } },
-      { name: 'nudgedAt', type: 'date', admin: { readOnly: true, description: 'Last time Slack was told they have not finished.' } },
+      { name: 'nudgedAt', type: 'date', admin: { readOnly: true, description: 'Last reminder DM.' } },
+      { name: 'nudges', type: 'number', defaultValue: 0, admin: { readOnly: true } },
     ] },
     { type: 'collapsible', label: 'Their answers', fields: [
       { name: 'what', label: 'What they do for partners', type: 'textarea' },

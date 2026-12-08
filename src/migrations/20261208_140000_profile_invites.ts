@@ -3,7 +3,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 /** Profile invites: a personal link a new team member uses to fill in their own (hidden) team profile. */
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-  CREATE TYPE "public"."enum_profile_invites_status" AS ENUM('sent', 'opened', 'submitted', 'live');
+  CREATE TYPE "public"."enum_profile_invites_status" AS ENUM('new', 'sent', 'opened', 'submitted', 'live');
   CREATE TABLE "profile_invites" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"name" varchar NOT NULL,
@@ -11,10 +11,13 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"department_id" integer,
   	"team_id" integer,
   	"token" varchar,
-  	"status" "enum_profile_invites_status" DEFAULT 'sent',
+  	"slack_user" varchar,
+  	"status" "enum_profile_invites_status" DEFAULT 'new',
+  	"sent_at" timestamp(3) with time zone,
   	"opened_at" timestamp(3) with time zone,
   	"submitted_at" timestamp(3) with time zone,
   	"nudged_at" timestamp(3) with time zone,
+  	"nudges" numeric DEFAULT 0,
   	"what" varchar,
   	"before" varchar,
   	"ask_for" varchar,

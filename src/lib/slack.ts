@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
 /**
  * Posts to the Alpha Site Slack app's two incoming webhooks (Vercel env, Production only):
  *   SLACK_WEBHOOK_SITE    #alpha-site         new leads, the weekly report
@@ -19,6 +21,24 @@ export async function slack(channel: Channel, text: string, blocks?: Block[]): P
   } catch {
     return false
   }
+}
+
+/** A request really from Slack: signed with SLACK_SIGNING_SECRET, within five minutes. */
+export function slackSigned(req: Request, raw: string) {
+  const secret = process.env.SLACK_SIGNING_SECRET, ts = req.headers.get('x-slack-request-timestamp') || '', sig = req.headers.get('x-slack-signature') || ''
+  if (!secret || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false
+  const want = 'v0=' + createHmac('sha256', secret).update(`v0:${ts}:${raw}`).digest('hex')
+  return want.length === sig.length && timingSafeEqual(Buffer.from(want), Buffer.from(sig))
+}
+
+/** Slack Web API as the Alpha Site app's bot (SLACK_BOT_TOKEN: users:read, users:read.email, chat:write, im:write). */
+export async function slackApi<T = Record<string, unknown>>(method: string, body: Record<string, unknown>): Promise<(T & { ok: boolean; error?: string }) | null> {
+  const token = process.env.SLACK_BOT_TOKEN
+  if (!token) return null
+  try {
+    const r = await fetch(`https://slack.com/api/${method}`, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
+    return (await r.json()) as T & { ok: boolean; error?: string }
+  } catch { return null }
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
