@@ -20,7 +20,8 @@ export async function applyFounderExtras(p: Payload) {
     // milestonesWas: a founder's own corrected path replaces the interview timeline, only while that old line is still in it
     if (x.milestonesWas) {
       if (x.milestones && JSON.stringify(f.milestones || []).includes(x.milestonesWas)) {
-        await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })) } as never })
+        // her own path and record come together (Dr. Anne Stubbs, Dec 2026): the record and credentials she sent replace ours too
+        await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })), ...(x.record && { record: x.record }), ...(x.credentials && { credentials: x.credentials }) } as never })
         if (x.brandEstablished) { const b = (await p.find({ collection: 'brands', where: { slug: { equals: x.brandEstablished[0] } }, limit: 1, depth: 0 })).docs[0]; if (b) await p.update({ collection: 'brands', id: b.id, data: { established: x.brandEstablished[1] } as never }) }
         n++
       }
