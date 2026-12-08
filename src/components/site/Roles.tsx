@@ -1,7 +1,7 @@
 import type { Role } from '@/lib/roles'
 import './careers.css'
 
-const MARKED = new Set(['001', '002', '003', '005', '006', '007', '008', '009', '010', '012', '013', '014', '015', '016'])
+const MARKED = new Set(['001', '002', '003', '005', '006', '007', '008', '009', '010', '011', '012', '013', '014', '015', '016'])
 
 /** A partner's mark (mask, takes the text color), or its initials until the mark is added to careers.css. */
 export function Mark({ n, name }: { n: string; name: string }) {
