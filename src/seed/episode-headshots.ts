@@ -4,7 +4,8 @@
  *
  * Each file names an episode and a person. The person is matched to that episode's speakers (then to any speaker by name),
  * created if missing, and added to the episode. One headshot per person: the newest file of theirs, resized to 1200px
- * and saved as WebP (the PNG exports are ~1MB; the site's card size is made from this). A file is uploaded once
+ * and saved as WebP (the PNG exports are ~1MB). Never touches Alpha team members (they show their team headshot) or a
+ * headshot already loaded by hand: it fills empty ones and updates only ones it set itself. A file is uploaded once
  * (media named ep-headshot-<drive id>), so later deploys only pick up new or replaced files. Time-boxed per build;
  * anything left over carries to the next deploy. Unmatched files are listed in #alpha-site alerts.
  */
@@ -36,7 +37,7 @@ const same = (a: string, b: string) => {
   return xf === yf && xr.length > 0 && yr.length > 0 && lev(xr.join(' '), yr.join(' ')) <= 1
 }
 
-type Sp = { id: number; name: string; headshot?: number | { id: number } | null }
+type Sp = { id: number; name: string; headshot?: number | { id: number } | null; teamMember?: unknown }
 type Ep = { id: number; title: string; number?: number | null; slug?: string | null; speakers?: (number | { id: number })[] | null }
 type Hit = { file: DriveFile; show: string; n: number; name: string }
 
@@ -59,7 +60,23 @@ export async function seedEpisodeHeadshots(p: Payload) {
   const speakers = (await p.find({ collection: 'speakers', limit: 5000, depth: 0, pagination: false })).docs as unknown as Sp[]
   const done = new Map(((await p.find({ collection: 'media', where: { filename: { like: 'ep-headshot-' } }, limit: 5000, depth: 0, pagination: false })).docs as { id: number; filename?: string | null }[])
     .map((m) => [String(m.filename || '').replace(/^ep-headshot-/, '').replace(/\.webp$/, '').replace(/-\d+$/, ''), m.id]))
+  const ours = new Set(done.values())
+  let restored = 0
   const idOf = (x: unknown) => (typeof x === 'object' && x ? (x as { id: number }).id : (x as number))
+
+  // 0. undo the first run (Dec 8), which replaced headshots loaded before it: put back a team member's team headshot,
+  // or the speaker's earlier photo (import "speaker-…" or fill "…-headshot" files with their name as alt). No-op once restored.
+  for (const sp of speakers.filter((s) => s.headshot && ours.has(idOf(s.headshot)))) {
+    let prev: number | undefined
+    if (sp.teamMember) {
+      const t = (await p.findByID({ collection: 'team', id: idOf(sp.teamMember), depth: 0 }).catch(() => null)) as { headshot?: unknown } | null
+      prev = t?.headshot ? idOf(t.headshot) : undefined
+    } else {
+      const older = (await p.find({ collection: 'media', where: { alt: { equals: sp.name } }, sort: '-createdAt', limit: 20, depth: 0 })).docs as { id: number; filename?: string | null }[]
+      prev = older.find((m) => /^speaker-|-headshot\.[a-z]+$/i.test(String(m.filename || '')) && !String(m.filename).startsWith('ep-headshot-'))?.id
+    }
+    if (prev && prev !== idOf(sp.headshot)) { await p.update({ collection: 'speakers', id: sp.id, data: { headshot: prev } as never }); sp.headshot = prev; restored++ }
+  }
 
   // 1. people onto episodes
   const epCache = new Map<string, Ep | null>()
@@ -102,6 +119,9 @@ export async function seedEpisodeHeadshots(p: Payload) {
   let set = 0, left = 0, saved = 0
   for (const [spId, h] of best) {
     const sp = speakers.find((s) => s.id === spId)!
+    // the Alpha team wears its team headshot; a photo already loaded by hand is kept. Only empty ones, or ones this sync set, change.
+    if (sp.teamMember) continue
+    if (sp.headshot && !ours.has(idOf(sp.headshot))) continue
     const have = done.get(h.file.id)
     if (have && idOf(sp.headshot) === have) continue
     if (Date.now() - start > BUDGET_MS) { left++; continue }
@@ -112,13 +132,13 @@ export async function seedEpisodeHeadshots(p: Payload) {
         const data = await sharp(raw).rotate().resize({ width: 1200, height: 1200, fit: 'inside', withoutEnlargement: true }).webp({ quality: 84, alphaQuality: 90, effort: 5 }).toBuffer()
         saved += raw.length - data.length
         media = (await p.create({ collection: 'media', data: { alt: sp.name, kind: ['headshot'] } as never, file: { data, mimetype: 'image/webp', name: `ep-headshot-${h.file.id}.webp`, size: data.length } })).id as number
-        done.set(h.file.id, media)
+        done.set(h.file.id, media); ours.add(media)
       }
       await p.update({ collection: 'speakers', id: sp.id, data: { headshot: media } as never })
       sp.headshot = media; set++
     } catch (e) { odd.push(`${h.file.name}: ${(e as Error).message}`) }
   }
-  const msg = `headshots: ${hits.length} files, ${set} headshots set (${Math.round(saved / 1e6)}MB saved by WebP), ${linked} people added to episodes, ${created} new speakers, ${left} left for the next deploy`
+  const msg = `headshots: ${hits.length} files, ${set} headshots set (${Math.round(saved / 1e6)}MB saved by WebP), ${linked} people added to episodes, ${created} new speakers, ${restored} earlier photos put back, ${left} left for the next deploy`
   p.logger.info(msg)
-  if (set || linked || odd.length) await slack('alerts', [`:frame_with_picture: *Podcast headshots from Drive*`, msg, ...odd.slice(0, 25).map((x) => `• ${x}`), odd.length > 25 ? `…and ${odd.length - 25} more` : ''].filter(Boolean).join('\n')).catch(() => {})
+  if (set || linked || restored || odd.length) await slack('alerts', [`:frame_with_picture: *Podcast headshots from Drive*`, msg, ...odd.slice(0, 25).map((x) => `• ${x}`), odd.length > 25 ? `…and ${odd.length - 25} more` : ''].filter(Boolean).join('\n')).catch(() => {})
 }
