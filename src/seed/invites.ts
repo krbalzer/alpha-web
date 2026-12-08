@@ -42,6 +42,27 @@ export async function ensureInvites(p: Payload) {
   // profiles sent before the full draft existed: draft the rest and post the review card (once each)
   const { redraftSubmitted } = await import('@/lib/invite-review')
   await redraftSubmitted(p).catch((e) => console.warn('invites: redraft skipped', e))
+  // Eric Herrera (Dec 8): Kevin's edits to the drafted profile, then live. Only while the draft is untouched.
+  {
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: 'eric-herrera' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; line?: string | null; bio?: unknown; yearbook?: Record<string, unknown> | null; live?: boolean | null } | undefined
+    if (m && !m.live && JSON.stringify(m.bio || '').includes('Eric Herrera is IT Manager at Alpha Aesthetics Partners')) {
+      const { prose } = await import('@/lib/invite-review')
+      const yb = m.yearbook || {}
+      await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: {
+        line: 'Makes technology work for every practice.',
+        bio: prose([
+          'Eric Herrera leads IT for Alpha and every partner practice. He makes sure the technology works for the people using it, from moving teams onto new systems to building the infrastructure that makes their days easier.',
+          'Before Alpha, Eric worked at Deloitte, D4C Dental Brands, and Pond and Company. People come to him for anything tech-related, including EMR, M365, cybersecurity and AI, and he is always glad to be asked whether technology can help.',
+        ]),
+        // his own quote, without the "Beatles Quote" label he typed in front of it
+        yearbook: { ...yb, quote: String(yb.quote || '').replace(/^\s*Beatles Quote\s*/i, '').replace(/^[“"]|[”"]$/g, '').trim() || yb.quote },
+        live: true,
+      } as never })
+      const inv = (await p.find({ collection: 'profile-invites', where: { name: { equals: 'Eric Herrera' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+      if (inv) await p.update({ collection: 'profile-invites', id: inv.id, overrideAccess: true, data: { status: 'live' } as never })
+      p.logger.info('invites: Eric Herrera edited and live')
+    }
+  }
   // IT (Dec 8): Eric Herrera, IT Manager, leads the team; Alexandra FitzPatrick and Juliet Rosales report to him
   for (const [slug, leader] of [['eric-herrera', true], ['alexandra-fitzpatrick', false]] as const) {
     const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; leader?: boolean | null } | undefined
