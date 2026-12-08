@@ -59,7 +59,7 @@ export const ProfileInvites: CollectionConfig = {
       const p = req.payload
       const existing = (await p.find({ collection: 'team', where: { name: { equals: doc.name } }, limit: 1, depth: 0, overrideAccess: true, req })).docs[0]
       const slug = String(doc.name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-      const team = existing || await p.create({ collection: 'team', overrideAccess: true, req, data: { name: doc.name, title: doc.title || '', slug, department: typeof doc.department === 'object' ? doc.department?.id : doc.department, order: 99, live: false } as never })
+      const team = existing || await p.create({ collection: 'team', overrideAccess: true, req, data: { name: doc.name, title: doc.title || 'Title to come', // required on team; the hidden profile takes their own title when they submit slug, department: typeof doc.department === 'object' ? doc.department?.id : doc.department, order: 99, live: false } as never })
       await p.update({ collection: 'profile-invites', id: doc.id, overrideAccess: true, req, data: { team: team.id } as never })
       return { ...doc, team: team.id }
     }],

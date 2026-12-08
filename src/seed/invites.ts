@@ -29,8 +29,10 @@ export async function ensureInvites(p: Payload) {
   }
   for (const x of NEW) {
     if (have.has(x.name)) continue
-    await p.create({ collection: 'profile-invites', overrideAccess: true, data: { name: x.name, title: x.title, slackUser: x.slack, department: depts.find((d) => d.slug === x.dept)?.id } as never })
-    n++
+    try {
+      await p.create({ collection: 'profile-invites', overrideAccess: true, data: { name: x.name, title: x.title, slackUser: x.slack, department: depts.find((d) => d.slug === x.dept)?.id } as never })
+      n++
+    } catch (e) { console.warn(`invites: ${x.name} skipped`, e) } // one bad record never holds up the rest
   }
   if (n) p.logger.info(`invites: ${n} profile invites ready`)
   // A card in #alpha-site: "Send all N links" DMs each of them from the Alpha Site app. It comes back on each
