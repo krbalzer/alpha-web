@@ -944,6 +944,131 @@ const PRAISE: Record<string, { text: string; member?: string; founder?: string; 
     { member: 'Katie Gaffney', source: '#props, Mar 4 2026', text: 'I have you to thank for literally changing my LIFE' },
     { founder: 'amanda-holden-md', source: '#yass, Aug 23 2024', text: 'it was a dream night for our team, and our hearts are very full right now.' },
   ],
+  // Dec 8 2026: the rest of the team, from #props and #yass (Kevin: publish)
+  "Andrea Beck": [
+    { member: "Rebekah Brannon", source: "#props, Jun 25 2026", text: "Andrea Beck is an incredibly talented, funny, and collaborative servant leader. She gets right in the thick of it with us and leads from the front supporting each of us along the way." },
+    { member: "John Wheeler", source: "#props, Jul 20 2026", text: "Andrea, having you join us and lead our marketing function has been a game changer. THANK YOU for the care and the leadership you bring to our team -- and how much you've done to galvanize the team." },
+    { member: "Robyn Palazzolo", source: "#props, Nov 24 2026", text: "Your ability to embrace their creative energy, bring it all together, and roll up your sleeves right alongside them when needed is a special kind of leadership and heart." },
+  ],
+  "Jeff Peel": [
+    { member: "Lauren Larocca", source: "#props, Aug 18 2026", text: "So appreciate all you've done for Alpha since joining! Seriously, nothing gets past you!" },
+    { member: "Jill Myrick", source: "#props, Aug 18 2026", text: "Thank you for your leadership and taking Alpha to the next level and beyond. What a difference a year has made!" },
+    { member: "Kevin Balzer", source: "#props, Aug 18 2026", text: "Just 1 year? Feels like you have been here since the beginning. So grateful for your leadership!" },
+  ],
+  "Henry Neely": [
+    { member: "Andrew Goldfein", source: "#props, Mar 24 2026", text: "You always find the time to support your team and jump on any fires that pop up. Appreciate you." },
+    { member: "Katie Gaffney", source: "#props, Jun 3 2026", text: "Thank you for all that you do Henry! Appreciate you and everything you do for Alpha!" },
+    { member: "Kevin Balzer", source: "#props, Jun 2 2026", text: "So grateful for your thoughtfulness and leadership!!!" },
+  ],
+  "Karin Durham": [
+    { member: "Tyler Stewart", source: "#props, Sep 10 2026", text: "You are Alpha's steady hand, thank you for navigating some of the most difficult situations and conversations in this company day after day with foresight, empathy and wisdom." },
+    { member: "Jeff Peel", source: "#props, Sep 8 2026", text: "I always appreciate how you take the hardest people problems, protect the people in them, and come back with a thoughtful plan every time." },
+    { member: "Andrea Beck", source: "#props, Sep 5 2026", text: "I appreciate your wise counsel, your bright spirit, and your fun company!" },
+  ],
+  "Andrew Goldfein": [
+    { member: "Preston Chakara", source: "#props, Oct 26 2026", text: "Truly appreciate the way you lead this team by example and empower us to achieve our goals on a daily basis. You are an inspiration to myself and the rest of Alpha man!" },
+  ],
+  "Tyler Stewart": [
+    { member: "Jeff Peel", source: "#props, Nov 2 2026", text: "The energy, enthusiasm and connection you bring to partnership sets the tone across Alpha. You are a real one, partner." },
+    { member: "Katie Gaffney", source: "#props, Nov 3 2025", text: "Your kindness, thoughtfulness, and steady leadership make such an impact every day. Thank you for all you do to grow and care for our partners and team." },
+    { member: "Rachel Morin", source: "#props, Nov 2 2026", text: "Thank you so so much for all the positivity and energy you bring to everything you do!!" },
+  ],
+  "Eric Redd": [
+    { member: "Henry Neely", source: "#props, Aug 30 2026", text: "Thanks for everything you bring to Alpha, our team, and selfishly me. You're a fantastic employee but even better person!" },
+    { member: "Jeff Peel", source: "#props, Oct 11 2026", text: "Amazing partnership across IT and Finance. Thank you both for solving the hard/challenging/fun problems!" },
+  ],
+  "Jelicia Acevedo Alequin": [
+    { member: "Kristina Williams", source: "#props, Sep 2 2026", text: "Thank you for always being SO QUICK to reply to my requests. I can't begin to tell you how helpful that is when I'm in the thick of something!!" },
+  ],
+  "Bear Beltz": [
+    { member: "John Wheeler", source: "#props, Oct 10 2025", text: "You, sir, are a true gem! So absolutely blessed to have you on our team and the mystique — with the gravitas that you bring!" },
+    { member: "Lydia Williams", source: "#props, Oct 14 2026", text: "thank you for your kindness and always making me laugh." },
+  ],
+  "Morgan Coffey": [
+    { member: "Robyn Palazzolo", source: "#props, Oct 11 2026", text: "You are such a beautiful example of a strong, hardworking woman who leads with both kindness and grace!" },
+    { member: "Karlee Fleury", source: "#props, Oct 1 2026", text: "You are so kind, thoughtful and always full of joy." },
+    { member: "Rebekah Brannon", source: "#props, Oct 16 2026", text: "Thank you for your commitment to this team, and to our partners." },
+  ],
+  "Karlee Fleury": [
+    { member: "Matthew Feldman", source: "#props, Nov 18 2026", text: "Karlee Fleury is amazing to work with, thankful to have her on the team" },
+    { member: "Katie Gaffney", source: "#props, May 27 2026", text: "…one of the sweetest, nicest, hard-working people on the planet" },
+  ],
+  "Eric Dixit": [
+    { member: "Jeff Peel", source: "#props, Oct 9 2026", text: "Always appreciate your insights, partnership and willingness to roll up your sleeves." },
+    { member: "Tyler Stewart", source: "#props, Oct 27 2026", text: "You break the mold, appreciate the steadiness and expertise you bring to your role each and every day!" },
+    { member: "Kristina Williams", source: "#props, Oct 9 2026", text: "Thank you for being our behind the scenes army Swiss knife Eric! Lucky to have you on the team!" },
+  ],
+  "Jessica York": [
+    { member: "Jeff Peel", source: "#props, May 28 2026", text: "It was great to see the culture you have built centered around collaboration and team work, most notably with our Boston partners." },
+    { member: "John Wheeler", source: "#props, Jul 16 2026", text: "Thank you for your commitment to our partners and our team— can't believe you've only been here a bit over a year— you have left a HUGE mark in that time!!" },
+    { member: "Janelle Cordtz", source: "#props, Dec 7 2026", text: "Your relentless follow up was much appreciated" },
+  ],
+  "Rachel Morin": [
+    { member: "Janelle Cordtz", source: "#props, Nov 17 2026", text: "I talked to Chelsea today and the team had so many positive things to say about you. Thank you for all of the support and the care you take with our partners." },
+    { member: "Janelle Cordtz", source: "#props, Nov 19 2026", text: "I really appreciate the care, responsiveness, and teamwork that went into this week. Thank you for making the transition feel easy and for making sure our teams felt supported every step of the way!" },
+  ],
+  "Alexandra FitzPatrick": [
+    { member: "Janelle Cordtz", source: "#props, Nov 19 2026", text: "I really appreciate the care, responsiveness, and teamwork that went into this week. Thank you for making the transition feel easy and for making sure our teams felt supported every step of the way!" },
+    { member: "Janelle Cordtz", source: "#props, Nov 25 2026", text: "Alexandra FitzPatrick bringing that BDE (Big Decoda Energy)" },
+  ],
+  "Kristina Williams": [
+    { member: "Robyn Palazzolo", source: "#props, Dec 6 2026", text: "I’m so grateful for your leadership, support, and guidance. Thank you for giving me the space to live in my highly detailed, deeply itemized, process-loving world and allowing me to flourish in the fertile soil of project management!" },
+  ],
+  "Janelle Cordtz": [
+    { member: "Robyn Palazzolo", source: "#props, Dec 7 2026", text: "The way your team absolutely fawns over you speaks volumes about the leader you are and the culture you’ve continued to cultivate" },
+    { member: "Rebekah Brannon", source: "#props, Dec 7 2026", text: "Thank you for stepping in when they needed it and for all you do to support and elevate that team!! It is clear you have earned their respect and it is all well deserved!!" },
+  ],
+  "Katie Gaffney": [
+    { member: "Kristina Williams", source: "#props, Dec 2 2026", text: "Thank you thank you thank you to Katie Gaffney for her impeccable attention to detail and saving me (hopefully) some potential chaos!!!! Appreciate you!!" },
+    { member: "Sarah Kiser", source: "#props, Nov 20 2026", text: "Thank you for your hard work, dedication, long hours, and unlimited positivity in spite of the 37 hours per day you work!" },
+  ],
+  "Robyn Palazzolo": [
+    { member: "Rebekah Brannon", source: "#props, Nov 24 2026", text: "what would I do without you. I am grateful for you every day. Only thing that trumps my gratitude is my pride! Thank you for being my right bicep, my thinking cap, and my comedic relief just when I need it!" },
+    { member: "Kristina Williams", source: "#props, Oct 22 2026", text: "For always finding a way to handle partner stressors with humor, patience, and a positive attitude!" },
+  ],
+  "Sarah Kiser": [
+    { member: "Jeff Peel", source: "#props, Nov 9 2026", text: "I always appreciate how you support your teammates across all functions and lift everyone up. Beyond that you are also wicked sharp, quick to support and brilliant with the follow up game." },
+    { member: "Jill Myrick", source: "#props, Nov 13 2026", text: "Seriously, every single day I think of how grateful I am to get to work with you. You are beyond a rock star and we would be lost without you." },
+    { member: "Jamie Covey", source: "#props, Nov 30 2026", text: "You make MEC so much easier and what’s even more mind blowing is how seamless and effortless you make it look" },
+  ],
+  "Rebekah Brannon": [
+    { member: "Riley Haydock", source: "#props, Dec 1 2026", text: "You inspire me to be better every day and you CHAMPION what it means to be a part of alpha." },
+    { member: "Robyn Palazzolo", source: "#props, Dec 5 2026", text: "Thank you for continuously lifting us up, empowering us to be our best" },
+    { member: "Riley Haydock", source: "#props, Nov 19 2026", text: "You have a way with words and navigating difficult conversations." },
+  ],
+  "Riley Haydock": [
+    { member: "Andrea Beck", source: "#props, Nov 25 2026", text: "Way to hop back into leading monthly G&M calls with our partners!  There’s a lot of material to cover in those, and you’ve been steering those convos well." },
+    { member: "Janelle Cordtz", source: "#props, Dec 1 2026", text: "You have been killing it since you've been back and I am super appreciative on the quick, detailed communication." },
+  ],
+  "Lydia Williams": [
+    { member: "Riley Haydock", source: "#props, Dec 3 2026", text: "You are smart, kind, thoughtful, and always willing to give a helping hand." },
+    { member: "Kristina Williams", source: "#props, Dec 3 2026", text: "We couldn’t function as an Alpha unit without everything you do behind the scenes!" },
+    { member: "Eric Dixit", source: "#props, Dec 3 2026", text: "Thanks for always stepping up, running with whatever gets thrown your way, and being such an important part of our mighty FP&A team." },
+  ],
+  "Matthew Feldman": [
+    { member: "Riley Haydock", source: "#props, Dec 4 2026", text: "Thank you for getting our lists pulled to help our clinics get a push this holiday season!" },
+    { member: "Jessica York", source: "#props, Nov 20 2026", text: "Your attention to detail ensures our team is paid accurately and on time, and it is truly appreciated!" },
+  ],
+  "Michelle Ruffin": [
+    { member: "Jessica York", source: "#props, Nov 20 2026", text: "Your attention to detail ensures our team is paid accurately and on time, and it is truly appreciated!" },
+  ],
+  "Mitchell Outka": [
+    { member: "Andrea Beck", source: "#props, Nov 24 2026", text: "…thank you for the continued tremendous investment of time and effort into getting Decoda CRM to where it needs to be in order to confidently deploy this with our partners." },
+    { member: "Kristina Williams", source: "#yass, Nov 26 2024", text: "Loved listening to Mitchell Outka and John Wheeler talk about digital marketing strategies on The Great Friends Podcast!" },
+  ],
+  "Lauren Larocca": [
+    { member: "Rebekah Brannon", source: "#props, May 14 2026", text: "serious beast mode knocking out all the projects in queue - I want to be you when I grow up!" },
+    { member: "Andrea Beck", source: "#props, Nov 24 2026", text: "Alpha is so lucky to have such a talented bench of creators who are also so fun to work with." },
+  ],
+  "Julia Stiger": [
+    { member: "Rebekah Brannon", source: "#props, Nov 24 2026", text: "Thank you for tagging in after hours to help me get a project over the finish line! I appreciate you mucho mucho!" },
+    { member: "Andrea Beck", source: "#props, Nov 24 2026", text: "Alpha is so lucky to have such a talented bench of creators who are also so fun to work with." },
+  ],
+  "Kevin Balzer": [
+    { member: "Jill Myrick", source: "#props, Mar 2 2026", text: "It's mind-blowing the level of talent you possess and share with us all. I can't put it into words, but just know that we are so lucky to have you behind the scenes designing and delivering the beauty of Alpha in every way imaginable." },
+    { member: "Tyler Stewart", source: "#props, Sep 24 2026", text: "Kevin, the Alpha Access video was SO GOOD!!! Thank you for going above and beyond per usual to create something so true to Alpha and our mission." },
+    { member: "Jill Myrick", source: "#props, Mar 25 2026", text: "Your talents go so far beyond just creating a website, you bring the Alpha universe vision to life for everyone to see." },
+  ],
 }
 
 async function teamPraise(p: Payload) {
