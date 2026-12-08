@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { db } from './data'
 import { slack, slackApi } from './slack'
 export { offerSendAll } from './invite-card'
+import { draftBio, fillDraft, reviewCard } from './invite-review'
 
 /**
  * Team profile invites (src/collections/invites.ts): the personal link page, saving answers onto the hidden team
@@ -65,45 +66,10 @@ export async function submitInvite(token: string, form: FormData) {
     ...(draft ? { bioDraft: draft.bio.join('\n\n') } : {}), status: inv.status === 'live' ? 'live' : 'submitted', submittedAt: new Date().toISOString(),
   } as never })
   const team = inv.team && typeof inv.team === 'object' ? inv.team : null
-  if (team) {
-    const yb = team.yearbook || {}
-    const fill = (k: string, val: string) => (val && !(yb[k] as string)?.trim() ? { [k]: val } : {})
-    const bioEmpty = !JSON.stringify(team.bio || '').includes('"text":"')
-    await p.update({ collection: 'team', id: team.id, overrideAccess: true, data: {
-      ...(v.title ? { title: v.title } : {}),
-      ...(photo && !team.headshot ? { headshot: photo } : {}),
-      ...(draft && bioEmpty ? { bio: prose(draft.bio) } : {}),
-      ...(draft?.line && !team.line ? { line: draft.line } : {}),
-      ...(draft?.fit && !team.fitLine ? { fitLine: draft.fit } : {}),
-      ...(v.before ? { background: [{ org: v.before, role: '', years: '' }] } : {}),
-      yearbook: { ...yb, ...fill('quote', v.ybQuote), ...fill('year', v.classOf), ...fill('hometown', v.hometown), ...fill('coffee', v.coffee), ...fill('animal', v.animal), ...fill('hobbies', v.hobbies), ...(ybPhoto && !yb.photo ? { photo: ybPhoto } : {}) },
-    } as never })
-  }
-  await slack('site', `:wave: *${inv.name} filled in their profile.* It's hidden until you turn on "Live": <${site()}/admin/collections/team/${team?.id ?? ''}|their profile> · <${site()}/admin/collections/profile-invites/${inv.id}|their answers>${inv.department ? '' : '\nSet their department on the profile first.'}`)
+  if (team) await fillDraft(p, team.id, { ...v, photo, ybPhoto }, draft)
+  // the review card: every drafted field, with "Make it live" and "Edit in the CMS"
+  await reviewCard(p, inv.id)
   return { ok: true }
-}
-
-const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
-const prose = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((x) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(x)] })) } })
-
-/** A two-paragraph bio and a one-line hero statement, built only from what they wrote. */
-async function draftBio(name: string, v: Record<string, string>): Promise<{ bio: string[]; line: string; fit?: string } | null> {
-  const key = process.env.ANTHROPIC_API_KEY
-  if (!key || !(v.what || v.before || v.askFor)) return null
-  const tool = { name: 'profile', description: 'The profile copy.', input_schema: { type: 'object', required: ['bio', 'line'], properties: {
-    bio: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string' }, description: 'Third person, 2 to 4 sentences each. Only facts they gave.' },
-    line: { type: 'string', description: 'What they are to a partner, under 8 words, e.g. "Every partner\'s go-to designer."' },
-    fit: { type: 'string', description: 'One sentence, under 14 words, on what they personally do for a new partner, e.g. "Designs the launch assets, from the first ad to the print menu."' } } } }
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 800, tools: [tool], tool_choice: { type: 'auto' },
-      system: 'You write team profiles for Alpha Aesthetics Partners. Call the profile tool once, no text. Plain, specific, warm, confident; a sharp editor, not a marketer. No em or en dashes. No invented facts, no stock phrases ("passionate", "dedicated", "elevate", "journey"). Never quote them.',
-      messages: [{ role: 'user', content: `Name: ${name}\nTitle: ${v.title}\nWhat they do for partners: ${v.what}\nBefore Alpha: ${v.before}\nWhat people come to them for: ${v.askFor}` }] }),
-    signal: AbortSignal.timeout(40_000),
-  })
-  if (!r.ok) return null
-  const j = (await r.json()) as { content: { type: string; input?: { bio: string[]; line: string; fit?: string } }[] }
-  return j.content.find((c) => c.type === 'tool_use')?.input || null
 }
 
 /* ---------- Slack: joining, sending, nudging ---------- */
@@ -158,7 +124,13 @@ const done = (url: string, text: string) => reply(url, { replace_original: true,
 /** Buttons from the join card and the one-time "send all" card. */
 export async function inviteAction(action: string, value: string, url: string, by: string) {
   const p = await db()
-  if (action === 'invite_open') return
+  if (action.startsWith('invite_open')) return
+  if (action === 'invite_live') {
+    const v = JSON.parse(value || '{}') as { team: number; inv: number; n: string; href: string }
+    await p.update({ collection: 'team', id: v.team, overrideAccess: true, data: { live: true } as never })
+    await p.update({ collection: 'profile-invites', id: v.inv, overrideAccess: true, data: { status: 'live' } as never })
+    return void done(url, `:white_check_mark: *${esc(v.n)}* is live (<@${by}>): <${site()}${v.href}|their profile>`)
+  }
   if (action === 'invite_skip') { const v = JSON.parse(value || '{}'); return void done(url, `${esc(v.n || 'They')} won't get a team page profile (<@${by}>).`) }
   if (action === 'invite_send') {
     const v = JSON.parse(value || '{}') as { u: string; n: string; t: string }

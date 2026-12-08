@@ -39,4 +39,12 @@ export async function ensureInvites(p: Payload) {
   // deploy while any of these invites is still unsent, so a missed or failed card is never the end of it.
   const { offerSendAll } = await import('@/lib/invite-card')
   await offerSendAll(p, NEW.map((x) => x.name))
+  // profiles sent before the full draft existed: draft the rest and post the review card (once each)
+  const { redraftSubmitted } = await import('@/lib/invite-review')
+  await redraftSubmitted(p).catch((e) => console.warn('invites: redraft skipped', e))
+  // IT (Dec 8): Eric Herrera, IT Manager, leads the team; Alexandra FitzPatrick and Juliet Rosales report to him
+  for (const [slug, leader] of [['eric-herrera', true], ['alexandra-fitzpatrick', false]] as const) {
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; leader?: boolean | null } | undefined
+    if (m && !!m.leader !== leader) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { leader, ...(leader ? { order: 1 } : {}) } as never })
+  }
 }

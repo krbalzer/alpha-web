@@ -27,7 +27,7 @@ export const FIT: { h: string; steps: FitStep[]; rails: FitLane[]; leads: Record
     { d: 'leadership', from: '02', role: 'Leadership', act: 'Sets the direction every step runs on, from the first conversation.' },
   ],
   // the face each lane leads with (team slugs); a department without one falls back to its first member
-  leads: { 'new-partnerships': 'andrew-goldfein', integrations: 'kristina-williams', marketing: 'andrea-beck-2', finance: 'henry-neely', hr: 'karen-durham', operations: 'jeff-peel', it: 'alexandra-fitzpatrick', leadership: 'john-wheeler' },
+  leads: { 'new-partnerships': 'andrew-goldfein', integrations: 'kristina-williams', marketing: 'andrea-beck-2', finance: 'henry-neely', hr: 'karen-durham', operations: 'jeff-peel', it: 'eric-herrera', leadership: 'john-wheeler' },
   skip: ['sticky'],
   // the C-suite sits together on Leadership (stage rail and building floor), not on their department floors
   exec: ['john-wheeler', 'jeff-peel', 'henry-neely', 'karen-durham'],
