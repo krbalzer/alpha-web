@@ -16,6 +16,8 @@ export const PATHS = {
   marketing: 'Marketing that books: marketing that turns into booked appointments: social, paid ads, content, SEO, email and text, launches, reviews, and turning attention into consults.',
 } as const
 export type PathKey = keyof typeof PATHS
+/** Shows that never appear under a starter path: Dear Tiffany is human stories, not practice playbooks. */
+export const NO_PATH_SHOWS = ['dear-tiffany']
 
 const TOPICS: Record<string, string> = {
   Leadership: 'running and growing a team: hiring, managing, accountability, decisions',
@@ -96,7 +98,7 @@ ${Object.entries(PATHS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}`
   return out
 }
 
-type Ep = { id: number; title: string; show?: { name?: string } | number | null; transcriptRaw?: string | null; tags?: ({ name?: string } | number)[] | null; audience?: string[] | null; paths?: string[] | null }
+type Ep = { id: number; title: string; show?: { name?: string; slug?: string } | number | null; transcriptRaw?: string | null; tags?: ({ name?: string } | number)[] | null; audience?: string[] | null; paths?: string[] | null }
 
 /** A few episodes per call (about four minutes of work), newest first. */
 export async function retagNext(p: Payload): Promise<{ done: boolean; tagged: number; left: number; failed?: string[] }> {
@@ -114,7 +116,8 @@ export async function retagNext(p: Payload): Promise<{ done: boolean; tagged: nu
       const t = await classify(typeof ep.show === 'object' && ep.show ? ep.show.name || '' : '', ep.title, compact(ep.transcriptRaw || ''))
       const before = { topics: (ep.tags || []).map((x) => (typeof x === 'object' ? x.name : x)), audience: ep.audience || [], paths: ep.paths || [] }
       await p.update({ collection: 'episodes', id: ep.id, overrideAccess: true, data: {
-        tags: t.topics.map(tagId).filter(Boolean), audience: t.audience.filter((a) => a in AUDIENCE), paths: t.paths.filter((x) => x in PATHS),
+        tags: t.topics.map(tagId).filter(Boolean), audience: t.audience.filter((a) => a in AUDIENCE),
+        paths: typeof ep.show === 'object' && ep.show?.slug && NO_PATH_SHOWS.includes(ep.show.slug) ? [] : t.paths.filter((x) => x in PATHS),
         tagsBefore: before, retaggedAt: new Date().toISOString(),
       } as never })
       tagged++

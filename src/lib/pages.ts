@@ -511,6 +511,7 @@ const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; he
 
 const AUD: Record<string, string> = { owners: 'Practice owners', directors: 'Directors', providers: 'Providers', 'front-desk': 'Front desk', marketers: 'Marketers', patients: 'Patients' }
 const TOPIC_ORDER = ['Leadership', 'Clinical', 'Cosmetic surgery', 'Culture', 'Financials', 'Growth', 'KPIs', 'Marketing', 'Private equity', 'Public speaking', 'Sales', 'Technology', 'Entertainment']
+import { NO_PATH_SHOWS } from '@/seed/retag-episodes'
 /** Starter paths: each episode's own path tags, set from its transcript (src/seed/retag-episodes.ts). Until an episode is
  *  audited it falls back to the old rule (`was`): audience and topic combinations from the Webflow tags. */
 const PATHS: { t: string; key: string; was: { topics?: string[]; aud?: string[] } }[] = [
@@ -519,8 +520,8 @@ const PATHS: { t: string; key: string; was: { topics?: string[]; aud?: string[] 
   { t: 'Thinking about partnering', key: 'partnering', was: { topics: ['Private equity'] } },
   { t: 'Marketing that books', key: 'marketing', was: { topics: ['Marketing', 'Sales'] } },
 ]
-const pathsOf = (e: { paths?: string[] | null; retaggedAt?: string | null }, topics: string[], aud: string[]) => e.retaggedAt
-  ? (e.paths || [])
+const pathsOf = (e: { paths?: string[] | null; retaggedAt?: string | null }, show: string, topics: string[], aud: string[]) => NO_PATH_SHOWS.includes(show) ? []
+  : e.retaggedAt ? (e.paths || [])
   : PATHS.filter((p) => (!p.was.aud || p.was.aud.some((a) => aud.includes(a))) && (!p.was.topics || p.was.topics.some((t) => topics.includes(t)))).map((p) => p.key)
 
 export const getPodcasts = cache(async () => {
@@ -535,7 +536,7 @@ export const getPodcasts = cache(async () => {
     const sh = e.show as Show
     const ct = cleanTitle(e.title, e.number)
     const topics = (e.tags || []).map((t) => (typeof t === 'object' ? t.name : '')).filter(Boolean), aud = (e.audience || []).map((a) => AUD[a]).filter(Boolean)
-    return { id: i, show: sh.slug, n: ct.n, title: ct.title, topics, aud, paths: pathsOf(e, topics, aud),
+    return { id: i, show: sh.slug, n: ct.n, title: ct.title, topics, aud, paths: pathsOf(e, sh.slug, topics, aud),
       spk: ids(e.speakers).filter((x) => SP.has(x)).map(String),
       date: iso(e.published), len: lenOf(e.duration), sec: e.duration || 0, href: `/podcasts/${sh.slug}/${e.slug}`, ep: toEp(e, SP, shows.find((x) => x.slug === sh.slug)?.art) }
   }).map((x) => Object.assign(x, { label: (x.n ? `EP ${x.n} / ` : '') + x.title }))
