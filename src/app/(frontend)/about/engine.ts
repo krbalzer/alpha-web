@@ -4,6 +4,15 @@ import { DCLogic } from '@/lib/dc'
 
 export class AboutEngine extends DCLogic {
   
+  send(kind, answers, ids, done) {
+    const v = {}; ids.forEach((id) => { const el = document.getElementById(id); v[id] = el ? el.value.trim() : ''; });
+    const email = v['f-email'] || v['o-e'];
+    if (!email || !/.+@.+\..+/.test(email)) { this.setState({ err: 'Add an email so we can reply.' }); return; }
+    this.setState({ busy: true, err: '' });
+    fetch('/talk/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, answers, fields: v, page: location.pathname }) })
+      .then((r) => { if (!r.ok) throw new Error(); this.setState({ busy: false }); done(); })
+      .catch(() => this.setState({ busy: false, err: 'That did not send. Please try again.' }));
+  }
   renderVals() {
     const s = this.state || {}, set = (o) => this.setState(o), wi = s.w || 0;
     const W = [
@@ -17,7 +26,16 @@ export class AboutEngine extends DCLogic {
       ['2025', [['Jan 7', 'InBloom Health + MediSpa joins'], ['Jan 28', 'Flawless Medspa & Wellness joins'], ['Mar 18', 'Mint & Needle joins'], ['Jul 15', 'New Esthetics Center clinic in Fair Oaks, CA'], ['Dec 17', 'Privé Med Spa joins']]],
       ['2026', [['May 19', 'Expands in California and enters Colorado']]]
     ].reverse();
+    const Q = this.props.Q || [], qs = s.q ?? 0, ans = s.ans || {}, isDone = qs > Q.length, isContact = qs === Q.length, qq = Q[Math.min(qs, Q.length - 1)] || { key: '', title: '', hint: '' };
+    const answered = isContact || !!String(ans[qq.key] || '').trim();
     return {
+      since: ((this.props.net && this.props.net.count) || 'Every') + ' practices have partnered with Alpha since 2023, and every partnership was announced.',
+      notDone: !isDone, isDone, isChoice: !isContact && !isDone && !qq.text, isText: !isContact && !isDone && !!qq.text, isContact,
+      q: { title: qq.title, hint: qq.hint, label: qq.label || '', ph: qq.ph || '', val: ans[qq.key] || '', type: (ev) => set({ ans: Object.assign({}, ans, { [qq.key]: ev.target.value }) }), opts: (qq.opts || []).map((o) => ({ label: o, on: ans[qq.key] === o ? 'true' : 'false', cls: ans[qq.key] === o ? 'opt is-on' : 'opt', pick: () => set({ ans: Object.assign({}, ans, { [qq.key]: o }) }) })) },
+      qBars: Array.from({ length: Q.length + 1 }, (_, i) => i).map((i) => ({ cls: i <= qs ? 'is-on' : '' })), qLabel: isContact ? 'Contact' : 'Your practice', qCount: String(Math.min(qs + 1, Q.length + 1)).padStart(2, '0') + ' / ' + String(Q.length + 1).padStart(2, '0'),
+      backVis: qs > 0 ? 'visible' : 'hidden', qBack: () => set({ q: Math.max(0, qs - 1) }),
+      qNext: () => { if (!answered) return; if (isContact) return this.send('partner', ans, ['f-name', 'f-practice', 'f-email', 'f-phone'], () => set({ q: qs + 1 })); set({ q: qs + 1 }); }, nextDisabled: !answered || !!s.busy, nextOpacity: answered ? 1 : 0.4,
+      nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'You’ll hear from Tyler within a day to set up a call.', qReset: () => set({ q: 0, ans: {} }),
       who: W.map((w, i) => ({ t: w.t, s: w.s, cls: 'wtab' + (i === wi ? ' is-on' : ''), go: () => set({ w: i }) })),
       cur: Object.assign({}, W[wi], { pts: W[wi].pts.map((t, i) => ({ n: '0' + (i + 1), t })) }),
       years: Y.map((y) => ({ y: y[0], items: y[1].slice().reverse().map((i) => {

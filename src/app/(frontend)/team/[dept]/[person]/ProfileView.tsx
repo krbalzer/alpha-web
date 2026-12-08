@@ -28,7 +28,7 @@ export default function ProfileView(props: any) {
 <i className="ph_shadow" aria-hidden="true"></i>
 </div>
 <div className={v.txtCls} style={{"--dx": `${v.dx}px`} as React.CSSProperties}>
-<span className="pill ink">{v.deptName}</span>
+<a className="pill ink" href={v.deptHref} style={{"textDecoration": "none"} as React.CSSProperties}>{v.deptName}</a>
 <h1 className="ph_name">{v.p.first} {v.p.last}</h1>
 <p className="ph_title mono">{v.p.title}</p>
 {v.p.line ? (<><p className="ph_line mono">{v.p.line}</p></>) : null}

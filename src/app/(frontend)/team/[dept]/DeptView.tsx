@@ -145,7 +145,6 @@ export default function DeptView(props: any) {
 <div>
 <h2 className="display h2">Is your practice<br />qualified?</h2>
 <p className="lede">Five questions about your practice. If it&#39;s a fit, we set up a real conversation, with people who have already made this decision.</p>
-<p className="ph" style={{"color": "#9B978E", "marginTop": "28px"} as React.CSSProperties}>Routes to GHL / alphacrm.io<br />Thresholds below are placeholders</p>
 </div>
 <div className="form">
 {v.notDone ? (<>

@@ -66,7 +66,6 @@ export function Network({ count, depts, h1, lede, foot }: { count: number; depts
   const zoom = ease((p - 6) / 16)
   const sFar = phone ? 2.3 : 3.3
   const vw = { ox: vw0.ox + (phone ? 0 : -100) * zoom, oy: vw0.oy + (phone ? 60 : 30) * zoom, s: vw0.s + (sFar - vw0.s) * zoom }
-  const cam = camera(ang, 1.08, vw)
 
   const L = lots(count)
   const rise = (k: number) => ease((p - 9 - k * (10 / Math.max(count, 1))) / 3.5)
@@ -76,6 +75,13 @@ export function Network({ count, depts, h1, lede, foot }: { count: number; depts
 
   // back office: one floor per department under the whole network
   const H = 4, top = -0.6
+  // desktop: keep the whole stack centred in the frame as it grows (it used to sink to the bottom as the floors came in)
+  if (!phone) {
+    const c0 = camera(ang, 1.08, vw), zTop = Math.max(4.2, ...L.map((b) => b.h)), zBot = (top - nd * H) * slabOn
+    const ys = ([[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]] as [number, number][]).flatMap(([a, b]) => [c0.P([a, b, zTop])[1], c0.P([a, b, zBot])[1]])
+    vw.oy += (350 - (Math.min(...ys) + Math.max(...ys)) / 2) * zoom
+  }
+  const cam = camera(ang, 1.08, vw)
   const extra: Face[] = []
   const box = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, cls: string, key: string, dz = 0) => {
     const c: [number, number][] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]

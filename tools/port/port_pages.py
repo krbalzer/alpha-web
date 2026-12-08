@@ -100,12 +100,13 @@ def qualifier_engine(e):
     e = sub(r"qNext: \(\) => \{ if \(answered\) set\(\{ q: qs \+ 1 \}\); \},",
             "qNext: () => { if (!answered) return; if (isContact) return this.send('partner', ans, ['f-name', 'f-practice', 'f-email', 'f-phone'], () => set({ q: qs + 1 })); set({ q: qs + 1 }); },", e)
     e = sub(r"nextDisabled: !answered,", "nextDisabled: !answered || !!s.busy,", e)
-    e = sub(r"nextLabel: isContact \? 'Submit' : 'Next',", "nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'A real person replies within [one business day].',", e)
+    e = sub(r"nextLabel: isContact \? 'Submit' : 'Next',", "nextLabel: isContact ? (s.busy ? 'Sending…' : 'Submit') : 'Next', contactHint: s.err || 'You’ll hear from Tyler within a day to set up a call.',", e)
     e = e.replace('  renderVals() {', SEND + '  renderVals() {', 1) if 'send(kind' not in e else e
     return qualifier_v2_engine(e)
 
 
 def qualifier_markup(b):
+    b = b.replace('<p class="ph" style="color: #9B978E; margin-top: 28px">Routes to GHL / alphacrm.io<br>Thresholds below are placeholders</p>', '')  # internal note, never public
     return b.replace('<p class="form_hint">A real person replies within [one business day].</p>', '<p class="form_hint">{{ contactHint }}</p>')
 
 
@@ -443,6 +444,8 @@ PROFILE_V2_CSS = '''
 .pg-profile .btn.is-ink{background:var(--ink);color:var(--bone);border-color:var(--ink)}
 .pg-profile .btn.is-icon{width:34px;padding:0;justify-content:center}
 .pg-profile .ph_txt .pill{text-transform:uppercase;letter-spacing:.06em}
+.pg-profile a.pill{transition:background .2s,color .2s}
+.pg-profile a.pill:hover{opacity:1;background:var(--ink);color:var(--bone)!important}
 .pg-profile .btn.is-ink:hover{background:transparent;color:var(--ink)}
 .pg-profile .ph_arw{position:absolute;top:50%;z-index:4;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:1px solid var(--ink);background:rgba(211,207,197,.6);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pg-profile .ph_arw:hover{background:var(--ink);color:var(--bone)}
@@ -2056,13 +2059,24 @@ export default function {name}View(props: any) {{
 }}
 """
     open(d + name + 'View.tsx', 'w').write(view)
-    open(d + 'page.css', 'w').write(scss)
+    if name not in CSS_BY_HAND:
+        open(d + 'page.css', 'w').write(scss)
     open(d + 'engine.ts', 'w').write(eng)
     return dict(name=name, dir=d, closer=closer, nav=has_nav, view=len(view), css=len(scss), engine=len(eng))
 
 
+# Pages whose live files are edited directly and have drifted from their board: the porter leaves them alone.
+# About: view, engine and CSS edited by hand since Dec 2026 (re-sync before porting it again). Pass --force to port anyway.
+BY_HAND = {'About'}
+# Pages whose page.css is kept by hand (the generated CSS has drifted); the view and engine still come from the porter.
+CSS_BY_HAND = {'Profile', 'Founder'}
+
 if __name__ == '__main__':
-    names = sys.argv[1:] or list(PAGES)
+    force = '--force' in sys.argv
+    names = [a for a in sys.argv[1:] if a != '--force'] or list(PAGES)
     for n in names:
+        if n in BY_HAND and not force:
+            print(f"{n:10} skipped: edited by hand (see BY_HAND); --force to port it anyway")
+            continue
         r = port(n)
         print(f"{n:10} closer={r['closer']!s:5} nav={r['nav']!s:5} view={r['view']:>6} css={r['css']:>6} engine={r['engine']:>6}")

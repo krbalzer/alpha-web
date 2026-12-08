@@ -27,20 +27,16 @@ export default function AboutView(props: any) {
 </div>
 </section>
 
-<section className="sec">
-<div className="wrap">
-<div className="split_head"><div><p className="eyebrow">Since 2023</p><h2 className="display h2">Our partners, in the<br />order they joined</h2></div><p className="body" style={{"margin": "0", "maxWidth": "24rem"} as React.CSSProperties}>Each one links to its press release.</p></div>
-{(v.years || []).map((y: any, y_i: number) => (<React.Fragment key={y_i}>
-<div className="yr"><span className="yr_y">{y.y}</span><ol className="yr_l">{(y.items || []).map((i: any, i_i: number) => (<React.Fragment key={i_i}><li>{i.href ? (<a className="yr_r" href={i.href}><span className="mono">{i.d}</span><b>{i.t}</b><span className="yr_go">Release →</span></a>) : (<div className="yr_r"><span className="mono">{i.d}</span><b>{i.t}</b><span></span></div>)}</li></React.Fragment>))}</ol></div>
-</React.Fragment>))}
-</div>
+{/* ============ SINCE 2023: one line; the full record lives on the Newswire ============ */}
+<section className="ab_since">
+<div className="wrap ab_since_in"><p className="eyebrow">Since 2023</p><p className="ab_since_t">{v.since}</p><a className="btn" href="/news">Every announcement <span aria-hidden="true">→</span></a></div>
 </section>
 
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
 <div className="backer">
 <div><p className="eyebrow">Who&#39;s backing us</p><h2 className="display h2">Thurston Group</h2><p className="body" style={{"marginTop": "18px"} as React.CSSProperties}>We&#39;re private equity backed, not a private equity company. Thurston has built healthcare groups before us, in orthodontics, endodontics, orthopaedics and more.</p></div>
-<div><span className="k">Thurston healthcare platforms</span><div className="backer_logos"><span>Smile Doctors</span><span>US Endo Partners</span><span>Options Medical Weight Loss</span><span>Arc Health</span><span>US Orthopaedic Partners</span></div><p className="ph" style={{"color": "#5C5952", "marginTop": "18px"} as React.CSSProperties}>Swap for logos with permission</p></div>
+<div><span className="k">Thurston healthcare platforms</span><div className="backer_logos"><span>Smile Doctors</span><span>US Endo Partners</span><span>Options Medical Weight Loss</span><span>Arc Health</span><span>US Orthopaedic Partners</span></div></div>
 </div>
 </div>
 </section>
@@ -53,9 +49,44 @@ export default function AboutView(props: any) {
 </section>
 
 <section id="qualify" className="qual dark">
-<div className="wrap qual_grid" style={{"alignItems": "end"} as React.CSSProperties}>
-<div><h2 className="display h2">Make the next era<br />your best one</h2></div>
-<div><p className="lede" style={{"margin": "0 0 22px"} as React.CSSProperties}>Five questions about your practice. If it&#39;s a fit, we&#39;ll set up a call with people who&#39;ve made this decision themselves.</p><a className="btn" href="/talk" style={{"color": "#E8E4DA"} as React.CSSProperties}>Is your practice qualified?</a></div>
+<div className="wrap qual_grid">
+<div><h2 className="display h2">Make the next era<br />your best one</h2><p className="lede" style={{"margin": "22px 0 0"} as React.CSSProperties}>A few questions about your practice. If it&#39;s a fit, we&#39;ll set up a call with people who&#39;ve made this decision themselves.</p></div>
+<div className="form">
+{v.notDone ? (<>
+<div className="form_top"><span>{v.qLabel}</span><span>{v.qCount}</span></div>
+<div className="form_prog">{(v.qBars || []).map((b: any, b_i: number) => (<React.Fragment key={b_i}><i className={b.cls}></i></React.Fragment>))}</div>
+{v.isChoice ? (<>
+<h3 className="form_q">{v.q.title}</h3>
+<p className="form_hint">{v.q.hint}</p>
+<div className="opts" role="radiogroup" aria-label={v.q.title}>
+{(v.q.opts || []).map((o: any, o_i: number) => (<React.Fragment key={o_i}><button className={o.cls} role="radio" aria-checked={o.on} onClick={o.pick}><span>{o.label}</span><span className="opt_dot"></span></button></React.Fragment>))}
+</div>
+</>) : null}
+{v.isText ? (<><h3 className="form_q">{v.q.title}</h3><p className="form_hint">{v.q.hint}</p><div className="fields"><div className="field" style={{"gridColumn": "1 / -1"} as React.CSSProperties}><label htmlFor="f-where">{v.q.label}</label><input id="f-where" type="text" autoComplete="address-level2" placeholder={v.q.ph} value={v.q.val} onChange={v.q.type} onKeyDown={(ev: any) => { if (ev.key === 'Enter') v.qNext() }} /></div></div></>) : null}
+{v.isContact ? (<>
+<h3 className="form_q">Where should we reach you?</h3>
+<p className="form_hint">{v.contactHint}</p>
+<div className="fields">
+<div className="field"><label htmlFor="f-name">Name</label><input id="f-name" type="text" autoComplete="name" /></div>
+<div className="field"><label htmlFor="f-practice">Practice</label><input id="f-practice" type="text" autoComplete="organization" /></div>
+<div className="field"><label htmlFor="f-email">Email</label><input id="f-email" type="email" autoComplete="email" /></div>
+<div className="field"><label htmlFor="f-phone">Phone</label><input id="f-phone" type="tel" autoComplete="tel" /></div>
+</div>
+</>) : null}
+<div className="form_nav">
+<button className="ulink" style={{"background": "none", "borderTop": "0", "borderLeft": "0", "borderRight": "0", "cursor": "pointer", "visibility": `${v.backVis}`} as React.CSSProperties} onClick={v.qBack}>Back</button>
+<button className="btn btn-fill" onClick={v.qNext} disabled={v.nextDisabled} style={{"opacity": `${v.nextOpacity}`} as React.CSSProperties}>{v.nextLabel}</button>
+</div>
+</>) : null}
+{v.isDone ? (<>
+<div style={{"margin": "auto 0"} as React.CSSProperties}>
+<p className="eyebrow" style={{"color": "#C9A26B"} as React.CSSProperties}>Received</p>
+<h3 className="form_q" style={{"fontSize": "40px"} as React.CSSProperties}>Thanks. We&#39;ll be in touch.</h3>
+<p className="form_hint" style={{"maxWidth": "440px"} as React.CSSProperties}>New Partnerships will reach out. Until then, meet the people you would work with.</p>
+<button className="ulink" style={{"background": "none", "borderTop": "0", "borderLeft": "0", "borderRight": "0", "cursor": "pointer"} as React.CSSProperties} onClick={v.qReset}>Start over</button>
+</div>
+</>) : null}
+</div>
 </div>
 </section>
 
