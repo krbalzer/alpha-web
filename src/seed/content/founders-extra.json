@@ -75,5 +75,58 @@
       { "year": "", "kind": "Faculty", "title": "Clinical professor, Department of Surgery", "org": "Albany Medical Center" },
       { "year": "", "kind": "Award", "title": "Physician Recognition Award", "org": "American Medical Association" }
     ]
+  },
+  "amanda-holden-md": {
+    "bioWas": "learned the business of aesthetics from a physician who ran fifteen clinics",
+    "bio": [
+      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty, a co-founder of Alpha Aesthetics Partners, and the author of Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence. She built Holden Timeless Beauty from a single treatment room into a multi-location practice after a career in emergency medicine that included working in the trauma bay and flying as a Mercy Air physician. She teaches aesthetic medicine in the United States and internationally and hosts the podcast Holding Time Back with Dr. Amanda Holden. Her first book introduces her five-step Hold Time Back™ formula to help readers understand their aesthetic treatment options and make informed choices."
+    ],
+    "milestones": [
+      [2002, "Graduates with honors from UC San Diego, BS in Biology. Student research associate at Pfizer Global Research and Development."],
+      [2008, "MD, UC San Diego School of Medicine."],
+      [2009, "Mercy Air flight physician during her emergency medicine residency at UC San Diego, 2009 to 2012."],
+      [2012, "Chief resident. Practices emergency medicine at Palomar Health, a Level II trauma center."],
+      [2017, "Founds Holden Timeless Beauty in a single treatment room, as CEO and medical director."],
+      [2018, "Co-founds HTB Aesthetics Academy to train aesthetic providers."],
+      [2021, "Grows Holden Timeless Beauty to five locations."],
+      [2023, "Co-founds Alpha Aesthetics Partners as partner number two. Joins its Clinical Advisory Board."],
+      [2024, "Opens Mission Valley in San Diego, the first location Powered by Alpha."],
+      [2024, "Launches Holding Time Back with Dr. Amanda Holden."],
+      [2026, "Medical director, Preva Aesthetics Encinitas."],
+      [2026, "Publishes her first book, Hold Time Back."]
+    ],
+    "record": [
+      { "year": "2026", "kind": "Book", "title": "Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence", "org": "Author" },
+      { "year": "2026", "kind": "Stage", "title": "Lip enhancement, crisis response and building high-performing teams", "org": "AMWC Americas" },
+      { "year": "2025", "kind": "Press", "title": "“Synchronized RF and HIFES Technology for Clinically Significant Wrinkle Reduction: A Multicenter 3D Evaluation” (co-author)", "org": "Journal of Cosmetic Dermatology" },
+      { "year": "2024 and 2025", "kind": "Press", "title": "Faces of Healthcare; Celebrating Women", "org": "San Diego Magazine" },
+      { "year": "Since 2024", "kind": "Faculty", "title": "Director, Business & Practice Management", "org": "AMWC Americas" },
+      { "year": "Since 2024", "kind": "Faculty", "title": "Faculty", "org": "Aesthetic NEXT" },
+      { "year": "2024", "kind": "Press", "title": "Mission Valley opening, the first Powered by Alpha location", "org": "American Spa" },
+      { "year": "2024", "kind": "Press", "title": "Distinguished Women in Medical Aesthetics", "org": "AmSpa" },
+      { "year": "2024", "kind": "Press", "title": "“Women in Aesthetics: Amanda Holden, MD: A Journey of Purpose”", "org": "The Aesthetic Guide" },
+      { "year": "2024", "kind": "Press", "title": "“Mitigating Neurotoxin Resistance: Exploring HIFES as a Treatment Solution”", "org": "The Aesthetic Guide" },
+      { "year": "2024", "kind": "Press", "title": "“Muscle Stimulation is Essential for Medical Weight Loss Management”", "org": "The Aesthetic Guide" },
+      { "year": "2024", "kind": "Press", "title": "“Looking Beyond the Chair: E-Commerce Helps Med Spas Grow” (author)", "org": "Modern Aesthetics" },
+      { "year": "2023", "kind": "Award", "title": "Top 30 Women in Aesthetics", "org": "Women in Aesthetics Leadership Conference" },
+      { "year": "2023", "kind": "Faculty", "title": "West Coast Medical Director", "org": "BTL" },
+      { "year": "2023", "kind": "Faculty", "title": "Faculty", "org": "American Med Spa Association" },
+      { "year": "2023", "kind": "Stage", "title": "Teaches", "org": "AMWC Thailand" },
+      { "year": "2023", "kind": "Press", "title": "Empire State of Mind: The Dawn of Lifestyle Medicine", "org": "Modern Aesthetics" },
+      { "year": "Since 2022", "kind": "Faculty", "title": "Faculty", "org": "Galderma GAIN Business" },
+      { "year": "Since 2022", "kind": "Faculty", "title": "Faculty", "org": "Vegas Cosmetic Surgery" },
+      { "year": "2022", "kind": "Stage", "title": "Innovation in aesthetic medicine, with BTL", "org": "SXSW" },
+      { "year": "2022", "kind": "Stage", "title": "Teaches", "org": "AMWC Asia" },
+      { "year": "Since 2020", "kind": "Faculty", "title": "Faculty", "org": "The Aesthetic Show" },
+      { "year": "Since 2020", "kind": "Faculty", "title": "Faculty and educator", "org": "RepeatMD" },
+      { "year": "Since 2020", "kind": "Faculty", "title": "Faculty and national keynote speaker", "org": "BTL" },
+      { "year": "2019", "kind": "Credentials", "title": "Board certification in aesthetic medicine", "org": "American Academy of Procedural Medicine (AAOPM)" },
+      { "year": "2018 and 2019", "kind": "Credentials", "title": "Allergan Master Injector Certification", "org": "Allergan" },
+      { "year": "2017", "kind": "Award", "title": "Physician Hero Award", "org": "CEP America" },
+      { "year": "", "kind": "Credentials", "title": "Board certified, emergency medicine", "org": "" },
+      { "year": "2008", "kind": "Award", "title": "Award for Excellence in Emergency Medicine", "org": "UC San Diego School of Medicine" },
+      { "year": "2008", "kind": "Education", "title": "MD", "org": "UC San Diego School of Medicine" },
+      { "year": "2002", "kind": "Education", "title": "BS, Biology, with honors", "org": "UC San Diego" }
+    ]
   }
 }
