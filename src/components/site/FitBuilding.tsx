@@ -1,8 +1,8 @@
 'use client'
 /**
  * The Alpha building on each SSO profile (Where they fit, Dec 2026): the practices on the roof, every SSO team a
- * floor underneath, the exec team as the foundation. When it scrolls into view the floors separate and a line rises
- * from this person to the roof. Plain CSS 3D, no library; built once, then only transforms change.
+ * floor underneath, the exec team as the foundation. Tied to scroll: as the panel comes up the page the floors separate,
+ * then a line rises from this person to the roof. Plain CSS 3D, no library; built once, then only transforms change.
  * Everyone else is small and faded; click a face to open that profile.
  */
 import { useEffect, useRef } from 'react'
@@ -85,23 +85,28 @@ export function FitBuilding({ b }: { b: FitB }) {
       })
       els[0].querySelectorAll('.fb_bx').forEach((t, i, all) => t.classList.toggle('is-lit', grow > 0.98 || (grow > 0.6 && i / all.length < (grow - 0.6) / 0.4)))
     }
-    const play = (from: number, ms: number, explode: boolean) => {
+    // scroll drives it: 0 as the panel's top enters the screen, 1 once its middle reaches the middle of the screen
+    let swap = 0 // 0..1 while the line moves to a new person (profile arrows), after the scroll story has finished
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const onScroll = () => {
       cancelAnimationFrame(raf)
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ex = 1; fo = 1; draw(); return }
-      const t0 = performance.now()
-      const tick = (now: number) => {
-        const t = clamp((now - t0) / ms)
-        if (explode) { ex = ease(clamp(t / 0.45)); fo = ease(clamp((t - 0.4) / 0.6)) } else fo = from + (1 - from) * ease(t)
-        draw(); if (t < 1) raf = requestAnimationFrame(tick)
-      }
-      raf = requestAnimationFrame(tick)
+      raf = requestAnimationFrame(() => {
+        const r = root.getBoundingClientRect(), vh = window.innerHeight
+        const p = reduce ? 1 : clamp((vh - r.top) / (vh * 0.5 + r.height * 0.5))
+        ex = ease(clamp(p / 0.5)); fo = ease(clamp((p - 0.45) / 0.55)) * (swap || 1)
+        draw()
+      })
     }
-    draw()
-    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { play(0, 2400, true); io.disconnect() } }, { threshold: 0.35 })
-    io.observe(root)
-    const ro = new ResizeObserver(draw); ro.observe(root)
-    api.current = { focus: (slug) => { if (slug === focus) return; focus = slug; if (ex > 0.99) { fo = 0; play(0, 1300, false) } else draw() } }
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); root.removeEventListener('pointerover', onOver); root.removeEventListener('pointerout', onOut); root.removeEventListener('pointermove', onMove); world.remove(); api.current = null }
+    const replay = () => {
+      const t0 = performance.now()
+      const tick = (now: number) => { swap = Math.max(0.001, ease(clamp((now - t0) / 1100))); onScroll(); if (swap < 1) requestAnimationFrame(tick); else swap = 0 }
+      requestAnimationFrame(tick)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    const ro = new ResizeObserver(onScroll); ro.observe(root)
+    api.current = { focus: (slug) => { if (slug === focus) return; focus = slug; if (fo > 0.99 && !reduce) replay(); else onScroll() } }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); ro.disconnect(); root.removeEventListener('pointerover', onOver); root.removeEventListener('pointerout', onOut); root.removeEventListener('pointermove', onMove); world.remove(); api.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
