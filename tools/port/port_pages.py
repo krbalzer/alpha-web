@@ -428,6 +428,11 @@ PROFILE_V2_CSS = '''
 .pg-profile .fit_top{grid-template-columns:minmax(0,1fr);gap:8px}
 .pg-profile .fb{height:clamp(340px,92vw,460px);margin:0 calc(-1 * clamp(16px,4.5vw,64px))}
 }
+/* where they fit, the 3D band is dark (Dec 2026): heading and building on ink, the stages back on cream below */
+.pg-profile .fit_band{background:#0E0E0D;color:var(--paper);padding:clamp(80px,9vw,140px) 0 clamp(40px,5vw,72px);border-top:1px solid var(--line-d)}
+.pg-profile .fit_band .fb{background:transparent}
+.pg-profile .fit_band .fit_top{margin-bottom:0}
+.pg-profile .fit_body{padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(80px,9vw,140px)}
 '''
 
 
