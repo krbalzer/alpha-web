@@ -474,11 +474,48 @@ async function linkFounderSpeakers(p: Payload) {
   }
 }
 
+/**
+ * Shows whose host should sit on every episode (the White Coat Entrepreneur is Dr. Ed Williams' show; most of its episodes
+ * only list the guest). Sets the show's hosts if empty, then adds the host to each episode's people, after the guests.
+ * Matched by name like the founder link, so his founder headshot shows. Adds only; never removes anyone.
+ */
+const HOST_ON_EVERY: Record<string, string[]> = { 'white-coat-entrepreneur': ['Edwin Williams'] }
+async function hostsOnEpisodes(p: Payload) {
+  const speakers = (await p.find({ collection: 'speakers', limit: 5000, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string }[]
+  for (const [slug, names] of Object.entries(HOST_ON_EVERY)) {
+    const show = (await p.find({ collection: 'shows', where: { slug: { equals: slug } }, limit: 1, depth: 0 })).docs[0] as unknown as { id: number; hosts?: unknown[] | null } | undefined
+    if (!show) continue
+    const idOf = (x: unknown) => (typeof x === 'object' && x ? (x as { id: number }).id : (x as number))
+    let hosts = (show.hosts || []).map(idOf)
+    if (!hosts.length) {
+      const founders = (await p.find({ collection: 'founders', limit: 500, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; name: string }[]
+      hosts = []
+      for (const n of names) {
+        let sp = speakers.find((x) => personKey(x.name) === personKey(n))
+        const f = founders.find((x) => personKey(x.name) === personKey(n))
+        if (!sp) sp = (await p.create({ collection: 'speakers', overrideAccess: true, data: { name: f?.name || n, slug: slugify(f?.name || n), ...(f ? { founder: f.id } : {}) } as never })) as unknown as { id: number; name: string }
+        hosts.push(sp.id)
+      }
+      await p.update({ collection: 'shows', id: show.id, data: { hosts } as never })
+    }
+    const eps = (await p.find({ collection: 'episodes', where: { show: { equals: show.id } }, limit: 1000, depth: 0, pagination: false, overrideAccess: true })).docs as unknown as { id: number; speakers?: unknown[] | null }[]
+    let n = 0
+    for (const e of eps) {
+      const cur = (e.speakers || []).map(idOf)
+      const add = hosts.filter((h) => !cur.includes(h))
+      if (!add.length) continue
+      await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { speakers: [...cur, ...add] } as never }); n++
+    }
+    if (n) p.logger.info(`hosts: added the host to ${n} ${slug} episodes`)
+  }
+}
+
 /** Shared drive > Episode Guests: one headshot folder for all shows (name files jane-smith.jpg). */
 const GUESTS = '1x9_8TWfeh_Y-FtuYmXb9F1rPO5qBdI3J'
 export async function seedDriveFolders(p: Payload) {
   await linkTeamSpeakers(p)
   await linkFounderSpeakers(p)
+  await hostsOnEpisodes(p)
   // one-time: the first live run (Dec 4) failed every episode on a forced tool_choice; let those retry
   const stuck = await p.find({ collection: 'episodes', limit: 100, depth: 0, overrideAccess: true, where: { or: [{ enrichNote: { like: 'tool_choice' } }, { enrichNote: { like: 'Transcript (source)' } }] } as never })
   for (const e of stuck.docs) await p.update({ collection: 'episodes', id: e.id, overrideAccess: true, data: { enrichedAt: null, enrichNote: null } as never })
