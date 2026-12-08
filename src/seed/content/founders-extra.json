@@ -133,5 +133,31 @@
       { "year": "2008", "kind": "Education", "title": "MD", "org": "UC San Diego School of Medicine" },
       { "year": "2002", "kind": "Education", "title": "BS, Biology, with honors", "org": "UC San Diego" }
     ]
+  },
+  "dr-tanya-lawson": {
+    "milestonesWas": "First aesthetic device.",
+    "brandEstablished": ["inbloom", 2015],
+    "milestones": [
+      [2003, "Graduates magna cum laude, University of Ottawa."],
+      [2006, "Graduates from the Canadian College of Naturopathic Medicine and opens her first integrative practices in Canada."],
+      [2008, "Opens her first medical aesthetic practice in Canada."],
+      [2013, "Moves to the United States."],
+      [2015, "Starts InBloom."],
+      [2024, "Partners with Alpha."]
+    ],
+    "record": [
+      { "year": "2025", "kind": "Award", "title": "Distinguished Woman in Medical Aesthetics", "org": "American Med Spa Association" },
+      { "year": "2023 to 2026", "kind": "Award", "title": "Best Doctor", "org": "Best of the 603 Awards" },
+      { "year": "2021 to present", "kind": "Board", "title": "President", "org": "Aesthetic Medical Providers of NH (AMPNH)" },
+      { "year": "2020 and 2021", "kind": "Award", "title": "Best Doctor", "org": "Best of Derry News" },
+      { "year": "2020", "kind": "Award", "title": "Best Doctor", "org": "Best of Windham" },
+      { "year": "2011", "kind": "Award", "title": "Young Entrepreneur of the Year", "org": "Quinte Business Achievement Awards" },
+      { "year": "2006", "kind": "Award", "title": "Women’s Health Award", "org": "Canadian College of Naturopathic Medicine" },
+      { "year": "2006", "kind": "Education", "title": "Naturopathic medicine", "org": "Canadian College of Naturopathic Medicine" },
+      { "year": "2003", "kind": "Education", "title": "Magna cum laude", "org": "University of Ottawa" },
+      { "year": "", "kind": "Member", "title": "Member", "org": "American Med Spa Association" },
+      { "year": "", "kind": "Member", "title": "Member", "org": "New Hampshire Association of Naturopathic Doctors" },
+      { "year": "", "kind": "Member", "title": "Member", "org": "Aesthetic Medical Providers of NH" }
+    ]
   }
 }

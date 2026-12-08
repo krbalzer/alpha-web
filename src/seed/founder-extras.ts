@@ -6,7 +6,7 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { milestonesWas?: string; record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
@@ -17,6 +17,15 @@ export async function applyFounderExtras(p: Payload) {
     if (!f) continue
     // On the record fills on its own, once, while the founder has none
     if (x.record && !(f.record || []).length) await p.update({ collection: 'founders', id: f.id, data: { record: x.record } as never })
+    // milestonesWas: a founder's own corrected path replaces the interview timeline, only while that old line is still in it
+    if (x.milestonesWas) {
+      if (x.milestones && JSON.stringify(f.milestones || []).includes(x.milestonesWas)) {
+        await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })) } as never })
+        if (x.brandEstablished) { const b = (await p.find({ collection: 'brands', where: { slug: { equals: x.brandEstablished[0] } }, limit: 1, depth: 0 })).docs[0]; if (b) await p.update({ collection: 'brands', id: b.id, data: { established: x.brandEstablished[1] } as never }) }
+        n++
+      }
+      continue
+    }
     // once: a founder with traits or milestones already has page copy (ours or the CMS's). bioWas: replace copy that
     // came from an earlier pass, only while the bio still holds that text (interview traits and quotes are kept)
     const text = JSON.stringify(f.bio || ''), was = x.bioWas ? ([] as string[]).concat(x.bioWas) : []
