@@ -131,7 +131,7 @@ const STORIES: S[] = [
     "headline": "Anne Therese Aesthetic Medicine joins Alpha",
     "standfirst": "Dr. Anne Therese Stubbs’ practice in Columbus, Ohio becomes partner 007 and takes the network into Ohio and Florida.",
     "story": [
-      "Dr. Anne Therese Stubbs opened her practice in 2005. She is board-certified in aesthetic medicine and has trained hundreds of injectors across the country as faculty for ZO Skin Health and Galderma.",
+      "Dr. Anne Therese Stubbs spent ten years as an ER doctor before she opened her practice in 2005. She has trained hundreds of injectors across the country as faculty for ZO Skin Health and Galderma.",
       "Anne Therese Aesthetic Medicine joined Alpha in January 2024 with locations in Columbus, Ohio and Cape Coral, Florida. A new clinic in Bonita Springs followed in 2025."
     ],
     "quotes": [
@@ -459,6 +459,21 @@ const para = (text: string) => ({ type: 'paragraph', version: 1, direction: 'ltr
 const doc = (ps: string[]) => ({ root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: ps.map(para) } })
 const norm = (s: string) => s.toLowerCase().replace(/^dr\.?\s+/, '').replace(/[^a-z ]/g, '').trim()
 
+/** Corrections to stories already in the CMS (the layer above only fills empty ones). Each swaps one exact phrase, once. */
+const FIXES: { slug: string; was: string; now: string }[] = [
+  // PTR 007 (Dec 2026): Dr. Anne is an ER doctor; she never said she was board-certified in aesthetic medicine
+  { slug: 'anne-therese-aesthetic-medicine-joins-alpha-aesthetics-partners', was: 'Dr. Anne Therese Stubbs opened her practice in 2005. She is board-certified in aesthetic medicine and has trained', now: 'Dr. Anne Therese Stubbs spent ten years as an ER doctor before she opened her practice in 2005. She has trained' },
+]
+async function fixNewsStories(p: Payload) {
+  for (const f of FIXES) {
+    const a = (await p.find({ collection: 'articles', where: { slug: { equals: f.slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; story?: unknown } | undefined
+    const j = JSON.stringify(a?.story || '')
+    if (!a || !j.includes(f.was)) continue
+    await p.update({ collection: 'articles', id: a.id, overrideAccess: true, data: { story: JSON.parse(j.split(f.was).join(f.now)) } as never })
+    console.log(`news: corrected ${f.slug}`)
+  }
+}
+
 export async function applyNewsStories(p: Payload) {
   const [team, founders, brands] = await Promise.all([
     p.find({ collection: 'team', limit: 500, depth: 0, pagination: false, overrideAccess: true, select: { name: true, title: true } as never }),
@@ -485,6 +500,7 @@ export async function applyNewsStories(p: Payload) {
     n++
   }
   if (n) console.log(`news: story layer on ${n} stories`)
+  await fixNewsStories(p)
 }
 
 /**
