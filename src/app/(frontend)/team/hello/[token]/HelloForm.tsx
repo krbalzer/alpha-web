@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 
-type D = { first: string; name: string; title: string; dept: string; done: boolean; v: Record<string, string>; ybPhoto: string; photo: string }
+type D = { first: string; name: string; title: string; dept: string; done: boolean; v: Record<string, string>; ybPhoto: string; photo: string; linkedin?: string }
 
 /** Phone photos run 3 to 8 MB; shrink to a 1600px JPEG in the browser so the upload stays small. */
 async function shrink(f: File): Promise<Blob> {
@@ -63,6 +63,7 @@ export default function HelloForm({ token, d }: { token: string; d: D }) {
           <label className="h_f"><span>What do you do for our partners, in a sentence?</span><textarea name="what" rows={3} defaultValue={f('what')} /></label>
           <label className="h_f"><span>Where were you before Alpha?</span><textarea name="before" rows={2} defaultValue={f('before')} /></label>
           <label className="h_f"><span>What do people come to you for?</span><textarea name="askFor" rows={2} defaultValue={f('askFor')} /></label>
+          <label className="h_f"><span>Your LinkedIn (optional)</span><input name="linkedin" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="linkedin.com/in/yourname" defaultValue={d.linkedin || ''} /></label>
         </section>
         <section className="h_sec">
           <p className="h_n">03 / Yearbook</p>

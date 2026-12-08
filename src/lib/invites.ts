@@ -11,7 +11,7 @@ import { draftBio, fillDraft, reviewCard } from './invite-review'
  */
 type Invite = {
   id: number; name: string; title?: string | null; token: string; status?: string | null; openedAt?: string | null; createdAt: string; nudgedAt?: string | null
-  department?: { id: number; name: string } | number | null; team?: { id: number; bio?: unknown; line?: string | null; fitLine?: string | null; headshot?: unknown; yearbook?: Record<string, unknown> | null } | number | null
+  department?: { id: number; name: string } | number | null; team?: { id: number; linkedin?: string | null; bio?: unknown; line?: string | null; fitLine?: string | null; headshot?: unknown; yearbook?: Record<string, unknown> | null } | number | null
   what?: string | null; before?: string | null; askFor?: string | null; classOf?: string | null; ybQuote?: string | null; hometown?: string | null; coffee?: string | null; animal?: string | null; hobbies?: string | null
   ybPhoto?: { url?: string | null } | number | null; photo?: { url?: string | null } | number | null
 }
@@ -37,6 +37,7 @@ export async function openInvite(token: string) {
     done: inv.status === 'submitted' || inv.status === 'live',
     v: { what: inv.what || '', before: inv.before || '', askFor: inv.askFor || '', classOf: inv.classOf || '', ybQuote: inv.ybQuote || '', hometown: inv.hometown || '', coffee: inv.coffee || '', animal: inv.animal || '', hobbies: inv.hobbies || '' },
     ybPhoto: img(inv.ybPhoto), photo: img(inv.photo),
+    linkedin: inv.team && typeof inv.team === 'object' ? inv.team.linkedin || '' : '',
   }
 }
 
@@ -67,6 +68,9 @@ export async function submitInvite(token: string, form: FormData) {
   } as never })
   const team = inv.team && typeof inv.team === 'object' ? inv.team : null
   if (team) await fillDraft(p, team.id, { ...v, photo, ybPhoto }, draft)
+  // LinkedIn goes straight onto the profile (no copy on the invite): a linkedin.com address only, https added
+  const li = clip(form.get('linkedin'), 300).replace(/^(https?:\/\/)?(www\.)?/i, '')
+  if (team && /^linkedin\.com\/(in|pub)\/[\w%-]+\/?$/i.test(li)) await p.update({ collection: 'team', id: team.id, overrideAccess: true, data: { linkedin: 'https://www.' + li.replace(/\/$/, '') } as never })
   // the review card: every drafted field, with "Make it live" and "Edit in the CMS"
   await reviewCard(p, inv.id)
   return { ok: true }
