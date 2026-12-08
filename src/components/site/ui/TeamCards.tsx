@@ -11,7 +11,7 @@ export function TeamCards({ items }: { items: TeamCard[] }) {
         <a key={o.href} className="ui-team" href={o.href}>
           <span className="ui-team_top">
             <span className="ui-team_avs" aria-hidden="true">
-              {(o.faces || []).map((f, i) => (<i key={i} className={f.cls ? 'ui-team_av ' + f.cls : 'ui-team_av'}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : null}{f.t}</i>))}
+              {(o.faces || []).map((f, i) => (<i key={i} className={f.cls === 'more' ? 'ui-team_av is-more' : 'ui-team_av'}>{f.img ? <img src={f.img} alt="" loading="lazy" /> : null}{f.t}</i>))}
             </span>
             <span className="mono ui-team_n">{o.k}</span>
           </span>

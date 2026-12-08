@@ -8,8 +8,7 @@
 /* a face: a round headshot (initials when there is none). Selected: a ring with a gap, the same everywhere. */
 .ui-face,button.ui-face{--s:44px;--bg:var(--bone,#DEDAD1);position:relative;flex:none;width:var(--s);height:var(--s);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#C2BBAF;font-family:var(--disp,"NHD","Helvetica Neue",Arial,sans-serif);font-weight:900;font-size:calc(var(--s) * .28);color:rgba(14,14,13,.45);padding:0;border:0;transition:opacity .2s,box-shadow .2s}
 .ui-face img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
-.ui-face.is-on{overflow:visible;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink,#0E0E0D)}
-.ui-face.is-on img{border-radius:50%}
+.ui-face.is-on{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink,#0E0E0D)}
 .ui-face.is-off{opacity:.45}
 button.ui-face{cursor:pointer}
 button.ui-face:hover{opacity:1}
@@ -29,10 +28,10 @@ button.ui-face:hover{opacity:1}
 .ui-team_av{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;border:2px solid #E6E2D8;margin-left:-14px;background:#C9C3B8;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:10px;color:rgba(14,14,13,.5);transition:margin .45s var(--ease),border-color .3s}
 .ui-team_av:first-child{margin-left:0}
 .ui-team_av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ui-team_av.more{background:var(--ink,#0E0E0D);color:var(--bone,#DEDAD1);font-family:var(--mono);font-weight:700;font-size:11px}
+.ui-team_av.is-more{background:var(--ink,#0E0E0D);color:var(--bone,#DEDAD1);font-family:var(--mono);font-weight:700;font-size:11px}
 .ui-team:hover .ui-team_av{border-color:var(--ink,#0E0E0D);margin-left:-6px}
 .ui-team:hover .ui-team_av:first-child{margin-left:0}
-.ui-team:hover .ui-team_av.more{background:var(--bone,#DEDAD1);color:var(--ink,#0E0E0D)}
+.ui-team:hover .ui-team_av.is-more{background:var(--bone,#DEDAD1);color:var(--ink,#0E0E0D)}
 @media (max-width:980px){.ui-teams{grid-template-columns:1fr 1fr}}
 @media (max-width:720px){.ui-teams{grid-template-columns:1fr;gap:8px}
 .ui-team{min-height:0;padding:18px 18px 16px}
