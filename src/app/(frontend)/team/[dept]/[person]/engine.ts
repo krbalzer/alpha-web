@@ -1,6 +1,7 @@
 // @ts-nocheck
 /* Generated from design/boards/Profile.dc.html by tools/port/port_pages.py. */
 import { DCLogic } from '@/lib/dc'
+import { FIT } from '@/lib/content/fit'
 
 export class ProfileEngine extends DCLogic {
   componentDidMount() { this.tall = typeof window !== 'undefined' && window.innerHeight > 1800; this.setState({ g: 0 }); }
@@ -14,7 +15,7 @@ export class ProfileEngine extends DCLogic {
   renderVals() {
     const D = this.data(), s = this.st(), set = (o) => this.setState(o);
     const N = D.team.length, i = s.i == null ? (D.start || 0) : s.i, p = D.team[i], dept = D.depts.find((x) => x.slug === p.dept);
-    const go = (j, dir) => { j = (j + N) % N; if (j === i) return; set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null }); if (typeof history !== 'undefined' && D.team[j].href) history.replaceState(history.state, '', D.team[j].href); };
+    const go = (j, dir) => { j = (j + N) % N; if (j === i) return; set({ i: j, dx: dir * 60, g: (s.g || 0) + 1, focus: null, qi: 0, attr: null, fitOpen: null }); if (typeof history !== 'undefined' && D.team[j].href) history.replaceState(history.state, '', D.team[j].href); };
     const g = (s.g || 0) % 2 ? ' gA' : ' gB', anim = s.g ? g : '';
     const focus = s.focus || p.dept, fd = D.depts.find((x) => x.slug === focus), ROW = 56;
     const keys = ['Start → LOI', 'LOI → Closed', 'Closed → Integrated', 'Ongoing'];
@@ -22,6 +23,25 @@ export class ProfileEngine extends DCLogic {
     const flt = s.flt || 'all', dn = (k) => (D.depts.find((x) => x.slug === k) || { name: k === 'lead' ? 'Leadership' : k }).name;
     const ai = s.attr == null ? -1 : s.attr;
     if (!dept) return {};
+    const ev = D.everyone.filter((o) => FIT.skip.indexOf(o.slug) < 0), byD = (d) => ev.filter((o) => o.dept === d);
+    const teamOf = (d) => { const l = ev.find((o) => o.slug === FIT.leads[d]); return l ? [l].concat(byD(d).filter((o) => o !== l)) : byD(d); };
+    const me = ev.find((o) => o.slug === p.slug) || { first: p.first, last: p.last, img: p.head, init: p.init, slug: p.slug };
+    const fo = s.fitOpen || {}, face = (o) => ({ img: o.img || '', iOnly: o.img ? '' : (o.init || '') });
+    const lane = (l) => {
+      if (l.end) return { end: true, cls: 'fl_lane is-end', big: '', bigInit: '', hasTag: false, tag: '', role: l.role, who: l.who || '', hasTeam: false, team: [], more: '', act: l.act };
+      const on = l.d === p.dept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
+      return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
+        who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
+        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: l.act };
+    };
+    const stage = (k, lanes, base, rail) => {
+      const mine = lanes.some((l) => l.d === p.dept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
+      const faces = end ? [] : one ? (lanes[0].d === p.dept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
+      return { k: rail ? 'Always on' : k + (base ? ' · ' + base : ''), cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
+        isEnd: end, faces, role: lanes.map((l) => l.role).join(' / '), hasTag: mine && !open, tag: p.first, lanes: lanes.map(lane), go: () => set({ fitOpen: Object.assign({}, fo, { [k]: !open }) }) };
+    };
+    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true));
+    const fitAllOpen = fitSteps.every((x) => x.open === 'true');
     return {
       p: Object.assign({}, p, { noImg: !p.img }), deptName: dept ? dept.name : '', deptHref: D.deptHref,
       hasAttrs: p.attrs.length > 0, hasRecord: p.before.length > 0 || p.work.length > 0, hasWork: p.work.length > 0, hasQuotes: p.quotes.length > 0, hasYb: !!p.yb,
@@ -44,6 +64,9 @@ export class ProfileEngine extends DCLogic {
       q: Object.assign({ init: '' }, q), qCount: String(qi + 1).padStart(2, '0') + ' / ' + String(p.quotes.length).padStart(2, '0'), qNavCls: 'say_nav mono' + (p.quotes.length > 1 ? '' : ' is-one'),
       qNext: () => set({ qi: qi + 1 }), qPrev: () => set({ qi: qi - 1 + p.quotes.length }),
       hasPods: p.pods.length > 0,
+      hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === p.dept)), fitH: FIT.h, fitSteps, fitRails,
+      fitLede: FIT.rails.some((r) => r.d === p.dept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
+      fitAllT: fitAllOpen ? 'Close all' : 'Open all', fitAll: () => { const o = {}; FIT.steps.forEach((st) => { o[st.k] = !fitAllOpen; }); set({ fitOpen: Object.assign({}, fo, o) }); },
       filters: ['all', p.dept].concat(D.depts.map((x) => x.slug)).filter((v, k, a) => a.indexOf(v) === k && (v === 'all' || D.everyone.some((o) => o.dept === v))).map((f) => ({ t: f === 'all' ? 'Everyone' : dn(f), cls: 'flt' + (flt === f ? ' is-on' : ''), go: () => set({ flt: f }) })),
       others: D.everyone.filter((o) => o.slug !== p.slug && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, iOnly: o.img ? '' : o.init, img: o.img, href: o.href, title: o.title, dept: dn(o.dept),
         go: () => { const j = D.team.indexOf(o); if (j >= 0) { go(j, j > i ? 1 : -1); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); } } }))

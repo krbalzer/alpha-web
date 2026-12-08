@@ -553,7 +553,7 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 </section>
 
 <!-- ============ 04 / WHAT PEOPLE SAY ============ -->
-<section class="sec">
+<section class="sec dark kudos">
 <div class="wrap says">
 <p class="eyebrow">04 / What people say about {{ p.first }}</p>
 <figure class="say">
@@ -564,10 +564,23 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 </div>
 </section>
 
-<!-- ============ 05 / OFF THE CLOCK (yearbook card) ============ -->
+<!-- ============ 05 / WHERE THEY FIT (the partner's first 90 days; src/lib/content/fit.ts) ============ -->
+<sc-if value="{{ hasFit }}" hint-placeholder-val="{{ true }}">
+<section class="sec fit">
+<div class="wrap">
+<p class="eyebrow">05 / Where {{ p.first }} fits</p>
+<div class="fit_head"><h2 class="display h2">{{ fitH }}</h2><p class="lede">{{ fitLede }}</p></div>
+<div class="fit_ctl"><span class="mono">Open a stage to see who&#39;s in it</span><button class="btn" onClick="{{ fitAll }}">{{ fitAllT }}</button></div>
+<div class="fl_row"><sc-for list="{{ fitSteps }}" as="st" hint-placeholder-count="6"><div class="{{ st.cls }}"><button class="fl_sh" onClick="{{ st.go }}" aria-expanded="{{ st.open }}"><span class="fl_k mono"><span>{{ st.k }}</span><i>{{ st.sign }}</i></span><span class="fl_mini"><sc-if value="{{ st.isEnd }}"><span class="fl_ptr mono">PTR</span></sc-if><sc-for list="{{ st.faces }}" as="f" hint-placeholder-count="3"><span class="fl_av"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.iOnly }}</span></sc-for></span><span class="fl_role mono">{{ st.role }}</span><sc-if value="{{ st.hasTag }}"><span class="fl_tag mono">{{ st.tag }}</span></sc-if></button><div class="fl_sb"><div><sc-for list="{{ st.lanes }}" as="l" hint-placeholder-count="1"><div class="{{ l.cls }}"><span class="fl_big"><sc-if value="{{ l.end }}"><span class="fl_ptr mono">PTR</span></sc-if><sc-if value="{{ l.big }}"><img src="{{ l.big }}" alt="" loading="lazy"></sc-if>{{ l.bigInit }}</span><div class="fl_txt"><sc-if value="{{ l.hasTag }}"><span class="fl_tag mono">{{ l.tag }}</span></sc-if><b class="mono">{{ l.role }}</b><small class="mono">{{ l.who }}</small><sc-if value="{{ l.hasTeam }}"><span class="fl_mini sm"><sc-for list="{{ l.team }}" as="f" hint-placeholder-count="4"><span class="fl_av"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.iOnly }}</span></sc-for><em>{{ l.more }}</em></span></sc-if><p>{{ l.act }}</p></div></div></sc-for></div></div></div></sc-for></div>
+<div class="fl_rails"><sc-for list="{{ fitRails }}" as="rl" hint-placeholder-count="2"><div class="{{ rl.cls }}"><button class="fl_sh" onClick="{{ rl.go }}" aria-expanded="{{ rl.open }}"><span class="fl_k mono"><span>{{ rl.k }}</span><i>{{ rl.sign }}</i></span><span class="fl_mini"><sc-if value="{{ rl.isEnd }}"><span class="fl_ptr mono">PTR</span></sc-if><sc-for list="{{ rl.faces }}" as="f" hint-placeholder-count="3"><span class="fl_av"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.iOnly }}</span></sc-for></span><span class="fl_role mono">{{ rl.role }}</span><sc-if value="{{ rl.hasTag }}"><span class="fl_tag mono">{{ rl.tag }}</span></sc-if></button><div class="fl_sb"><div><sc-for list="{{ rl.lanes }}" as="l" hint-placeholder-count="1"><div class="{{ l.cls }}"><span class="fl_big"><sc-if value="{{ l.end }}"><span class="fl_ptr mono">PTR</span></sc-if><sc-if value="{{ l.big }}"><img src="{{ l.big }}" alt="" loading="lazy"></sc-if>{{ l.bigInit }}</span><div class="fl_txt"><sc-if value="{{ l.hasTag }}"><span class="fl_tag mono">{{ l.tag }}</span></sc-if><b class="mono">{{ l.role }}</b><small class="mono">{{ l.who }}</small><sc-if value="{{ l.hasTeam }}"><span class="fl_mini sm"><sc-for list="{{ l.team }}" as="f" hint-placeholder-count="4"><span class="fl_av"><sc-if value="{{ f.img }}"><img src="{{ f.img }}" alt="" loading="lazy"></sc-if>{{ f.iOnly }}</span></sc-for><em>{{ l.more }}</em></span></sc-if><p>{{ l.act }}</p></div></div></sc-for></div></div></div></sc-for></div>
+</div>
+</section>
+</sc-if>
+
+<!-- ============ 06 / OFF THE CLOCK (yearbook card) ============ -->
 <section style="padding-bottom: clamp(90px, 10vw, 150px)">
 <div class="wrap">
-<p class="eyebrow">05 / Off the clock</p>
+<p class="eyebrow">06 / Off the clock</p>
 <div class="yb">
 <div class="yb_photo"><span class="ph">Yearbook photo</span><span class="yb_cap mono">{{ p.first }}, class of {{ p.yb.year }}</span></div>
 <div class="yb_txt">
@@ -584,11 +597,11 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 </div>
 </section>
 
-<!-- ============ 06 / LISTEN (hidden when empty) ============ -->
+<!-- ============ 07 / LISTEN (hidden when empty) ============ -->
 <sc-if value="{{ hasPods }}" hint-placeholder-val="{{ true }}">
 <section style="padding-bottom: clamp(90px, 10vw, 150px)">
 <div class="wrap">
-<p class="eyebrow">06 / Listen to {{ p.first }}</p>
+<p class="eyebrow">07 / Listen to {{ p.first }}</p>
 <div class="pods"><sc-for list="{{ p.pods }}" as="e" hint-placeholder-count="2"><a class="pod" href="#episode"><span class="pod_art" style="background: {{ e.tone }}">{{ e.showShort }}</span><span><b>{{ e.title }}</b><span class="mono">{{ e.show }} · {{ e.len }}</span></span><span class="mono pod_go">Listen →</span></a></sc-for></div>
 </div>
 </section>

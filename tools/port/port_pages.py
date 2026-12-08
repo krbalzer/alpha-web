@@ -338,6 +338,66 @@ PROFILE_V2_CSS = '''
 @keyframes phDrift{to{transform:translateY(22%)}}
 }}
 @media (max-width:820px) and (prefers-reduced-motion:reduce){.pg-profile .ph_cut.is-full .ph_img{animation:none}}
+/* what people say, dark (Dec 2026): continues the network band above it, a hairline between */
+.pg-profile .kudos{background:#0E0E0D;color:var(--paper)}
+.pg-profile .tlx+.kudos{border-top:1px solid var(--line-d)}
+.pg-profile .kudos .say figcaption .mono,.pg-profile .kudos .say_nav{color:var(--muted-d)}
+.pg-profile .kudos .say_av{background:#2A2926;color:rgba(232,228,218,.5)}
+/* where they fit (Dec 2026): the partner's first 90 days as stages that open on click (src/lib/content/fit.ts) */
+.pg-profile .fit_head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:clamp(28px,3vw,44px)}
+.pg-profile .fit_head .lede{margin:0}
+.pg-profile .fit_ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pg-profile .fit_ctl>.mono{font-size:10.5px;color:var(--muted)}
+.pg-profile .fl_row{display:flex;overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:none}
+.pg-profile .fl_row::-webkit-scrollbar{display:none}
+.pg-profile .fl_st{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;border-left:1px solid var(--line);transition:flex-grow .45s var(--ease)}
+.pg-profile .fl_st:first-child{border-left:0}
+.pg-profile .fl_st.is-open{flex-grow:2.2;min-width:340px}
+.pg-profile .fl_sh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;align-content:start;padding:18px 16px}
+.pg-profile .fl_sh:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.pg-profile .fl_k{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+.pg-profile .fl_k i{font-style:normal}
+.pg-profile .fl_st.is-mine .fl_k{color:var(--ink)}
+.pg-profile .fl_role{font-size:11.5px;font-weight:700;letter-spacing:.06em}
+.pg-profile .fl_mini{display:flex;align-items:center;min-height:32px}
+.pg-profile .fl_av{width:30px;height:30px;margin-left:-9px;border-radius:50%;border:2px solid var(--bone);background:#C2BBAF;overflow:hidden;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:9px;color:rgba(14,14,13,.45);flex:none}
+.pg-profile .fl_av:first-child{margin-left:0}
+.pg-profile .fl_av img{width:100%;height:100%;object-fit:cover}
+.pg-profile .fl_ptr{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:8.5px}
+.pg-profile .fl_tag{justify-self:start;background:var(--ink);color:var(--bone);font-size:9.5px;letter-spacing:.08em;padding:4px 7px;border-radius:2px}
+.pg-profile .fl_sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.pg-profile .fl_st.is-open .fl_sb{grid-template-rows:1fr}
+.pg-profile .fl_sb>div{overflow:hidden}
+.pg-profile .fl_lane{display:flex;gap:14px;align-items:flex-start;padding:4px 16px 20px}
+.pg-profile .fl_big{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#C2BBAF;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:14px;color:rgba(14,14,13,.45)}
+.pg-profile .fl_big img{width:100%;height:100%;object-fit:cover}
+.pg-profile .fl_lane:not(.is-on) .fl_big{width:48px;height:48px;margin:8px;opacity:.6}
+.pg-profile .fl_lane.is-on .fl_big{box-shadow:0 0 0 4px var(--bone),0 0 0 5px var(--ink)}
+.pg-profile .fl_lane.is-end .fl_big{background:transparent;opacity:1;overflow:visible}
+.pg-profile .fl_lane.is-end .fl_ptr{width:48px;height:48px}
+.pg-profile .fl_txt{display:grid;gap:4px;min-width:0}
+.pg-profile .fl_txt b{font-size:11.5px;letter-spacing:.06em}
+.pg-profile .fl_txt small{font-size:10px;color:var(--muted);letter-spacing:.03em}
+.pg-profile .fl_txt p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted);max-width:300px}
+.pg-profile .fl_lane.is-on p{color:var(--ink)}
+.pg-profile .fl_mini.sm{min-height:24px;margin-top:2px}
+.pg-profile .fl_mini.sm .fl_av{width:22px;height:22px;margin-left:-6px;border-width:1.5px;font-size:7px}
+.pg-profile .fl_mini.sm .fl_av:first-child{margin-left:0}
+.pg-profile .fl_mini.sm em{font:normal 10px var(--mono);color:var(--muted);margin-left:6px}
+.pg-profile .fl_rails{display:grid;gap:10px;margin-top:18px}
+.pg-profile .fl_rail{border-left:0;border-top:5px solid var(--line);min-width:0}
+.pg-profile .fl_rail.is-mine{border-top-color:var(--ink)}
+.pg-profile .fl_rail .fl_sh{grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 14px}
+.pg-profile .fl_rail .fl_k{order:3;justify-content:flex-end;gap:14px}
+@media (max-width:820px){
+.pg-profile .fit_head{grid-template-columns:minmax(0,1fr);gap:14px}
+.pg-profile .fl_row{flex-direction:column;overflow:visible}
+.pg-profile .fl_st,.pg-profile .fl_st.is-open{min-width:0;border-left:0;border-top:1px solid var(--line)}
+.pg-profile .fl_st:first-child{border-top:0}
+.pg-profile .fl_sh{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px}
+.pg-profile .fl_sh .fl_k{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.pg-profile .fl_st,.pg-profile .fl_sb{transition:none}}
 '''
 
 
@@ -440,6 +500,32 @@ def profile_engine(e):
             "others: D.everyone.filter((o) => o.slug !== p.slug && (flt === 'all' || o.dept === flt)).map((o) => ({ name: o.first + ' ' + o.last, init: o.init, iOnly: o.img ? '' : o.init, img: o.img, href: o.href, title: o.title, dept: dn(o.dept),")
     e = rep(e, "roster: D.team.map((t, j) => ({ init: t.init || '+', name:", "roster: D.team.map((t, j) => ({ init: t.init || '+', head: t.head || '', name:")
     e = rep(e, "const ai = s.attr == null ? -1 : s.attr;", "const ai = s.attr == null ? -1 : s.attr;\n    if (!dept) return {};")
+    # where they fit (Dec 2026): src/lib/content/fit.ts; a stage opens on click, the person's own stage starts open
+    e = rep(e, "qi: 0, attr: null }); if (typeof history", "qi: 0, attr: null, fitOpen: null }); if (typeof history")
+    e = rep(e, "    if (!dept) return {};", """    if (!dept) return {};
+    const ev = D.everyone.filter((o) => FIT.skip.indexOf(o.slug) < 0), byD = (d) => ev.filter((o) => o.dept === d);
+    const teamOf = (d) => { const l = ev.find((o) => o.slug === FIT.leads[d]); return l ? [l].concat(byD(d).filter((o) => o !== l)) : byD(d); };
+    const me = ev.find((o) => o.slug === p.slug) || { first: p.first, last: p.last, img: p.head, init: p.init, slug: p.slug };
+    const fo = s.fitOpen || {}, face = (o) => ({ img: o.img || '', iOnly: o.img ? '' : (o.init || '') });
+    const lane = (l) => {
+      if (l.end) return { end: true, cls: 'fl_lane is-end', big: '', bigInit: '', hasTag: false, tag: '', role: l.role, who: l.who || '', hasTeam: false, team: [], more: '', act: l.act };
+      const on = l.d === p.dept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
+      return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
+        who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
+        hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: l.act };
+    };
+    const stage = (k, lanes, base, rail) => {
+      const mine = lanes.some((l) => l.d === p.dept), open = fo[k] == null ? mine : fo[k], one = lanes.length === 1, end = one && !!lanes[0].end;
+      const faces = end ? [] : one ? (lanes[0].d === p.dept ? [me].concat(teamOf(lanes[0].d).filter((o) => o.slug !== p.slug)) : teamOf(lanes[0].d)).slice(0, 4).map(face) : lanes.map((l) => face(teamOf(l.d)[0] || {}));
+      return { k: rail ? 'Always on' : k + (base ? ' · ' + base : ''), cls: (rail ? 'fl_st fl_rail' : 'fl_st') + (open ? ' is-open' : '') + (mine ? ' is-mine' : ''), open: open ? 'true' : 'false', sign: open ? '−' : '+',
+        isEnd: end, faces, role: lanes.map((l) => l.role).join(' / '), hasTag: mine && !open, tag: p.first, lanes: lanes.map(lane), go: () => set({ fitOpen: Object.assign({}, fo, { [k]: !open }) }) };
+    };
+    const fitSteps = FIT.steps.map((st) => stage(st.k, st.lanes, st.label, false)), fitRails = FIT.rails.map((r) => stage('r-' + r.d, [r], '', true));
+    const fitAllOpen = fitSteps.every((x) => x.open === 'true');""")
+    e = rep(e, "      hasPods: p.pods.length > 0,", """      hasPods: p.pods.length > 0,
+      hasFit: FIT.steps.concat([{ lanes: FIT.rails }]).some((st) => st.lanes.some((l) => l.d === p.dept)), fitH: FIT.h, fitSteps, fitRails,
+      fitLede: FIT.rails.some((r) => r.d === p.dept) ? 'Partners rarely see ' + p.first + '. ' + p.first + ' is under every step of it anyway.' : 'Partners rarely see this desk. They see what comes out of it.',
+      fitAllT: fitAllOpen ? 'Close all' : 'Open all', fitAll: () => { const o = {}; FIT.steps.forEach((st) => { o[st.k] = !fitAllOpen; }); set({ fitOpen: Object.assign({}, fo, o) }); },""")
     return e
 
 
@@ -1741,7 +1827,7 @@ PAGES = {
               '.dq{margin:56px 0 0;max-width:44rem}\n.dq blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.2}\n'
               '.dq figcaption{margin-top:14px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n'
               '@media (max-width:760px){.dg_r{grid-template-columns:1fr;gap:6px}.dg_w{justify-self:start}}\n'),
-    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
+    'Profile': dict(dir='team/[dept]/[person]', board='Profile', data=True, markup=profile_markup, engine=profile_engine, engine_imports="import { FIT } from '@/lib/content/fit'\n", jsx=lambda j: tl_mobile_jsx(drop_profile_talk(j).replace('<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.init}</button>', '<button className={r.cls} onClick={r.go} aria-label={r.name} aria-current={r.cur}>{r.head ? (<img className="rf_img" src={r.head} alt="" loading="lazy" />) : r.init}</button>').replace('<div className="yb_photo"><span className="ph">Yearbook photo</span><span className="yb_cap mono">{v.p.first}, class of {v.p.yb.year}</span></div>', '<div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>').replace('<div className="ph_cut" style={{"background": `${v.p.tone}`} as React.CSSProperties}>', '<div className={v.p.full ? "ph_cut is-full" : "ph_cut"} style={{"background": v.p.full ? "transparent" : `${v.p.tone}`} as React.CSSProperties}>')), css=IMG_CSS + TL_FACE_CSS + PROFILE_V2_CSS),
     # Newswire and Article retired Dec 2026: /news is hand-written (src/app/(frontend)/news)
     # 'Newswire': dict(dir='newswire', board='Newswire', data=True, markup=newswire_markup, engine=newswire_engine, css=IMG_CSS),
     # 'Article': dict(dir='newswire/[slug]', board='Article', markup=article_markup, engine=article_engine, css=IMG_CSS + '.ar_body img{max-width:100%;height:auto}'),

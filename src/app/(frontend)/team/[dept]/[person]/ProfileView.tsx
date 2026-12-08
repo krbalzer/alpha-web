@@ -92,7 +92,7 @@ export default function ProfileView(props: any) {
 </section>
 
 {/* ============ 04 / WHAT PEOPLE SAY ============ */}{v.hasQuotes ? (<>
-<section className="sec">
+<section className="sec dark kudos">
 <div className="wrap says">
 <p className="eyebrow">04 / What people say about {v.p.first}</p>
 <figure className="say">
@@ -104,10 +104,23 @@ export default function ProfileView(props: any) {
 </section>
 
 </>) : null}
-{/* ============ 05 / OFF THE CLOCK (yearbook card) ============ */}{v.hasYb ? (<>
+{/* ============ 05 / WHERE THEY FIT (the partner's first 90 days; src/lib/content/fit.ts) ============ */}
+{v.hasFit ? (<>
+<section className="sec fit">
+<div className="wrap">
+<p className="eyebrow">05 / Where {v.p.first} fits</p>
+<div className="fit_head"><h2 className="display h2">{v.fitH}</h2><p className="lede">{v.fitLede}</p></div>
+<div className="fit_ctl"><span className="mono">Open a stage to see who&#39;s in it</span><button className="btn" onClick={v.fitAll}>{v.fitAllT}</button></div>
+<div className="fl_row">{(v.fitSteps || []).map((st: any, st_i: number) => (<React.Fragment key={st_i}><div className={st.cls}><button className="fl_sh" onClick={st.go} aria-expanded={st.open}><span className="fl_k mono"><span>{st.k}</span><i>{st.sign}</i></span><span className="fl_mini">{st.isEnd ? (<><span className="fl_ptr mono">PTR</span></>) : null}{(st.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><span className="fl_av">{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.iOnly}</span></React.Fragment>))}</span><span className="fl_role mono">{st.role}</span>{st.hasTag ? (<><span className="fl_tag mono">{st.tag}</span></>) : null}</button><div className="fl_sb"><div>{(st.lanes || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className={l.cls}><span className="fl_big">{l.end ? (<><span className="fl_ptr mono">PTR</span></>) : null}{l.big ? (<><img src={l.big} alt="" loading="lazy" /></>) : null}{l.bigInit}</span><div className="fl_txt">{l.hasTag ? (<><span className="fl_tag mono">{l.tag}</span></>) : null}<b className="mono">{l.role}</b><small className="mono">{l.who}</small>{l.hasTeam ? (<><span className="fl_mini sm">{(l.team || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><span className="fl_av">{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.iOnly}</span></React.Fragment>))}<em>{l.more}</em></span></>) : null}<p>{l.act}</p></div></div></React.Fragment>))}</div></div></div></React.Fragment>))}</div>
+<div className="fl_rails">{(v.fitRails || []).map((rl: any, rl_i: number) => (<React.Fragment key={rl_i}><div className={rl.cls}><button className="fl_sh" onClick={rl.go} aria-expanded={rl.open}><span className="fl_k mono"><span>{rl.k}</span><i>{rl.sign}</i></span><span className="fl_mini">{rl.isEnd ? (<><span className="fl_ptr mono">PTR</span></>) : null}{(rl.faces || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><span className="fl_av">{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.iOnly}</span></React.Fragment>))}</span><span className="fl_role mono">{rl.role}</span>{rl.hasTag ? (<><span className="fl_tag mono">{rl.tag}</span></>) : null}</button><div className="fl_sb"><div>{(rl.lanes || []).map((l: any, l_i: number) => (<React.Fragment key={l_i}><div className={l.cls}><span className="fl_big">{l.end ? (<><span className="fl_ptr mono">PTR</span></>) : null}{l.big ? (<><img src={l.big} alt="" loading="lazy" /></>) : null}{l.bigInit}</span><div className="fl_txt">{l.hasTag ? (<><span className="fl_tag mono">{l.tag}</span></>) : null}<b className="mono">{l.role}</b><small className="mono">{l.who}</small>{l.hasTeam ? (<><span className="fl_mini sm">{(l.team || []).map((f: any, f_i: number) => (<React.Fragment key={f_i}><span className="fl_av">{f.img ? (<><img src={f.img} alt="" loading="lazy" /></>) : null}{f.iOnly}</span></React.Fragment>))}<em>{l.more}</em></span></>) : null}<p>{l.act}</p></div></div></React.Fragment>))}</div></div></div></React.Fragment>))}</div>
+</div>
+</section>
+</>) : null}
+
+{/* ============ 06 / OFF THE CLOCK (yearbook card) ============ */}{v.hasYb ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
-<p className="eyebrow">05 / Off the clock</p>
+<p className="eyebrow">06 / Off the clock</p>
 <div className="yb">
 <div className="yb_photo">{v.p.yb.photo ? (<><img className="ph_img" src={v.p.yb.photo} alt="" loading="lazy" /></>) : (<><span className="ph">Yearbook photo</span></>)}</div>
 <div className="yb_txt">
@@ -125,11 +138,11 @@ export default function ProfileView(props: any) {
 </section>
 
 </>) : null}
-{/* ============ 06 / LISTEN (hidden when empty) ============ */}
+{/* ============ 07 / LISTEN (hidden when empty) ============ */}
 {v.hasPods ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
-<p className="eyebrow">06 / Listen to {v.p.first}</p>
+<p className="eyebrow">07 / Listen to {v.p.first}</p>
 <div className="pods">{(v.p.pods || []).map((e: any, e_i: number) => (<React.Fragment key={e_i}><a className="pod" href="/podcasts"><span className="pod_art" style={{"background": `${e.tone}`} as React.CSSProperties}>{e.showShort}</span><span><b>{e.title}</b><span className="mono">{e.show} · {e.len}</span></span><span className="mono pod_go">Listen →</span></a></React.Fragment>))}</div>
 </div>
 </section>
