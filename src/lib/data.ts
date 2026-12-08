@@ -73,9 +73,12 @@ export const toEp = (e: Episode, faces?: Map<number, { name: string; img?: strin
   }
 }
 
+/** The episode the player and menu cue up: the newest from Alpha's own three shows; any show if none of them has one. */
+const CUE_SHOWS = ['the-great-friends-podcast', 'med-spa-marketing-group-chat', 'operation-med-spa']
 export const getLatestEpisode = cache(async (): Promise<Ep | null> => {
   const p = await db()
-  const r = await p.find({ collection: 'episodes', where: LIVE, sort: '-published', limit: 1, depth: 2 })
+  const own = await p.find({ collection: 'episodes', where: { and: [LIVE, { 'show.slug': { in: CUE_SHOWS } }] }, sort: '-published', limit: 1, depth: 2 })
+  const r = own.docs.length ? own : await p.find({ collection: 'episodes', where: LIVE, sort: '-published', limit: 1, depth: 2 })
   return r.docs[0] ? toEp(r.docs[0]) : null
 })
 
