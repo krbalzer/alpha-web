@@ -502,8 +502,8 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 <!-- ============ 01 / WHAT THEY OWN ============ -->
 <section class="sec">
 <div class="wrap pr_intro">
+<p class="eyebrow">01 / What {{ p.first }} owns</p>
 <div>
-<h2 class="lead">{{ p.owns }}</h2>
 <div class="body cols"><sc-for list="{{ p.bio }}" as="b" hint-placeholder-count="2"><p>{{ b }}</p></sc-for></div>
 <div class="attrs"><span class="mono attrs_k">How partners describe {{ p.first }}</span><sc-for list="{{ attrs }}" as="a" hint-placeholder-count="4"><button class="{{ a.cls }}" onClick="{{ a.go }}">{{ a.t }}</button></sc-for></div>
 <p class="attr_d">{{ attrLine }}</p>

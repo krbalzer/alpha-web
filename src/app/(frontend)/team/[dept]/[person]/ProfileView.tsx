@@ -41,8 +41,8 @@ export default function ProfileView(props: any) {
 {/* ============ 01 / WHAT THEY OWN ============ */}
 <section className="sec">
 <div className="wrap pr_intro">
+<p className="eyebrow">01 / What {v.p.first} owns</p>
 <div>
-{v.p.owns ? (<><h2 className="lead">{v.p.owns}</h2></>) : null}
 <div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />{v.p.own ? (<><figure className="own_q"><blockquote>“{v.p.own}”</blockquote><figcaption className="mono">In {v.p.first}&#39;s words</figcaption></figure></>) : null}{v.p.noteHref ? (<><a className="note_lnk mono" href={v.p.noteHref}>{v.p.noteT} →</a></>) : null}
 {v.hasAttrs ? (<><div className="attrs"><span className="mono attrs_k">How partners describe {v.p.first}</span>{(v.attrs || []).map((a: any, a_i: number) => (<React.Fragment key={a_i}><button className={a.cls} onClick={a.go}>{a.t}</button></React.Fragment>))}</div>
 <p className="attr_d">{v.attrLine}</p></>) : null}

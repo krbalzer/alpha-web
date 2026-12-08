@@ -492,7 +492,7 @@ def profile_markup(b):
             '<div class="ph_cut" style="background: {{ p.tone }}">' + ph_img('p.img', '<sc-if value="{{ p.noImg }}"><span class="ph_init">{{ p.init }}</span></sc-if>') + '</div>')
     b = sub(r'<span class="ph ph_note">.*?</span>\s*', '', b)
     b = rep(b, '<sc-if value="{{ p.line }}">', '<sc-if value="{{ p.line }}">') if '{{ p.line }}</p>' not in b else b.replace('<p class="ph_line mono">{{ p.line }}</p>', '<sc-if value="{{ p.line }}"><p class="ph_line mono">{{ p.line }}</p></sc-if>')
-    b = rep(b, '<h2 class="lead">{{ p.owns }}</h2>', '<sc-if value="{{ p.owns }}"><h2 class="lead">{{ p.owns }}</h2></sc-if>')
+    # the big "what they own" line is gone from the profile (Dec 2026); the eyebrow stays over the bio
     b = rep(b, '<div class="body cols"><sc-for list="{{ p.bio }}" as="b" hint-placeholder-count="2"><p>{{ b }}</p></sc-for></div>', '<x-rich class="body cols" html="{{ p.bioHtml }}"></x-rich><sc-if value="{{ p.own }}"><figure class="own_q"><blockquote>“{{ p.own }}”</blockquote><figcaption class="mono">In {{ p.first }}&#39;s words</figcaption></figure></sc-if><sc-if value="{{ p.noteHref }}"><a class="note_lnk mono" href="{{ p.noteHref }}">{{ p.noteT }} →</a></sc-if>')
     # what people say: the author's face when there is one
     b = rep(b, '<span class="say_av">{{ q.init }}</span>', '<span class="say_av"><sc-if value="{{ q.img }}"><img src="{{ q.img }}" alt="" loading="lazy"></sc-if>{{ q.init }}</span>')
