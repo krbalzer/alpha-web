@@ -82,6 +82,7 @@ export interface Config {
     articles: Article;
     issues: Issue;
     subscribers: Subscriber;
+    'profile-invites': ProfileInvite;
     resources: Resource;
     legal: Legal;
     jobs: Job;
@@ -129,6 +130,7 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     issues: IssuesSelect<false> | IssuesSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'profile-invites': ProfileInvitesSelect<false> | ProfileInvitesSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     legal: LegalSelect<false> | LegalSelect<true>;
     jobs: JobsSelect<false> | JobsSelect<true>;
@@ -1505,6 +1507,37 @@ export interface Subscriber {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile-invites".
+ */
+export interface ProfileInvite {
+  id: number;
+  name: string;
+  title?: string | null;
+  department?: (number | null) | Department;
+  team?: (number | null) | Team;
+  token?: string | null;
+  link?: string | null;
+  status?: ('sent' | 'opened' | 'submitted' | 'live') | null;
+  openedAt?: string | null;
+  submittedAt?: string | null;
+  nudgedAt?: string | null;
+  what?: string | null;
+  before?: string | null;
+  askFor?: string | null;
+  classOf?: string | null;
+  ybQuote?: string | null;
+  hometown?: string | null;
+  coffee?: string | null;
+  animal?: string | null;
+  hobbies?: string | null;
+  ybPhoto?: (number | null) | Media;
+  photo?: (number | null) | Media;
+  bioDraft?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resources".
  */
 export interface Resource {
@@ -2005,6 +2038,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'profile-invites';
+        value: number | ProfileInvite;
       } | null)
     | ({
         relationTo: 'reviewers';
@@ -2690,6 +2727,36 @@ export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   source?: T;
   unsubscribed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile-invites_select".
+ */
+export interface ProfileInvitesSelect<T extends boolean = true> {
+  name?: T;
+  title?: T;
+  department?: T;
+  team?: T;
+  token?: T;
+  link?: T;
+  status?: T;
+  openedAt?: T;
+  submittedAt?: T;
+  nudgedAt?: T;
+  what?: T;
+  before?: T;
+  askFor?: T;
+  classOf?: T;
+  ybQuote?: T;
+  hometown?: T;
+  coffee?: T;
+  animal?: T;
+  hobbies?: T;
+  ybPhoto?: T;
+  photo?: T;
+  bioDraft?: T;
   updatedAt?: T;
   createdAt?: T;
 }

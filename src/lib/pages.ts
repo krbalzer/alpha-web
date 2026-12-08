@@ -144,8 +144,9 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
   const praiseOf = (r: TeamDoc) => (r.praise || []).filter((x) => x.text).map((x) => {
     const mid = typeof x.member === 'object' ? x.member?.id : x.member, fid = typeof x.founder === 'object' ? x.founder?.id : x.founder
     const tm = mid ? people.find((y) => y.id === mid) : undefined, fd = fid ? founders.find((y) => y.id === fid) : undefined
-    const who = tm?.name || fd?.name || x.name || '', img = tm?.img || (fd ? url(fd.headshot as Media, 'card') || '' : '')
-    return { q: x.text, who, role: x.role || tm?.title || '', img, init: img ? '' : initialsOf(who) }
+    const hidden = typeof x.member === 'object' && x.member ? x.member : null // an author whose own profile isn't live yet
+    const who = tm?.name || hidden?.name || fd?.name || x.name || '', img = tm?.img || (fd ? url(fd.headshot as Media, 'card') || '' : '')
+    return { q: x.text, who, role: x.role || tm?.title || hidden?.title || '', img, init: img ? '' : initialsOf(who) }
   })
   const team = members.map((m, mi) => {
     const r = m.raw

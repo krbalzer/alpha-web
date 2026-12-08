@@ -85,6 +85,8 @@ const blobOk = await checkBlob((m) => console.log(m))
   // the old site's Goodies, ported once each; files copied into our media
   const { importResources } = await import('./resources')
   await importResources(p, { files: blobOk }).catch((e) => console.warn('resources: port skipped', e))
+  const { ensureInvites } = await import('./invites')
+  await ensureInvites(p).catch((e) => console.warn('invites: skipped', e))
   const { placeMedia } = await import('./place-media')
   if (blobOk) await placeMedia(p)
   else console.warn('media: placements skipped, Blob token cannot write')
