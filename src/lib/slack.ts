@@ -12,15 +12,21 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 type Channel = 'site' | 'alerts' | 'np'
 type Block = Record<string, unknown>
 
+/** The bot posts here when a webhook is missing or revoked (reinstalling the app with "Revoke all tokens" kills the old webhooks). */
+const CHANNEL_IDS: Record<Channel, string> = { site: 'C0CP121FQ7J', alerts: 'C0CNABZPW92', np: 'C0CP121FQ7J' }
+
 export async function slack(channel: Channel, text: string, blocks?: Block[]): Promise<boolean> {
   const url = channel === 'alerts' ? process.env.SLACK_WEBHOOK_ALERTS : channel === 'np' ? process.env.SLACK_NP_WEBHOOK_URL || process.env.SLACK_WEBHOOK_SITE : process.env.SLACK_WEBHOOK_SITE
-  if (!url) return false
-  try {
-    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(blocks ? { text, blocks } : { text }) })
-    return r.ok
-  } catch {
-    return false
+  if (url) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(blocks ? { text, blocks } : { text }) })
+      if (r.ok) return true
+      console.warn(`slack: ${channel} webhook answered ${r.status}, trying the bot`)
+    } catch {}
   }
+  const r = await slackApi('chat.postMessage', { channel: CHANNEL_IDS[channel], text, unfurl_links: false, ...(blocks ? { blocks } : {}) })
+  if (r && !r.ok) console.warn(`slack: bot post to ${channel} failed: ${r.error}`)
+  return !!r?.ok
 }
 
 /** A request really from Slack: signed with SLACK_SIGNING_SECRET, within five minutes. */

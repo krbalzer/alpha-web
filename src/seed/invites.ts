@@ -32,10 +32,9 @@ export async function ensureInvites(p: Payload) {
     await p.create({ collection: 'profile-invites', overrideAccess: true, data: { name: x.name, title: x.title, slackUser: x.slack, department: depts.find((d) => d.slug === x.dept)?.id } as never })
     n++
   }
-  if (n) {
-    p.logger.info(`invites: ${n} profile invites ready`)
-    // one card in #alpha-site: "Send all 10 links" DMs each of them from the Alpha Site app
-    const { offerSendAll } = await import('@/lib/invites')
-    await offerSendAll(p)
-  }
+  if (n) p.logger.info(`invites: ${n} profile invites ready`)
+  // A card in #alpha-site: "Send all N links" DMs each of them from the Alpha Site app. It comes back on each
+  // deploy while any of these invites is still unsent, so a missed or failed card is never the end of it.
+  const { offerSendAll } = await import('@/lib/invites')
+  await offerSendAll(p, NEW.map((x) => x.name))
 }
