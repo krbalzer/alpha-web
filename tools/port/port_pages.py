@@ -616,7 +616,7 @@ def founder_engine(e):
         this.io.observe(el);
       },
       tlCls: 'tl' + (on ? ' is-on' : ''),
-      path: path.map((p, i) => ({ y: p.y, t: p.t, d: p.d, cls: 'step' + (p.alpha ? ' alpha' : (i === path.length - 2 ? ' now' : '')), delay: 200 + i * 140 })),
+      path: path.map((p, i) => ({ y: p.y, t: p.t, d: p.d, cls: 'step' + (p.alpha ? ' alpha' : (i === path.length - (path[path.length - 1].alpha ? 2 : 1) ? ' now' : '')), delay: 200 + i * 140 })),
       rules: rules.map((r, i) => ({ n: String(i + 1).padStart(2, '0'), t: r.t, d: r.d })),
       peers: peers.map((p) => Object.assign({}, p, { hasImg: !!p.img, noImg: !p.img, init: p.name.replace('Dr. ', '').split(' ').map((w) => w[0]).join('').slice(0, 2) }))
     };

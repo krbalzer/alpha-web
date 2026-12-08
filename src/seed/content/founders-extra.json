@@ -77,9 +77,14 @@
     ]
   },
   "amanda-holden-md": {
-    "bioWas": "learned the business of aesthetics from a physician who ran fifteen clinics",
+    "bioWas": [
+      "learned the business of aesthetics from a physician who ran fifteen clinics",
+      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty"
+    ],
+    "headline": "From the trauma bay to her own practice.",
     "bio": [
-      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty, a co-founder of Alpha Aesthetics Partners, and the author of Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence. She built Holden Timeless Beauty from a single treatment room into a multi-location practice after a career in emergency medicine that included working in the trauma bay and flying as a Mercy Air physician. She teaches aesthetic medicine in the United States and internationally and hosts the podcast Holding Time Back with Dr. Amanda Holden. Her first book introduces her five-step Hold Time Back™ formula to help readers understand their aesthetic treatment options and make informed choices."
+      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty, a co-founder of Alpha Aesthetics Partners, and the author of Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence. She built Holden Timeless Beauty from a single treatment room into a multi-location practice after a career in emergency medicine that included working in the trauma bay and flying as a Mercy Air physician. She teaches aesthetic medicine in the United States and internationally and hosts the podcast Holding Time Back with Dr. Amanda Holden. Her first book introduces her five-step Hold Time Back™ formula to help readers understand their aesthetic treatment options and make informed choices.",
+      "She came to aesthetics from the emergency department. A single mom in medical school, she chose emergency medicine to stay close to her kids, then learned the business side from a physician who ran fifteen clinics across Southern California. She opened her first room in 2017, injecting friends and family, and now teaches the business of aesthetics on stages from SXSW to AMWC. Her goal is to reach 33 million people through the practice, the stage and the teams she trains."
     ],
     "milestones": [
       [2002, "Graduates with honors from UC San Diego, BS in Biology. Student research associate at Pfizer Global Research and Development."],

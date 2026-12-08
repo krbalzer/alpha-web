@@ -214,6 +214,12 @@ button{font:inherit;color:inherit}
 .tl_list{list-style:none;margin:0 auto;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:clamp(18px,2vw,32px);max-width:1152px}
 .step{position:relative;padding-top:34px;scroll-snap-align:start;opacity:0;transform:translateY(10px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .tl.is-on .step{opacity:1;transform:none}
+.tl{scroll-padding-inline:clamp(16px,4.5vw,64px)}
+.tl_list{position:relative}
+.tl_list:has(>li:nth-child(7)){max-width:none;width:max-content;grid-auto-columns:220px}
+.tl:has(.tl_list>li:nth-child(7)) .tl_line{display:none}
+.tl_list:has(>li:nth-child(7))::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:rgba(232,228,218,.35);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.6s var(--ease)}
+.tl.is-on .tl_list::before{transform:none}
 .step i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;background:#0E0E0D;border:1px solid var(--paper)}
 .step.now i{background:var(--paper)}
 .step.alpha i{background:#C9A26B;border-color:#C9A26B}

@@ -6,7 +6,7 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
@@ -19,8 +19,10 @@ export async function applyFounderExtras(p: Payload) {
     if (x.record && !(f.record || []).length) await p.update({ collection: 'founders', id: f.id, data: { record: x.record } as never })
     // once: a founder with traits or milestones already has page copy (ours or the CMS's). bioWas: replace copy that
     // came from an earlier pass, only while the bio still holds that text (interview traits and quotes are kept)
-    const text = JSON.stringify(f.bio || '')
-    if (x.bioWas ? !text.includes(x.bioWas) : (f.traits || []).length || (f.milestones || []).length) continue
+    const text = JSON.stringify(f.bio || ''), was = x.bioWas ? ([] as string[]).concat(x.bioWas) : []
+    // with bioWas: only while the bio still holds one of those earlier texts, and not once this bio's last paragraph is in
+    const done = !!x.bio?.length && text.includes(x.bio[x.bio.length - 1].slice(0, 60))
+    if (was.length ? done || !was.some((w) => text.includes(w)) : (f.traits || []).length || (f.milestones || []).length) continue
     if (x.brandEstablished) {
       const [bslug, year] = x.brandEstablished
       const b = (await p.find({ collection: 'brands', where: { slug: { equals: bslug } }, limit: 1, depth: 0 })).docs[0]
@@ -28,6 +30,7 @@ export async function applyFounderExtras(p: Payload) {
     }
     await p.update({ collection: 'founders', id: f.id, data: {
       ...(x.credentials && { credentials: x.credentials }),
+      ...(x.headline && { headline: x.headline }),
       ...(x.bio && { bio: rich(x.bio) }),
       ...(x.traits && { traits: x.traits.map((r) => ({ label: r.label, line: r.line })) }),
       ...(x.quotes && { quotes: x.quotes }),

@@ -298,7 +298,8 @@ export const getFounder = cache(async (slug: string) => {
   const [first, ...rest] = fd.name.split(' ')
   const cities = [...new Set(locs.map((l) => l.city))]
   const sinceYear = b.since ? new Date(b.since).getUTCFullYear() : null
-  const path = (fd.milestones || []).filter((m) => m.line).sort((a, z) => (a.year || 0) - (z.year || 0)).map((m) => ({ y: m.year ? String(m.year) : '', t: m.line || '', d: '' }))
+  // a founder's own Alpha milestone ("Partners with Alpha", "Co-founds Alpha…") takes the gold Alpha dot
+  const path = (fd.milestones || []).filter((m) => m.line).sort((a, z) => (a.year || 0) - (z.year || 0)).map((m) => ({ y: m.year ? String(m.year) : '', t: m.line || '', d: '', ...(/\balpha\b/i.test(m.line || '') && /\b(partners with|joins|co-founds|partner \d)/i.test(m.line || '') ? { alpha: true } : {}) }))
   const tkName = tk ? locs[0]?.name || b.name : ''
   const tkYear = tk?.closed ? new Date(tk.closed).getUTCFullYear() : null
   if (tk) { if (tkYear && !path.some((m) => /alpha|refined/i.test(m.t))) path.push({ y: String(tkYear), t: tkName, d: `${tk.formerName} joins ${b.name} and Alpha.`, alpha: true } as never) }
