@@ -178,7 +178,8 @@ export const getTeamParams = async () => {
 /** About page leadership row: department leads plus Leadership, in CMS order. */
 export const getExecs = cache(async () => {
   const { people } = await getTeamAll()
-  return people.filter((m) => m.leader || m.dept === 'leadership').map((m) => ({ n: m.name, t: m.title, i: m.init, iOnly: m.img ? '' : m.init, img: m.img, href: m.href }))
+  // the executive team (the CMS's Executive team box), same as the Leadership row on /team; a department lead is not an executive
+  return execs(people).map((m) => ({ n: m.name, t: m.title, i: m.init, iOnly: m.img ? '' : m.init, img: m.img, href: m.href }))
 })
 
 /* ---------------- Newswire ---------------- */
