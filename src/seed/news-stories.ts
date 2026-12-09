@@ -167,7 +167,7 @@ const STORIES: S[] = [
     "headline": "Dontage joins Alpha",
     "standfirst": "Waseem Garbia’s practice in Fairfax, Virginia becomes partner 009.",
     "story": [
-      "Waseem Garbia, PA-C, founded Dontage in Fairfax, Virginia. He has more than 20 years of experience with aesthetic injectables, founded the injector training company Aesthetic Intel, and has served on advisory boards for Allergan and Revance.",
+      "Waseem Garbia, PA-C, founded Dontage in Fairfax, Virginia. A PA for more than 20 years, he is a national trainer for Allergan and Revance and received Aesthetic Intel’s Aesthetic Training Institute of the Year award in 2024 and 2026.",
       "Dontage joined Alpha in May 2024."
     ],
     "quotes": [
@@ -463,6 +463,8 @@ const norm = (s: string) => s.toLowerCase().replace(/^dr\.?\s+/, '').replace(/[^
 const FIXES: { slug: string; was: string; now: string }[] = [
   // PTR 007 (Dec 2026): Dr. Anne is an ER doctor; she never said she was board-certified in aesthetic medicine
   { slug: 'anne-therese-aesthetic-medicine-joins-alpha-aesthetics-partners', was: 'Dr. Anne Therese Stubbs opened her practice in 2005. She is board-certified in aesthetic medicine and has trained', now: 'Dr. Anne Therese Stubbs spent ten years as an ER doctor before she opened her practice in 2005. She has trained' },
+  // PTR 009 (Dec 8): Aesthetic Intel gave Waseem an award; he didn't found it. His own record: national trainer for Allergan and Revance
+  { slug: 'alpha-aesthetics-partners-welcomes-dontage-into-its-growing-network', was: 'He has more than 20 years of experience with aesthetic injectables, founded the injector training company Aesthetic Intel, and has served on advisory boards for Allergan and Revance.', now: "A PA for more than 20 years, he is a national trainer for Allergan and Revance and received Aesthetic Intel’s Aesthetic Training Institute of the Year award in 2024 and 2026." },
 ]
 async function fixNewsStories(p: Payload) {
   for (const f of FIXES) {

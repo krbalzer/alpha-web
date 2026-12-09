@@ -302,7 +302,7 @@ const PASSES: Pass[] = [
       wasIncludes: 'learned it the hard way, on the job',
       bio: [
         // dontage 01:54, 02:30, 20:50
-        "A PA since he was 22, Waseem spent years in outpatient surgery, critical cardiology and emergency medicine before his first Botox in 2002, working with a plastic surgeon. Training then was half a day on the job, before there were education centers, and he has been teaching other injectors ever since. In his words, “I'm not going to hide any of my knowledge.”",
+        "A PA since he was 22, Waseem spent years in outpatient surgery, critical cardiology and emergency medicine before his first Botox in 2012, working with a plastic surgeon. Training then was half a day on the job, before there were education centers, and he started teaching other injectors in 2016. In his words, “I'm not going to hide any of my knowledge.”",
         // dontage 06:11
         "He opened Dontage in 2018 after deciding it would be easier to build his own practice than to keep building someone else's, and moved from North Carolina to Northern Virginia to do it, near his parents and siblings.",
       ],

@@ -19,7 +19,10 @@ export async function applyFounderExtras(p: Payload) {
     if (x.record && !(f.record || []).length) await p.update({ collection: 'founders', id: f.id, data: { record: x.record } as never })
     // milestonesWas: a founder's own corrected path replaces the interview timeline, only while that old line is still in it
     if (x.milestonesWas) {
-      if (x.milestones && JSON.stringify(f.milestones || []).includes(x.milestonesWas)) {
+      // "2002 First Botox." matches that line in that year only, so a line kept in the new path under another year doesn't re-trigger
+      const ym = x.milestonesWas.match(/^(\d{4}) (.+)$/)
+      const had = ym ? ((f.milestones || []) as { year?: number; line?: string }[]).some((m) => String(m.year) === ym[1] && m.line === ym[2]) : JSON.stringify(f.milestones || []).includes(x.milestonesWas)
+      if (x.milestones && had) {
         // her own path and record come together (Dr. Anne Stubbs, Dec 2026): the record and credentials she sent replace ours too
         await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })), ...(x.record && { record: x.record }), ...(x.credentials && { credentials: x.credentials }) } as never })
         if (x.brandEstablished) { const b = (await p.find({ collection: 'brands', where: { slug: { equals: x.brandEstablished[0] } }, limit: 1, depth: 0 })).docs[0]; if (b) await p.update({ collection: 'brands', id: b.id, data: { established: x.brandEstablished[1] } as never }) }
@@ -50,6 +53,23 @@ export async function applyFounderExtras(p: Payload) {
   }
   p.logger.info(`founders: ${n} filled from founders-extra.json`)
   await amandaFixes(p)
+  await bioFixes(p)
+}
+
+/** One-phrase corrections to founder bios already in the CMS, each only while the old phrase is still there. */
+const BIO_FIXES: { slug: string; was: string; now: string }[] = [
+  // Waseem Garbia (Dec 8): his first Botox was 2012, not 2002 (he graduated PA school in 2003); teaching began in 2016
+  { slug: 'waseem-garbia', was: 'before his first Botox in 2002', now: 'before his first Botox in 2012' },
+  { slug: 'waseem-garbia', was: 'and he has been teaching other injectors ever since', now: 'and he started teaching other injectors in 2016' },
+]
+async function bioFixes(p: Payload) {
+  for (const fx of BIO_FIXES) {
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: fx.slug } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown } | undefined
+    const j = JSON.stringify(f?.bio || '')
+    if (!f || !j.includes(fx.was)) continue
+    await p.update({ collection: 'founders', id: f.id, data: { bio: JSON.parse(j.split(fx.was).join(fx.now)) } as never })
+    p.logger.info(`founders: ${fx.slug} bio corrected`)
+  }
 }
 
 /**

@@ -1,4 +1,24 @@
 {
+  "waseem-garbia": {
+    "credentials": "PA-C",
+    "milestonesWas": "2002 First Botox.",
+    "milestones": [
+      [2003, "Graduates from the physician assistant program at Jefferson College of Health Sciences."],
+      [2003, "Surgery, cardiology and the ER, through 2011."],
+      [2012, "First Botox."],
+      [2016, "Starts teaching other injectors."],
+      [2018, "Founds Dontage in Northern Virginia."],
+      [2024, "Partners with Alpha."]
+    ],
+    "record": [
+      { "year": "2024 and 2026", "kind": "Award", "title": "Aesthetic Training Institute of the Year", "org": "Aesthetic Intel" },
+      { "year": "", "kind": "Trainer", "title": "National Trainer", "org": "Allergan" },
+      { "year": "", "kind": "Trainer", "title": "National Trainer", "org": "Revance" },
+      { "year": "", "kind": "Stage", "title": "National Speaker", "org": "Ariessence" },
+      { "year": "", "kind": "Stage", "title": "National Speaker", "org": "Alma Lasers" },
+      { "year": "", "kind": "Stage", "title": "National Speaker", "org": "Cynosure" }
+    ]
+  },
   "michelle-paty": {
     "bio": [
       "Michelle Paty was a nurse and nurse practitioner in the cardiac ICU before she moved into aesthetics in 2019. Her first job trained her for four days, then put her on cheek and jawline filler with no mentor in the state. She learned as she went.",

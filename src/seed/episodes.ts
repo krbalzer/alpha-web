@@ -61,12 +61,15 @@ async function upload(p: Payload, name: string, alt: string) {
 /** Show colors that ride along with an art swap (set once, when that art lands; the CMS wins after). */
 const SHOW_COLORS: Record<string, { bg: string; fg: string }> = {
   'the-great-friends-podcast': { bg: '#444446', fg: '#F5EDDE' },
+  // walnut table and cream type from the new cover (Dec 2026)
+  'med-spa-marketing-group-chat': { bg: '#4E3626', fg: '#EDE4CF' },
 }
 
 const SHOW_ART: Record<string, string> = {
   'holding-time-back': 'htb-art-3.jpg',
   'dear-tiffany': 'dt-art-2.jpg',
   'the-great-friends-podcast': 'gf-art-4.jpg',
+  'med-spa-marketing-group-chat': 'msm-art-2.jpg',
 }
 
 async function syncArt(p: Payload) {
