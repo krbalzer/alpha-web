@@ -17,7 +17,14 @@
       [2019, "Leaves the cardiac ICU for aesthetics. Four days of training, no mentor in the state."],
       [2022, "Opens Skin Den in a 100 square foot room in Denver."],
       [2022, "Renamed Preva, for preventative aesthetics. A name that could travel."],
-      [2026, "Joins Alpha as Partner 016."]
+      [2023, "Opens Encinitas."],
+      [2026, "Partners with Alpha."]
+    ],
+    "milestonesWas": "Joins Alpha as Partner 016.",
+    "record": [
+      { "year": "2024", "kind": "Press", "title": "Featured", "org": "Extra" },
+      { "year": "2024", "kind": "Press", "title": "Featured", "org": "Us Weekly" },
+      { "year": "2024", "kind": "Press", "title": "Featured", "org": "Forbes" }
     ]
   },
   "sarah-safa": {
@@ -35,20 +42,33 @@
       [2010, "Founds Refined Aesthetics in Leesburg."],
       [2017, "Board member, Aesthetic Masterminds."],
       [2020, "Faculty for Revance and the Academy of Injection Anatomy."],
-      [2023, "Partners with Alpha as Partner 003."]
+      [2023, "Partners with Alpha."]
     ],
+    "milestonesWas": "Partners with Alpha as Partner 003.",
     "record": [
       { "year": "Since 2023", "kind": "Trainer", "title": "Key opinion leader", "org": "Sciton" },
       { "year": "Since 2021", "kind": "Faculty", "title": "National aesthetic speaker and instructor", "org": "MTF Biologics" },
       { "year": "Since 2020", "kind": "Faculty", "title": "National aesthetic speaker and instructor", "org": "Revance" },
       { "year": "Since 2020", "kind": "Faculty", "title": "Faculty member", "org": "Academy of Injection Anatomy" },
+      { "year": "Since 2019", "kind": "Expert", "title": "Expert medical witness for aesthetic lawsuits", "org": "" },
       { "year": "Since 2017", "kind": "Board", "title": "Board member", "org": "Aesthetic Masterminds" },
       { "year": "Since 2010", "kind": "Credentials", "title": "Affiliate member", "org": "American Society of Plastic Surgeons" },
       { "year": "Since 2009", "kind": "Trainer", "title": "National Ambassador Trainer", "org": "Allergan" },
+      { "year": "2009", "kind": "Press", "title": "“Top Beauty Trends of 2009” (author)", "org": "Modern Mom Magazine" },
       { "year": "Since 2008", "kind": "Faculty", "title": "Adjunct faculty and preceptor", "org": "Shenandoah University PA Program" },
+      { "year": "2008", "kind": "Press", "title": "“Read Between the Lines” (author)", "org": "Modern Mom Magazine" },
+      { "year": "2008", "kind": "Press", "title": "Interview with Val Cavalheri", "org": "Modern Mom Magazine" },
       { "year": "Since 2006", "kind": "Credentials", "title": "Certified Physician Assistant", "org": "Virginia Board of Medicine" },
       { "year": "2005", "kind": "Education", "title": "Master of Physician Assistant Studies", "org": "Shenandoah University" },
-      { "year": "2002", "kind": "Education", "title": "BS, Sports Medicine", "org": "Longwood University" }
+      { "year": "Since 2003", "kind": "Member", "title": "Member", "org": "American Academy of Physician Assistants" },
+      { "year": "2002", "kind": "Education", "title": "BS, Sports Medicine", "org": "Longwood University" },
+      { "year": "Since 2002", "kind": "Member", "title": "Member", "org": "Virginia Academy of Physician Assistants" },
+      { "year": "", "kind": "Faculty", "title": "Faculty", "org": "Allergan Medical Institute" },
+      { "year": "", "kind": "Press", "title": "“Ask a Beauty Expert”", "org": "SkinMedica" },
+      { "year": "", "kind": "Stage", "title": "Lecturer", "org": "American Association of Surgical Physician Assistants" },
+      { "year": "", "kind": "Stage", "title": "Lecturer", "org": "Titan Aesthetics Training" },
+      { "year": "", "kind": "Stage", "title": "Lecturer", "org": "American Med Spa Association" },
+      { "year": "", "kind": "Stage", "title": "Lecturer", "org": "Modern Beauty Con" }
     ]
   },
   "edwin-f-williams": {
@@ -83,8 +103,7 @@
     ],
     "headline": "From the trauma bay to her own practice.",
     "bio": [
-      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty, a co-founder of Alpha Aesthetics Partners, and the author of Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence. She built Holden Timeless Beauty from a single treatment room into a multi-location practice after a career in emergency medicine that included working in the trauma bay and flying as a Mercy Air physician. She teaches aesthetic medicine in the United States and internationally and hosts the podcast Holding Time Back with Dr. Amanda Holden. Her first book introduces her five-step Hold Time Back™ formula to help readers understand their aesthetic treatment options and make informed choices.",
-      "She came to aesthetics from the emergency department. A single mom in medical school, she chose emergency medicine to stay close to her kids, then learned the business side from a physician who ran fifteen clinics across Southern California. She opened her first room in 2017, injecting friends and family, and now teaches the business of aesthetics on stages from SXSW to AMWC. Her goal is to reach 33 million people through the practice, the stage and the teams she trains."
+      "Dr. Amanda Holden is the founder, CEO, and medical director of Holden Timeless Beauty, a co-founder of Alpha Aesthetics Partners, and the author of Hold Time Back: Your Guide to Aesthetic Medicine for Aging with Vitality and Confidence. She built Holden Timeless Beauty from a single treatment room into a multi-location practice after a career in emergency medicine that included working in the trauma bay and flying as a Mercy Air physician. She teaches aesthetic medicine in the United States and internationally and hosts the podcast Holding Time Back with Dr. Amanda Holden. Her first book introduces her five-step Hold Time Back™ formula to help readers understand their aesthetic treatment options and make informed choices."
     ],
     "milestones": [
       [2002, "Graduates with honors from UC San Diego, BS in Biology. Student research associate at Pfizer Global Research and Development."],
@@ -125,7 +144,7 @@
       { "year": "Since 2020", "kind": "Faculty", "title": "Faculty", "org": "The Aesthetic Show" },
       { "year": "Since 2020", "kind": "Faculty", "title": "Faculty and educator", "org": "RepeatMD" },
       { "year": "Since 2020", "kind": "Faculty", "title": "Faculty and national keynote speaker", "org": "BTL" },
-      { "year": "2019", "kind": "Credentials", "title": "Board certification in aesthetic medicine", "org": "American Academy of Procedural Medicine (AAOPM)" },
+      { "year": "2019", "kind": "Credentials", "title": "Board certification in aesthetic medicine", "org": "American Academy of Procedural Medicine (AAOPM), through Empire Medical Training" },
       { "year": "2018 and 2019", "kind": "Credentials", "title": "Allergan Master Injector Certification", "org": "Allergan" },
       { "year": "2017", "kind": "Award", "title": "Physician Hero Award", "org": "CEP America" },
       { "year": "", "kind": "Credentials", "title": "Board certified, emergency medicine", "org": "" },

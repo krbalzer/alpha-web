@@ -49,6 +49,23 @@ export async function applyFounderExtras(p: Payload) {
     n++
   }
   p.logger.info(`founders: ${n} filled from founders-extra.json`)
+  await amandaFixes(p)
+}
+
+/**
+ * Dr. Amanda Holden (Dec 8): her bio is the one paragraph she sent (our interview paragraph, with a personal detail, is
+ * dropped), and her AAOPM certification names Empire Medical Training. Each only while the old text is still there.
+ */
+async function amandaFixes(p: Payload) {
+  const f = (await p.find({ collection: 'founders', where: { slug: { equals: 'amanda-holden-md' } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown; record?: { title?: string | null; org?: string | null }[] | null } | undefined
+  if (!f) return
+  const x = (extra as unknown as Record<string, X>)['amanda-holden-md']
+  const data: Record<string, unknown> = {}
+  if (JSON.stringify(f.bio || '').includes('A single mom in medical school') && x?.bio?.length) data.bio = rich(x.bio)
+  const rec = f.record || []
+  if (rec.some((r) => r.org === 'American Academy of Procedural Medicine (AAOPM)'))
+    data.record = rec.map((r) => (r.org === 'American Academy of Procedural Medicine (AAOPM)' ? { ...r, org: 'American Academy of Procedural Medicine (AAOPM), through Empire Medical Training' } : r))
+  if (Object.keys(data).length) { await p.update({ collection: 'founders', id: f.id, data: data as never }); p.logger.info('founders: Amanda Holden bio and record corrected') }
 }
 
 /**
