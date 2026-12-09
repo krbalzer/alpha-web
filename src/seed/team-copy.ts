@@ -8,7 +8,7 @@ import type { Payload } from 'payload'
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const prose = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((x) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(x)] })) } })
 
-type Copy = { slugs: string[]; marker: string; title?: string; linkedin?: string; bio: string[]; quote?: { text: string; source: string }; background?: { org: string; role: string; years: string }[] }
+type Copy = { slugs: string[]; marker: string; title?: string; linkedin?: string; hero?: { line: string; metrics: { value: string; label: string }[] }; bio: string[]; quote?: { text: string; source: string }; background?: { org: string; role: string; years: string }[] }
 
 const COPY: Copy[] = [
   {
@@ -23,6 +23,12 @@ const COPY: Copy[] = [
       'At Alpha she leads the team that hires, pays, develops and supports the people behind every partner practice, so the practices can stay focused on their patients. Her first principle is to know your people. Before a partnership closes, her team is already learning what matters to the staff, what needs to stay the same and where change will be hardest. That way the first payroll lands without a hitch and the traditions a team loves carry on. Her view is simple: when the people grow, the partners grow, and so does Alpha.',
     ],
     quote: { text: "We don't want HR to be the story. We want the employee to be the story.", source: 'Karin Durham, HR website interview, Dec 1, 2026' },
+    // hero: her first principle (know your people, before day one); stats from her own words and LinkedIn, no financials
+    hero: { line: "Every partner's team, known before day one.", metrics: [
+      { value: '25+', label: 'Years leading people teams' },
+      { value: '94', label: 'People on her HR team at Forever 21' },
+      { value: '30 days', label: 'For a new partner team to enroll in benefits' },
+    ] },
     background: [
       { years: '2020 to 2023', role: 'VP, then SVP, Head of Human Resources', org: 'Community Veterinary Partners' },
       { years: '2018 to 2020', role: 'VP, Human Resources & Total Rewards', org: 'Five Below' },
@@ -38,7 +44,12 @@ const COPY: Copy[] = [
 export async function applyTeamCopy(p: Payload) {
   for (const c of COPY) {
     const m = (await p.find({ collection: 'team', where: { slug: { in: c.slugs } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; name: string; bio?: unknown } | undefined
-    if (!m || JSON.stringify(m.bio || '').includes(c.marker)) continue
+    if (!m) continue
+    // hero line and stats, once (keyed on the first stat's label), separate from the bio so either can land first
+    const cur = (await p.findByID({ collection: 'team', id: m.id, depth: 0, overrideAccess: true })) as unknown as { metrics?: { label?: string | null }[] | null }
+    if (c.hero && !(cur.metrics || []).some((x) => x.label === c.hero!.metrics[0].label))
+      await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { line: c.hero.line, metrics: c.hero.metrics } as never })
+    if (JSON.stringify(m.bio || '').includes(c.marker)) continue
     await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: {
       bio: prose(c.bio),
       ...(c.title ? { title: c.title } : {}),
