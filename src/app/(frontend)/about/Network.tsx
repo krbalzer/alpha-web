@@ -51,7 +51,8 @@ function lots(n: number) {
 // p thresholds: lead, network, back office, six floors, owners
 const AT = [0, 8, 20, 30, 38, 46, 54, 62, 70, 80]
 
-export function Network({ count, depts, h1, lede, foot }: { count: number; depts: NetDept[]; h1: string; lede: string; foot?: NetFoot }) {
+type NetCta = { label: string; href: string; link?: { label: string; href: string } }
+export function Network({ count, depts, h1, lede, foot, cta }: { count: number; depts: NetDept[]; h1: string; lede: string; foot?: NetFoot; cta?: NetCta }) {
   const [sec, p] = useScrollProgress(112, 3)
   const [ang, stage] = useTurn(-0.55, 0.00005)
   const vw0 = useView({ ox: 960, oy: 410, s: 12 }, { ox: 600, oy: 430, s: 7.4 })
@@ -187,6 +188,12 @@ export function Network({ count, depts, h1, lede, foot }: { count: number; depts
           <p className="eyebrow">About Alpha</p>
           <h1 className="display h2 sg_h sg_h1">{h1}</h1>
           <p className="sg_lede">{lede}</p>
+          {cta ? (
+            <div className="sg_hcta">
+              <a className="sg_hbtn" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>
+              {cta.link ? <a className="sg_hlink" href={cta.link.href}>{cta.link.label}</a> : null}
+            </div>
+          ) : null}
           {owners ? (
             <div className="sg_fdnote sg_step is-on" key="own">
               <span className="mono sg_n">03 · The upside</span>

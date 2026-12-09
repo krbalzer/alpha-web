@@ -17,7 +17,7 @@ export default function AboutView(props: any) {
     <div className="pg-about">
 
 <div className="dh_dark"><Nav dark></Nav></div>
-{props.net ? <Network count={props.net.count} depts={props.net.depts} foot={props.net.foot} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." /> : null}
+{props.net ? <Network count={props.net.count} depts={props.net.depts} foot={props.net.foot} h1="Aesthetics is growing up." lede="Your practice keeps its name. We bring the capital, the back office and the training." cta={{ label: "Partner with Alpha", href: "#qualify", link: { label: "How partnership works", href: "/how-it-works" } }} /> : null}
 
 {props.voices ? <Voices voices={props.voices} /> : null}
 
