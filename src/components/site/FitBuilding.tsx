@@ -16,7 +16,8 @@ const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 
 /** onPick: a click on a face follows that person here instead of opening their profile (About). */
-export function FitBuilding({ b, onPick }: { b: FitB; onPick?: (slug: string) => void }) {
+/** still: not tied to scroll (About). The floors sit open, nobody followed until someone is picked; then the line plays out on its own. */
+export function FitBuilding({ b, onPick, still }: { b: FitB; onPick?: (slug: string) => void; still?: boolean }) {
   const pick = useRef(onPick); pick.current = onPick
   const cam = useRef<HTMLDivElement>(null), tip = useRef<HTMLSpanElement>(null)
   const api = useRef<{ focus: (slug: string) => void } | null>(null)
@@ -106,6 +107,23 @@ export function FitBuilding({ b, onPick }: { b: FitB; onPick?: (slug: string) =>
       const t0 = performance.now()
       const tick = (now: number) => { swap = Math.max(0.001, ease(clamp((now - t0) / 1100))); onScroll(); if (swap < 1) requestAnimationFrame(tick); else swap = 0 }
       requestAnimationFrame(tick)
+    }
+    if (still) {
+      // About: open floors, no scroll. Picking someone plays their line to the roof; picking nobody lets it go.
+      ex = 1
+      let tw = 0
+      const tween = (to: number) => {
+        cancelAnimationFrame(tw)
+        if (reduce) { fo = to; draw(); return }
+        const from = fo, t0 = performance.now(), ms = to ? 1400 : 500
+        const tick = (now: number) => { const k = clamp((now - t0) / ms); fo = from + (to - from) * ease(k); draw(); if (k < 1) tw = requestAnimationFrame(tick) }
+        tw = requestAnimationFrame(tick)
+      }
+      draw()
+      const ro = new ResizeObserver(() => draw()); ro.observe(root)
+      if (focus) tween(1)
+      api.current = { focus: (slug) => { if (slug === focus) return; focus = slug; if (slug) { fo = 0; tween(1) } else tween(0) } }
+      return () => { cancelAnimationFrame(tw); ro.disconnect(); root.removeEventListener('click', onClick); root.removeEventListener('pointerover', onOver); root.removeEventListener('pointerout', onOut); root.removeEventListener('pointermove', onMove); world.remove(); api.current = null }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
