@@ -1,4 +1,26 @@
 {
+  "brandi-gregge": {
+    "credentials": "MSN, MBA, FNP-BC",
+    "milestonesWas": "2024 Opens Mint + Needle in Lewes.",
+    "milestones": [
+      [2011, "Becomes a nurse."],
+      [2014, "Becomes a nurse practitioner."],
+      [2014, "Begins aesthetics training."],
+      [2019, "Opens Mint + Needle in Middletown."],
+      [2023, "Opens Lewes."],
+      [2025, "Partners with Alpha."],
+      [2025, "Opens Greenville."]
+    ],
+    "record": [
+      { "year": "2025", "kind": "Award", "title": "Distinguished Women in Medical Aesthetics", "org": "American Med Spa Association" },
+      { "year": "2025", "kind": "Press", "title": "Published", "org": "Journal of Cosmetic Dermatology" },
+      { "year": "2024", "kind": "Award", "title": "Top 40 Under 40", "org": "Delaware" },
+      { "year": "2023", "kind": "Trainer", "title": "Trainer", "org": "Allergan Medical Institute (AMI)" },
+      { "year": "2023", "kind": "Press", "title": "Featured", "org": "Vogue" },
+      { "year": "2023", "kind": "Press", "title": "Featured", "org": "Harper’s Bazaar" },
+      { "year": "2020", "kind": "Press", "title": "Featured", "org": "Authority Magazine" }
+    ]
+  },
   "waseem-garbia": {
     "credentials": "PA-C",
     "milestonesWas": "2002 First Botox.",

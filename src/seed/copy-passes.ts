@@ -695,12 +695,18 @@ async function mintPlaces(p: Payload) {
   const l = (await p.find({ collection: 'locations', where: { city: { equals: 'Lewes' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
   if (l && plain(l.story).startsWith('A historic building in Lewes')) {
     // mn1 20:39 to 22:26
-    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(['Opened in 2024 in a historic building that served as the first jail and firehouse in the first city in the first state, fully renovated with a modern Nantucket-meets-Lewes charm and the original jail bars kept in place. Unlike a lot of beach towns, most of Lewes lives here year-round.']) } as never })
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: prose(['Opened in 2023 in a historic building that served as the first jail and firehouse in the first city in the first state, fully renovated with a modern Nantucket-meets-Lewes charm and the original jail bars kept in place. Unlike a lot of beach towns, most of Lewes lives here year-round.']) } as never })
     p.logger.info('copy: Mint + Needle Lewes story')
+  }
+  // Brandi Gregge (Dec 10): Lewes opened in 2023, not 2024
+  if (l && plain(l.story).startsWith('Opened in 2024 in a historic building')) {
+    await p.update({ collection: 'locations', id: l.id, overrideAccess: true, data: { story: JSON.parse(JSON.stringify(l.story).replace('Opened in 2024 in a historic building', 'Opened in 2023 in a historic building')) } as never })
+    p.logger.info('copy: Mint + Needle Lewes year')
   }
   const f = (await p.find({ collection: 'founders', where: { name: { equals: 'Brandi Gregge' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
   const ms = (f?.milestones || []) as { year?: number; line?: string }[]
-  if (f && ms.length && !ms.some((m) => m.year === 2024)) {
+  // only while her path has no Lewes line at all (her own path, Dec 10, puts Lewes in 2023)
+  if (f && ms.length && !ms.some((m) => /Lewes/.test(m.line || ''))) {
     const next = [...ms.map(({ year, line }) => ({ year, line })), { year: 2024, line: 'Opens Mint + Needle in Lewes.' }].sort((a, b) => (a.year || 0) - (b.year || 0))
     await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { milestones: next } as never })
     p.logger.info('copy: Mint + Needle founder milestones')
