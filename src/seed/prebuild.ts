@@ -93,6 +93,9 @@ const blobOk = await checkBlob((m) => console.log(m))
   // hand-written team profile copy (Karin Durham, Dec 2026), once each
   const { applyTeamCopy } = await import('./team-copy')
   await applyTeamCopy(p).catch((e) => console.warn('team copy: skipped', e))
+  // site review notes Kevin approved in code: Done or Declined, with the response the reviewer sees
+  const { applyReviewDone } = await import('./review-done')
+  await applyReviewDone(p).catch((e) => console.warn('review done: skipped', e))
   const { placeMedia } = await import('./place-media')
   if (blobOk) await placeMedia(p)
   else console.warn('media: placements skipped, Blob token cannot write')

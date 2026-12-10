@@ -1,4 +1,6 @@
+import { after } from 'next/server'
 import { db } from '@/lib/data'
+import { noteAlert } from '@/lib/review-alerts'
 
 /**
  * Site review (src/components/site/ReviewMode.tsx). The token in the reviewer's link is the only key:
@@ -70,14 +72,17 @@ export async function POST(req: Request) {
   if (kind === 'approve') { // a toggle: one sign-off per page
     const had = (await p.find({ collection: 'review-notes', where: { and: [{ reviewer: { equals: r.id } }, { path: { equals: path } }, { kind: { equals: 'approve' } }] }, limit: 5, depth: 0, overrideAccess: true })).docs
     if (had.length) { for (const h of had) await p.delete({ collection: 'review-notes', id: h.id, overrideAccess: true }); return Response.json({ ok: true, approved: false }) }
-    await p.create({ collection: 'review-notes', overrideAccess: true, data: { reviewer: r.id, path, kind, device: b.device === 'phone' ? 'phone' : 'desktop' } as never })
+    const ok = await p.create({ collection: 'review-notes', overrideAccess: true, data: { reviewer: r.id, path, kind, device: b.device === 'phone' ? 'phone' : 'desktop' } as never })
+    after(() => noteAlert(p, ok.id as number).catch(() => {}))
     return Response.json({ ok: true, approved: true })
   }
   const note = s(b.note), suggestion = s(b.suggestion)
   if (!note && !suggestion) return Response.json({ ok: false, error: 'empty' }, { status: 400 })
-  await p.create({ collection: 'review-notes', overrideAccess: true, data: {
+  const made = await p.create({ collection: 'review-notes', overrideAccess: true, data: {
     reviewer: r.id, path, kind, note, suggestion, quote: s(b.quote, 400), selector: s(b.selector, 400), device: b.device === 'phone' ? 'phone' : 'desktop',
   } as never })
+  // the record is the CMS; #alpha-site-alerts gets the note (and any same-spot conflict) right after the response
+  after(() => noteAlert(p, made.id as number).catch(() => {}))
   return Response.json({ ok: true })
 }
 
