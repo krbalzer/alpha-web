@@ -983,7 +983,7 @@ def main_markup(b):
     b = sub(r'<a class="btn btn-light" href="#classes"[^>]*>See classes</a>', '', b)
     # podcasts: CMS shows and covers
     b = sub(r'<div class="stat"><div class="stat_num">7</div><div class="stat_label">Shows</div></div>\s*<div class="stat"><div class="stat_num">\[#\]</div><div class="stat_label">Episodes</div></div>\s*<div class="stat"><div class="stat_num">\[#\]</div><div class="stat_label">Listens</div></div>',
-            '<div class="stat"><div class="stat_num">{{ nShows }}</div><div class="stat_label">Shows</div></div>', b)
+            '<div class="stat"><div class="stat_num">{{ nShows }}</div><div class="stat_label">Shows</div></div><sc-if value="{{ podEps }}"><div class="stat"><div class="stat_num">{{ podEps }}</div><div class="stat_label">Episodes</div></div><div class="stat"><div class="stat_num">{{ podHours }}</div><div class="stat_label">Hours</div></div></sc-if>', b)
     i = b.index('<div class="track" style="gap: 8px; transform: translateX({{ podShift }})">'); j = b.index('</div>\n</div>\n<p class="ph"', i) if '</div>\n</div>\n<p class="ph"' in b[i:] else None
     k = b.index('<p class="ph" style="margin: 18px 0 0; color: #5C5952">[Typographic stand-ins / swap for real cover art]</p>')
     seg = b[i:k]
@@ -1022,7 +1022,7 @@ def main_engine(e):
     e = sub(r"const EP = \[.*?\n    \];", "const EP = X.eps || [];", e)
     e = rep(e, "const eps = EP.map((e, i) => ({ ...e, btnCls: i === playing ? 'ep_play is-on' : 'ep_play', play: () => set({ playing: i }) }));",
             "const eps = EP.map((e, i) => ({ ...e, btnCls: i === playing ? 'ep_play is-on' : 'ep_play', play: () => { set({ playing: i }); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('alpha:play', { detail: e.ep })); } }));")
-    e = rep(e, "return {\n      openMenu:", "return {\n      reelVid: X.reel || { d: null, m: null },\n      net: X.net || { brands: '15', locations: '36', states: '12' }, shows: X.shows || [], nShows: String((X.shows || []).length), hasEps: EP.length > 0,\n      reel: P.map((p, i) => ({ src: p.poster || p.img, cls: 'reel_img' + (i === cut ? ' is-on' : '') })).filter((r) => r.src),\n      openMenu:")
+    e = rep(e, "return {\n      openMenu:", "return {\n      reelVid: X.reel || { d: null, m: null },\n      net: X.net || { brands: '15', locations: '36', states: '12' }, shows: X.shows || [], nShows: String((X.shows || []).length), podEps: (X.pods && X.pods.eps) || '', podHours: (X.pods && X.pods.hours) || '', hasEps: EP.length > 0,\n      reel: P.map((p, i) => ({ src: p.poster || p.img, cls: 'reel_img' + (i === cut ? ' is-on' : '') })).filter((r) => r.src),\n      openMenu:")
     e = rep(e, "const posters = P.map((p, i) => ({ cls: 'p_poster' + (i === pi ? ' is-on' : ''), tone: p.tone, hasImg: !!p.img, noImg: !p.img, img: p.img || '',",
             "const posters = P.map((p, i) => { const im = (p.film && p.film.src && p.cover) || p.img || ''; return { cls: 'p_poster' + (i === pi ? ' is-on' : '') + (p.film && p.film.src ? ' is-film' : ''), tone: p.tone, hasImg: !!im, noImg: !im, img: im,")
     e = rep(e, "cityLong: p.city }));", "cityLong: p.city }; });")
@@ -2036,7 +2036,7 @@ export default function {name}View(props: any) {{
 
 # Pages whose live files are edited directly and have drifted from their board: the porter leaves them alone.
 # About: view, engine and CSS edited by hand since Dec 2026 (re-sync before porting it again). Pass --force to port anyway.
-BY_HAND = {'About'}
+BY_HAND = {'About', 'Main'}  # Main (home): hand-edited past the board (Dec 2026); a re-port would drop the mobile film viewer, StoryVideo, EpisodeRow
 # Pages whose page.css is kept by hand (the generated CSS has drifted); the view and engine still come from the porter.
 CSS_BY_HAND = {'Profile', 'Founder'}
 

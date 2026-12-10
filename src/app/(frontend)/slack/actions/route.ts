@@ -4,6 +4,7 @@ import { mailReady } from '@/lib/mail'
 import { screenLead } from '@/lib/screen'
 import { CONCERNS, journeyCard, leadCard, screenedCard, slackSigned } from '@/lib/slack'
 import { inviteAction } from '@/lib/invites'
+import { reviewAction } from '@/lib/review-alerts'
 
 /**
  * Slack Interactivity URL for the Alpha Site app: Intro call / Pass / Undo on new partner leads in #alpha-site.
@@ -12,7 +13,7 @@ import { inviteAction } from '@/lib/invites'
 const reply = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
 const time = (d: Date) => d.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })
 
-type Payload = { type: string; user?: { id: string; name?: string; username?: string }; response_url?: string; actions?: { action_id: string; value?: string }[] }
+type Payload = { type: string; user?: { id: string; name?: string; username?: string }; response_url?: string; actions?: { action_id: string; value?: string; block_id?: string }[]; message?: { blocks?: Record<string, unknown>[] } }
 
 export async function POST(req: Request) {
   const raw = await req.text()
@@ -23,6 +24,8 @@ export async function POST(req: Request) {
   if (pl.type !== 'block_actions' || !a || !url) return new Response('')
   // profile invites: Send profile link / Not on the team / Send all (lib/invites.ts)
   if (a.action_id.startsWith('invite_')) { after(() => inviteAction(a.action_id, a.value || '', url, pl.user?.id || '')); return new Response('') }
+  // site review digest: Approve / Skip a proposed change (lib/review-alerts.ts)
+  if (a.action_id === 'review_approve' || a.action_id === 'review_skip') { after(async () => reviewAction(await db(), a.action_id, a.value || '', pl.user?.id || '', a.block_id || '', pl.message?.blocks, url)); return new Response('') }
   // a guide tapping a concern on a stage check-in (journeyCard): toggle it on the lead, redraw the card
   if (a.action_id === 'sig') {
     const [lid, key, ix] = (a.value || '').split('|'), concern = CONCERNS.at(Number(ix))

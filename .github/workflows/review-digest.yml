@@ -1,0 +1,14 @@
+# Site review digest: open notes, proposed changes with Approve / Skip, conflicts and questions, in #alpha-site-alerts.
+# 15:07 UTC = 7:07am Pacific in winter (8:07 in summer), before the 9am work session. Same secrets as sync.yml.
+name: Site review digest
+on:
+  schedule: [{ cron: '7 15 * * *' }]
+  workflow_dispatch:
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run /api/cron/review
+        run: |
+          curl -fsS --max-time 90 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/review"

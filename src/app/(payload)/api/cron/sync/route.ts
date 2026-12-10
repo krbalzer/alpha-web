@@ -3,7 +3,6 @@ import { getPayload } from 'payload'
 import { importEpisodes } from '@/seed/episodes'
 import { syncJobs } from '@/seed/jobs'
 import { nudgeInvites } from '@/lib/invites'
-import { reviewDigest } from '@/lib/review-alerts'
 
 /**
  * Mirror (every 6 hours) of the systems other teams already use: Libsyn (episodes) and Paylocity (open roles).
@@ -21,6 +20,5 @@ export async function GET(req: Request) {
     try { await run(p); out[name] = 'ok' } catch (e) { out[name] = (e as Error).message; p.logger.warn(`sync ${name}: ${(e as Error).message}`) }
   }
   try { out.invites = `nudged ${await nudgeInvites(p)}` } catch (e) { out.invites = (e as Error).message }
-  try { out.review = await reviewDigest(p, { force: new URL(req.url).searchParams.get('digest') === 'now' }) } catch (e) { out.review = (e as Error).message }
   return Response.json({ ...out, at: new Date().toISOString() })
 }

@@ -140,5 +140,5 @@ export async function seedEpisodeHeadshots(p: Payload) {
   }
   const msg = `headshots: ${hits.length} files, ${set} headshots set (${Math.round(saved / 1e6)}MB saved by WebP), ${linked} people added to episodes, ${created} new speakers, ${restored} earlier photos put back, ${left} left for the next deploy`
   p.logger.info(msg)
-  if (set || linked || restored || odd.length) await slack('alerts', [`:frame_with_picture: *Podcast headshots from Drive*`, msg, ...odd.slice(0, 25).map((x) => `• ${x}`), odd.length > 25 ? `…and ${odd.length - 25} more` : ''].filter(Boolean).join('\n')).catch(() => {})
+  if (set || linked || restored) await slack('alerts', [`:frame_with_picture: *Podcast headshots from Drive*`, msg, ...odd.slice(0, 25).map((x) => `• ${x}`), odd.length > 25 ? `…and ${odd.length - 25} more` : ''].filter(Boolean).join('\n')).catch(() => {})
 }

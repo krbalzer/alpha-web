@@ -60,8 +60,7 @@ export async function noteAlert(p: Payload, id: number) {
  * nothing on the site changes until Kevin approves.
  */
 export async function reviewDigest(p: Payload, opts: { force?: boolean } = {}) {
-  const h = new Date().getUTCHours()
-  if (!opts.force && (h < 14 || h >= 20)) return 'not digest hours' // once a day, morning Pacific, on the 6-hourly sync
+  void opts // posted once a day by .github/workflows/review-digest.yml (7am Pacific), ahead of the 9am work session
   const notes = (await p.find({ collection: 'review-notes', where: { and: [{ status: { in: OPEN } }, { kind: { not_equals: 'approve' } }] }, limit: 1000, depth: 1, overrideAccess: true, sort: 'path' })).docs as unknown as Note[]
   if (!notes.length) return 'no open notes'
   const since = Date.now() - 26 * 3600_000
@@ -70,14 +69,28 @@ export async function reviewDigest(p: Payload, opts: { force?: boolean } = {}) {
   for (const n of notes) byPage.set(n.path, [...(byPage.get(n.path) || []), n])
   const plan = await draftPlan(notes).catch(() => null)
   const head = `:clipboard: *Site review digest* · ${notes.length} open note${notes.length === 1 ? '' : 's'} on ${byPage.size} page${byPage.size === 1 ? '' : 's'}${fresh ? ` · ${fresh} new since yesterday` : ''}`
-  const body = plan
-    ? [
-        plan.conflicts.length ? `*:crossed_swords: To settle*\n${plan.conflicts.map((c) => `• ${esc(c)}`).join('\n')}` : '',
-        `*Proposed changes*\n${plan.changes.map((c) => `• ${c.notes.map((i) => `#${i}`).join(' ')} ${page(c.path)}: ${esc(c.change)}`).join('\n')}`,
-        plan.questions.length ? `*Needs a call*\n${plan.questions.map((q) => `• ${esc(q)}`).join('\n')}` : '',
-      ]
-    : [...byPage].map(([path, ns]) => `*${page(path)}*\n${ns.map((n) => `• ${link(n)} ${esc(who(n))}: ${esc((n.suggestion ? `use “${n.suggestion}”` : n.note || '').slice(0, 200))}${n.status === 'conflict' ? ' :crossed_swords:' : ''}`).join('\n')}`)
-  await slack('alerts', [head, ...body.filter(Boolean), '_Nothing changes on the site until Kevin approves._'].join('\n\n').slice(0, 39000))
+  const sec = (text: string) => ({ type: 'section', text: { type: 'mrkdwn', text: text.slice(0, 2900) } })
+  if (!plan) {
+    const text = [head, ...[...byPage].map(([path, ns]) => `*${page(path)}*\n${ns.map((n) => `• ${link(n)} ${esc(who(n))}: ${esc((n.suggestion ? `use “${n.suggestion}”` : n.note || '').slice(0, 200))}${n.status === 'conflict' ? ' :crossed_swords:' : ''}`).join('\n')}`)].join('\n\n')
+    await slack('alerts', text.slice(0, 39000))
+    return `digest: ${notes.length} notes (no draft)`
+  }
+  // one Approve / Skip pair per proposed change; Slack allows 50 blocks a message, so changes go out 20 at a time
+  const top = [sec(head)]
+  if (plan.conflicts.length) top.push(sec(`*:crossed_swords: To settle* (not worked until you pick)\n${plan.conflicts.map((c) => `• ${esc(c)}`).join('\n')}`))
+  if (plan.questions.length) top.push(sec(`*:grey_question: Needs a call*\n${plan.questions.map((q) => `• ${esc(q)}`).join('\n')}`))
+  const rows = plan.changes.map((c, i) => [
+    sec(`*${i + 1}.* ${c.notes.map((id) => `<${site()}/admin/collections/review-notes/${id}|#${id}>`).join(' ')} ${page(c.path)}\n${esc(c.change)}`),
+    { type: 'actions', block_id: `rv_${i}_${c.notes.join('-')}`, elements: [
+      { type: 'button', style: 'primary', text: { type: 'plain_text', text: 'Approve' }, action_id: 'review_approve', value: JSON.stringify({ n: c.notes, p: c.path, c: c.change.slice(0, 1500) }) },
+      { type: 'button', text: { type: 'plain_text', text: 'Skip' }, action_id: 'review_skip', value: JSON.stringify({ n: c.notes, p: c.path, c: c.change.slice(0, 1500) }) },
+    ] },
+  ])
+  const foot = { type: 'context', elements: [{ type: 'mrkdwn', text: 'Approve and the 9am session makes the change and sends you a ready-to-push summary. Skip and the note is closed as not changing. Nothing goes live until you push.' }] }
+  const chunks: Record<string, unknown>[][] = []
+  for (let i = 0; i < rows.length; i += 20) chunks.push(rows.slice(i, i + 20).flat())
+  if (!chunks.length) chunks.push([])
+  for (let i = 0; i < chunks.length; i++) await slack('alerts', i ? `${head} (continued)` : head, [...(i ? [] : top), ...chunks[i], ...(i === chunks.length - 1 ? [foot] : [])])
   return `digest: ${notes.length} notes`
 }
 
@@ -101,4 +114,22 @@ async function draftPlan(notes: Note[]): Promise<Plan | null> {
   if (!r.ok) return null
   const j = (await r.json()) as { content: { type: string; input?: Plan }[] }
   return j.content.find((c) => c.type === 'tool_use')?.input || null
+}
+
+/** Approve / Skip on a digest change (Slack interactivity). Only REVIEW_APPROVERS may decide; the row redraws with who and when. */
+const REVIEW_APPROVERS = ['U06BYD4LJ87'] // Kevin
+export async function reviewAction(p: Payload, action: string, value: string, by: string, blockId: string, blocks: Record<string, unknown>[] | undefined, url: string) {
+  const post = (body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+  if (!REVIEW_APPROVERS.includes(by)) return void post({ response_type: 'ephemeral', replace_original: false, text: 'Only Kevin can approve or skip review changes.' })
+  let v: { n: number[]; p: string; c: string }
+  try { v = JSON.parse(value) } catch { return }
+  const ok = action === 'review_approve'
+  for (const id of v.n || []) {
+    const cur = (await p.findByID({ collection: 'review-notes', id, depth: 0, overrideAccess: true }).catch(() => null)) as { status?: string } | null
+    if (!cur || cur.status === 'done' || cur.status === 'declined') continue
+    await p.update({ collection: 'review-notes', id, overrideAccess: true, data: ok ? { status: 'accepted' } : { status: 'declined', response: 'Reviewed; not changing this one for launch.' } as never })
+  }
+  const when = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })
+  const mark = { type: 'context', elements: [{ type: 'mrkdwn', text: ok ? `:white_check_mark: *Approved* by <@${by}> at ${when}. Queued for the 9am session.` : `:fast_forward: *Skipped* by <@${by}> at ${when}. Note${(v.n || []).length === 1 ? '' : 's'} closed as not changing.` }] }
+  if (blocks?.length) await post({ replace_original: true, blocks: blocks.map((b) => ((b as { block_id?: string }).block_id === blockId ? mark : b)) })
 }

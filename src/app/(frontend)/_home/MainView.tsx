@@ -232,6 +232,7 @@ export default function MainView(props: any) {
 <div style={{"display": "flex", "flexDirection": "column", "alignItems": "flex-end", "gap": "28px"} as React.CSSProperties}>
 <div className="stats">
 <div className="stat"><div className="stat_num">{v.nShows}</div><div className="stat_label">Shows</div></div>
+{v.podEps ? (<><div className="stat"><div className="stat_num">{v.podEps}</div><div className="stat_label">Episodes</div></div><div className="stat"><div className="stat_num">{v.podHours}</div><div className="stat_label">Hours</div></div></>) : null}
 </div>
 <div className="arrows"><button className="arrow" aria-label="Previous show" onClick={v.podPrev} disabled={v.podAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next show" onClick={v.podNext} disabled={v.podAtEnd}><Arrow dir="r" /></button></div>
 </div>

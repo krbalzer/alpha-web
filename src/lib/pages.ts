@@ -464,6 +464,8 @@ export const getHome = cache(async () => {
     reel: HOME_REEL,
     net: { brands: String(net.brands), locations: String(net.locations), states: String(net.states) },
     P, depts, eps, shows: shows.map((s) => showCard(s, 0)),
+    // podcast stats beside Shows (Jeff's review note #1): live episodes and hours of conversation, from the episode durations
+    pods: await getEpisodes().then((all) => ({ eps: all.length.toLocaleString('en-US'), hours: Math.round(all.reduce((t, e) => t + (e.duration || 0), 0) / 3600).toLocaleString('en-US') })).catch(() => null),
   }
 })
 

@@ -9,6 +9,8 @@ import { slack } from '@/lib/slack'
 type Done = { id: number; status: 'done' | 'declined'; response: string }
 export const RESOLVED: Done[] = [
   // { id: 12, status: 'done', response: 'Changed to "…" on the About page.' },
+  // Dec 10, Jeff Peel (test run)
+  { id: 1, status: 'done', response: 'Added Episodes and Hours beside Shows on the home page. Hours is the total running time of every live episode; listen counts are not on the site yet.' },
 ]
 
 export async function applyReviewDone(p: Payload) {
