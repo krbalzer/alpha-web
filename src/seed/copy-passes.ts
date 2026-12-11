@@ -256,7 +256,7 @@ const PASSES: Pass[] = [
         headline: 'Partnership and collaboration is important to growth and to provide opportunity for our team members.',
         body: prose([
           // rne 30:06 to 33:18; rne2 00:55, 04:11
-          "Michelle had been getting offers for years. Her co-founder Linda was getting ready to retire, and Michelle wanted the business side, marketing, finance, HR and legal, off her plate so she could stay clinical. Her husband suggested waiting a few years, at least until the new Newburyport space was built out. She didn't want to wait: “Partnership and collaboration is important to growth and to provide opportunity for our team members, and I didn't wanna wait on that.” Before us she financed every new location herself, signing personal guarantees with small banks. Since partnering, Salem has grown inside its own building and Boston has become the fourth location.",
+          "Michelle had been getting offers for years, and she wanted the business side, marketing, finance, HR and legal, off her plate so she could stay clinical. Her husband suggested waiting a few years, at least until the new Newburyport space was built out. She didn't want to wait: “Partnership and collaboration is important to growth and to provide opportunity for our team members, and I didn't wanna wait on that.” Before us she financed every new location herself, signing personal guarantees with small banks. Since partnering, Salem has grown inside its own building and Boston has become the fourth location.",
         ]),
       },
     },
@@ -267,7 +267,7 @@ const PASSES: Pass[] = [
         // rne (founder background)
         "A nurse practitioner for more than twenty years, Michelle was steered toward the profession by her father, a tax consultant who noticed his NP clients were the happiest people he saw. She was a surgical nurse, then an NP in primary and palliative care. She trained in Botox and fillers on the side, worked at day spas and then for a Boston-area physician doing lasers and injectables, and saw that nobody on the North Shore had an NP-led practice.",
         // rne 07:08, 20:00
-        "She and Linda, a master's-prepared nurse, started RN Esthetics in 2012 because, in her words, “We thought nurses should be doing aesthetic medicine.” What worries her now is how easy social media makes the work look, and she has built the practice on the opposite: ongoing training and treatments delivered as medicine.",
+        "She co-founded RN Esthetics in 2012 because, in her words, “We thought nurses should be doing aesthetic medicine.” What worries her now is how easy social media makes the work look, and she has built the practice on the opposite: ongoing training and treatments delivered as medicine.",
       ],
     },
   },
@@ -613,6 +613,24 @@ async function atamPlaces(p: Payload) {
 }
 
 /** RNE, Nov 30: Salem (our voice, real dates instead of the "[Year]" placeholder), Newburyport (2024 space), Boston (new story, if the location exists). */
+/** Michelle Doran (Dec 11): her co-founder is not named on the site. Strips the name from the brand's why and practice copy, only while it is there. */
+async function rneNoCoFounderName(p: Payload) {
+  const b = (await p.find({ collection: 'brands', where: { ptr: { equals: 8 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!b) return
+  const swaps: [string, string][] = [
+    ["Michelle had been getting offers for years. Her co-founder Linda was getting ready to retire, and Michelle wanted", "Michelle had been getting offers for years, and she wanted"],
+    ['In 2012 she and fellow nurse Linda started RN Esthetics', 'In 2012 she co-founded RN Esthetics'],
+  ]
+  const data: Record<string, unknown> = {}
+  for (const k of ['why', 'practice']) {
+    let j = JSON.stringify(b[k] ?? null)
+    const was = j
+    for (const [a, c] of swaps) j = j.split(a).join(c)
+    if (j !== was) data[k] = JSON.parse(j)
+  }
+  if (Object.keys(data).length) { await p.update({ collection: 'brands', id: b.id, overrideAccess: true, data: data as never }); p.logger.info('copy: RN Esthetics co-founder name removed') }
+}
+
 async function rnePlaces(p: Payload) {
   const brand = (await p.find({ collection: 'brands', where: { ptr: { equals: 8 } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
   if (!brand) return
@@ -1135,6 +1153,7 @@ export async function applyCopyPasses(p: Payload) {
   await williamsPlaces(p)
   await atamPlaces(p)
   await rnePlaces(p)
+  await rneNoCoFounderName(p)
   await dontagePlaces(p)
   await camiPass(p)
   await inbloomPlaces(p)

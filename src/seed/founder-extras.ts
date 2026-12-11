@@ -59,6 +59,8 @@ export async function applyFounderExtras(p: Payload) {
 
 /** One-phrase corrections to founder bios already in the CMS, each only while the old phrase is still there. */
 const BIO_FIXES: { slug: string; was: string; now: string }[] = [
+  // Michelle Doran (Dec 11): her co-founder is not named
+  { slug: 'michelle-doran', was: "She and Linda, a master's-prepared nurse, started RN Esthetics in 2012 because", now: "She co-founded RN Esthetics in 2012 because" },
   // Waseem Garbia (Dec 8): his first Botox was 2012, not 2002 (he graduated PA school in 2003); teaching began in 2016
   { slug: 'waseem-garbia', was: 'before his first Botox in 2002', now: 'before his first Botox in 2012' },
   { slug: 'waseem-garbia', was: 'and he has been teaching other injectors ever since', now: 'and he started teaching other injectors in 2016' },
@@ -140,4 +142,69 @@ export async function ensureTuckInFounders(p: Payload) {
   }
   const ids = (tk.founders || []).map((x) => (typeof x === 'object' ? x.id : x))
   if (!ids.includes(f.id)) await p.update({ collection: 'tuck-ins', id: tk.id, overrideAccess: true, data: { founders: [...ids, f.id] } as never })
+  await lynnFromCv(p, f.id)
+}
+
+/**
+ * Dr. Lynn Nieman's CV and dates (Kevin, Dec 11): her path and record fill while empty; the bio gains a third paragraph
+ * only while it is still the two we drafted. No contact details from the CV.
+ */
+const LYNN_CV = {
+  bio3: 'Before aesthetics she spent more than a decade in anesthesiology, after an MD from The Ohio State University and residency at the University of Texas Health Science Center, San Antonio: Cumberland Anesthesia Associates, the Cleveland Clinic and, since 2013, Winchester Anesthesiologists. She completed the A4M aesthetic medicine fellowship and has trained with injectors from Arthur Swift and Sebastian Cotofana to Kate Goldie. She teaches too, from neurotoxin and filler training for her own team to nerve blocks as an AmSpa featured presenter, mentors Alpha partner injectors and serves as medical director for five other practices.',
+  milestones: [
+    [2001, 'MD, The Ohio State University.'],
+    [2005, 'Residency, University of Texas Health Science Center, San Antonio.'],
+    [2007, 'Cumberland Anesthesia Associates, 2007 to 2011.'],
+    [2012, 'Cleveland Clinic, Department of Anesthesiology.'],
+    [2013, 'Joins Winchester Anesthesiologists.'],
+    [2018, 'Comes to aesthetics while a riding fall keeps her out of the OR.'],
+    [2019, 'First injectables training with Sarah Safa.'],
+    [2020, 'Opens Blossom Medical in Winchester.'],
+    [2026, 'Blossom joins Refined Aesthetics as Refined at Blossom.'],
+  ] as [number, string][],
+  record: ([
+    ['Since 2020', 'Founder', 'Founder', 'Blossom Medical, now Refined at Blossom'],
+    ['Since 2013', 'Practice', 'Physician anesthesiologist', 'Winchester Anesthesiologists, Inc.'],
+    ['2012 to 2013', 'Practice', 'Department of Anesthesiology', 'Cleveland Clinic'],
+    ['2007 to 2011', 'Practice', 'Anesthesiologist', 'Cumberland Anesthesia Associates'],
+    ['2006 to 2007', 'Faculty', 'Department of Anesthesiology', 'University of North Carolina'],
+    ['2005 to 2006', 'Faculty', 'Department of Anesthesiology', 'University of Texas Health Science Center, San Antonio'],
+    ['', 'Credentials', 'Board certified anesthesiologist', ''],
+    ['', 'Credentials', 'Aesthetic medicine fellowship', 'A4M'],
+    ['', 'Credentials', 'Licensed in Virginia, Texas and North Carolina', ''],
+    ['', 'Practice', 'Medical director for five additional practices', ''],
+    ['', 'Expert', 'ZO Skin Health expert', 'ZO Skin Health'],
+    ['', 'Stage', 'Featured presenter: Safe and Effective Use of Local Anesthetics and Nerve Blocks for the Aesthetic Provider', 'AmSpa'],
+    ['', 'Trainer', 'Alpha Injectors Mentor: shadow and hands-on experiences for Alpha partner injectors', 'Alpha'],
+    ['', 'Trainer', 'Neurotoxin and HA filler didactic books and hands-on private training', ''],
+    ['', 'Brand', 'Sculpt and Lift campaign', 'Galderma'],
+    ['2026', 'Training', 'Traceless Injectable Treatment Masterclass', 'Dr. Kate Goldie'],
+    ['2025', 'Training', 'Cadaver lab', 'AMI'],
+    ['2023', 'Training', 'Cadaver lab, Academy of Injection Anatomy', 'Dr. Chris Surek'],
+    ['2020, 2023', 'Training', 'Injectable training', 'Dr. Thuy Doan'],
+    ['', 'Training', 'Master Injector Class', 'Arthur Swift and Sebastian Cotofana'],
+    ['', 'Training', 'Advanced laser training', 'Sciton, Dr. Christopher Robb'],
+    ['', 'Training', 'Sculptra training', 'Erika Barry'],
+    ['', 'Training', 'Sculptra training', 'George Baxter Holder'],
+    ['', 'Training', 'Fern Technique hands-on training', 'Dr. Tom Van Eijk'],
+    ['', 'Training', 'Ultrasound training, Face-It Live', 'Dr. Gretchen Frieling'],
+    ['', 'Training', 'Needle Art', 'Dr. Christian Subbio'],
+    ['', 'Training', 'Confidence Lab', 'Rana Kennelly'],
+    ['', 'Training', 'Patient consultation and injection confidence', 'Rana Kennelly, Waseem Garbia and Erika Barry'],
+    ['', 'Training', 'Neurotoxin and HA filler roundtable', 'Lori Robertson'],
+    ['', 'Training', 'Injection roundtable', 'Dr. Stephen Yoelin'],
+    ['', 'Training', 'Hormone Therapy for Early Adopters', 'Dr. Rachel Rubin'],
+    ['', 'Training', 'Full face assessment and balancing with HA filler', 'Zack Ally'],
+    ['', 'Training', 'HA filler and neurotoxin training', 'Sarah Safa'],
+  ] as [string, string, string, string][]).map(([year, kind, title, org]) => ({ year, kind, title, org })),
+}
+
+async function lynnFromCv(p: Payload, id: number) {
+  const f = (await p.findByID({ collection: 'founders', id, depth: 0, overrideAccess: true })) as { bio?: unknown; milestones?: unknown[]; record?: unknown[] }
+  const data: Record<string, unknown> = {}
+  if (!(f.milestones || []).length) data.milestones = LYNN_CV.milestones.map(([year, line]) => ({ year, line }))
+  if (!(f.record || []).length) data.record = LYNN_CV.record
+  const bio = JSON.stringify(f.bio || '')
+  if (LYNN.data.bio.every((b) => bio.includes(b.slice(0, 80))) && !bio.includes(LYNN_CV.bio3.slice(0, 60))) data.bio = rich([...LYNN.data.bio, LYNN_CV.bio3])
+  if (Object.keys(data).length) { await p.update({ collection: 'founders', id, overrideAccess: true, data: data as never }); p.logger.info('founders: Lynn Nieman filled from her CV') }
 }

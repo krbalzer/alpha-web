@@ -113,6 +113,37 @@
       { "year": "", "kind": "Stage", "title": "Lecturer", "org": "Modern Beauty Con" }
     ]
   },
+  "michelle-doran": {
+    "credentials": "MSN, APRN, BC, CANS",
+    "milestones": [
+      [1996, "BSN, UMass Amherst."],
+      [2001, "MSN, Boston College."],
+      [2001, "Begins as a nurse practitioner in primary and palliative care."],
+      [2012, "Co-founds RN Esthetics in Lynnfield."],
+      [2017, "Opens Salem."],
+      [2019, "Opens Newburyport."],
+      [2023, "Expands Newburyport."],
+      [2024, "Partners with Alpha."],
+      [2026, "Opens RN Esthetics Boston."]
+    ],
+    "milestonesWas": "2013 First Best of the North Shore.",
+    "record": [
+      { "year": "2026", "kind": "Faculty", "title": "Faculty, cadaver lab", "org": "Modern Beauty Con" },
+      { "year": "2025", "kind": "Award", "title": "Women in Aesthetic Leadership Award", "org": "" },
+      { "year": "Since 2021", "kind": "Trainer", "title": "Clinical faculty", "org": "Academy for Injection Anatomy" },
+      { "year": "Since 2015", "kind": "Trainer", "title": "National trainer", "org": "Allergan Medical Aesthetics" },
+      { "year": "", "kind": "Award", "title": "Hall of Fame", "org": "Best of the North Shore" },
+      { "year": "", "kind": "Credentials", "title": "MSN, APRN, BC, CANS", "org": "" }
+    ]
+  },
+  "becky-mcdonald": {
+    "bioWas": "Becky spent her banking career restructuring operations",
+    "headline": "Co-founder",
+    "bio": [
+      "Becky spent 17 years in banking, most of them in senior management: running operational departments, leading teams, restructuring processes and keeping banks in compliance with federal regulations. She holds an associate degree in business administration.",
+      "She left banking to build something of her own and runs the business side of Privé as its co-founder, with the same attention to detail and well-organized operations that defined her banking career. She and Brandice decide everything together, and partnership gave her what she had not had in fourteen years: support for her role, and time to look forward."
+    ]
+  },
   "edwin-f-williams": {
     "bioWas": "still does the facelift surgery he teaches",
     "credentials": "MD, FACS",
