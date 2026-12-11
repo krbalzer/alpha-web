@@ -34,9 +34,13 @@ export function Player() {
         {e && (
           <>
             <div className="pp_in">
-              <button className="pp_art" style={{ background: e.bg, color: e.fg }} onClick={() => setDrawer(!drawer)} aria-label="Show chapters and up next" aria-expanded={drawer}>{e.art ? <img src={opt(e.art, 256)} alt="" /> : e.showShort || e.show}{s.queue.length > 0 && <i className="pp_qn" aria-label={`${s.queue.length} up next`}>{s.queue.length}</i>}</button>
+              {e.href
+                ? <Link className="pp_art" href={e.href} style={{ background: e.bg, color: e.fg }} onClick={() => setDrawer(false)} aria-label={`Open ${e.title}`}>{e.art ? <img src={opt(e.art, 256)} alt="" /> : e.showShort || e.show}</Link>
+                : <span className="pp_art" style={{ background: e.bg, color: e.fg }}>{e.art ? <img src={opt(e.art, 256)} alt="" /> : e.showShort || e.show}</span>}
               <div className="pp_mid">
-                <button className="pp_ti" onClick={() => setDrawer(!drawer)} aria-expanded={drawer}><b>{e.title}</b><span>{e.show}{e.n ? ` // EP ${e.n}` : ''}</span></button>
+                {e.href
+                  ? <Link className="pp_ti" href={e.href} onClick={() => setDrawer(false)}><b>{e.title}</b><span>{e.show}{e.n ? ` // EP ${e.n}` : ''}</span></Link>
+                  : <div className="pp_ti"><b>{e.title}</b><span>{e.show}{e.n ? ` // EP ${e.n}` : ''}</span></div>}
                 <div className="pp_ctl">
                   <button className="pp_b pp_skip" onClick={() => s.skip(-15)} aria-label="Back 15 seconds" title="Back 15 seconds"><Back /></button>
                   <button className="pp_b pp_play" onClick={s.toggle} aria-label={s.playing ? 'Pause' : 'Play'}>{s.playing ? <Pause /> : <Play />}</button>
@@ -52,6 +56,7 @@ export function Player() {
               </div>
               <div className="pp_faces">{e.speakers.slice(0, 4).map((p) => <span key={p.name} title={p.name}>{p.img ? <img src={opt(p.img, 128)} alt="" loading="lazy" /> : p.initials}</span>)}</div>
               <div className="pp_right">
+                <button className="pp_mb" onClick={() => setDrawer(!drawer)} aria-label="Chapters and up next" aria-expanded={drawer}><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M0 1h14M0 5h14M0 9h9" stroke="currentColor" strokeWidth="1.4" /></svg>{s.queue.length > 0 && <i className="pp_qn" aria-label={`${s.queue.length} up next`}>{s.queue.length}</i>}</button>
                 <button className="pp_pill" onClick={s.cycleRate} aria-label="Playback speed">{s.rate}x</button>
                 <button className="pp_x" onClick={s.close} aria-label="Close player">×</button>
               </div>
@@ -69,7 +74,9 @@ export function Player() {
                 <div>
                   <h4>Up next{s.queue.length ? ` (${s.queue.length})` : ''}</h4>
                   {s.queue.map((q) => (
-                    <div className="pp_q" key={q.id}><i style={{ background: q.bg }}>{q.art && <img src={opt(q.art, 256)} alt="" loading="lazy" />}</i><div><b>{q.title}</b><span>{q.show}{q.n ? ` · EP ${q.n}` : ''}</span></div>
+                    <div className="pp_q" key={q.id}>{q.href
+                      ? <><Link className="pp_qi" href={q.href} onClick={() => setDrawer(false)} tabIndex={-1} aria-hidden="true"><i style={{ background: q.bg }}>{q.art && <img src={opt(q.art, 256)} alt="" loading="lazy" />}</i></Link><Link className="pp_qt" href={q.href} onClick={() => setDrawer(false)}><b>{q.title}</b><span>{q.show}{q.n ? ` · EP ${q.n}` : ''}</span></Link></>
+                      : <><i style={{ background: q.bg }}>{q.art && <img src={opt(q.art, 256)} alt="" loading="lazy" />}</i><div><b>{q.title}</b><span>{q.show}{q.n ? ` · EP ${q.n}` : ''}</span></div></>}
                       <span className="pp_qa"><button onClick={() => s.play(q)}>Play</button><button className="pp_qx" onClick={() => s.dequeue(q.id)} aria-label={`Remove ${q.title} from Up next`}>×</button></span></div>
                   ))}
                   {!s.queue.length && <p className="k" style={{ margin: '10px 0 0' }}>Add episodes with + Queue on any list.</p>}
@@ -85,7 +92,9 @@ export function Player() {
           onPointerDown={(ev) => { swipe.current = ev.clientY }}
           onPointerUp={(ev) => { if (swipe.current !== null && ev.clientY - swipe.current > 40) s.close(); swipe.current = null }}>
           <i className="mpp_grab" aria-hidden="true" />
-          <i className="a" style={{ background: e.bg }}>{e.art && <img src={opt(e.art, 256)} alt="" />}</i>
+          {e.href
+            ? <Link href={e.href} tabIndex={-1} aria-hidden="true" style={{ display: 'block' }}><i className="a" style={{ background: e.bg }}>{e.art && <img src={opt(e.art, 256)} alt="" />}</i></Link>
+            : <i className="a" style={{ background: e.bg }}>{e.art && <img src={opt(e.art, 256)} alt="" />}</i>}
           {e.href ? <Link className="mpp_t" href={e.href}><b>{e.title}</b><span>{e.show}{e.n ? ` // EP ${e.n}` : ''}</span></Link> : <div><b>{e.title}</b><span>{e.show}{e.n ? ` // EP ${e.n}` : ''}</span></div>}
           <button onClick={s.toggle} aria-label={s.playing ? 'Pause' : 'Play'}>{s.playing ? <Pause /> : <span className="pl"><Play /></span>}</button>
           {s.queue.length > 0 && <button className="mpp_n" onClick={() => s.play(s.queue[0])} aria-label={`Play next: ${s.queue[0].title}`}><Next /></button>}

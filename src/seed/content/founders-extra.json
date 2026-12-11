@@ -117,25 +117,53 @@
     "bioWas": "still does the facelift surgery he teaches",
     "credentials": "MD, FACS",
     "bio": [
-      "Dr. Edwin Williams has practiced facial plastic surgery since 1993. He is double board certified, in facial plastic and reconstructive surgery and in otolaryngology, head and neck surgery, and specializes in facial rejuvenation and rhinoplasty. He founded the Williams Center Plastic Surgery Specialists in Latham, New York, which has grown into a 21,000 square foot facility with more than 75 staff and now includes the Saratoga Hair Transplant Center.",
-      "He served on the board of the American Academy of Facial Plastic and Reconstructive Surgery for more than a decade, as its president from 2015 to 2016, and was named a Castle Connolly Top Doctor in New York for facial plastic surgery from 2016 to 2019. He holds an academic appointment as a clinical professor of surgery, teaches residents at Albany Medical Center and received the American Medical Association Physician Recognition Award for his teaching. His fellowship trains two facial plastic surgeons a year."
+      "Dr. Edwin Williams is a double board certified facial plastic surgeon, in facial plastic and reconstructive surgery and in otolaryngology, head and neck surgery, with more than three decades in practice. He graduated from Cornell with honors and the Academic Achievement Award for the highest cumulative GPA, studied medicine at the University at Buffalo's Jacobs School of Medicine and Biomedical Sciences, completed his otolaryngology residency in Syracuse and trained in facial plastic and reconstructive surgery at the University of Illinois Chicago.",
+      "In 1993 he founded Williams Center Plastic Surgery Specialists in Latham, New York, and grew it into a 24,000 square foot facility with a freestanding ambulatory surgery center and a team of surgical associates and partners. He acquired Saratoga Hair Transplant Center in 2015, moved it into the Latham facility in 2024 and opened a second Rejuva Center location in Saratoga Springs in 2025.",
+      "Teaching runs through all of it. He has directed a fellowship in facial plastic and reconstructive surgery for more than 25 years, mentoring hundreds of physicians, and is a clinical professor in the Department of Surgery at Albany Medical College. He served 12 years on the board of the American Academy of Facial Plastic and Reconstructive Surgery, as its president from 2015 to 2016, and was named a Castle Connolly Top Doctor in New York from 2016 to 2026. He has written surgical books on the extended deep plane facelift, rhinoplasty and blepharoplasty, hosts The White Coat Entrepreneur, and is a founding member of Alpha and chair of its Clinical Advisory Board."
     ],
     "milestones": [
-      [1993, "Begins practicing facial plastic surgery."],
+      [1982, "Bachelor of Science with honors, Cornell University. Academic Achievement Award for the highest cumulative GPA."],
+      [1986, "Completes medical school at the University at Buffalo's Jacobs School of Medicine and Biomedical Sciences."],
+      [1987, "Internship in general surgery and ENT, SUNY Health Sciences Center, Syracuse."],
+      [1991, "Completes otolaryngology residency, Syracuse."],
+      [1992, "Fellowship in facial plastic and reconstructive surgery, University of Illinois Chicago."],
+      [1993, "Founds Williams Center Plastic Surgery Specialists in Latham, New York."],
+      [1999, "Becomes a fellowship director in facial plastic and reconstructive surgery."],
       [2015, "Acquires Saratoga Hair Transplant Center."],
       [2015, "President, American Academy of Facial Plastic and Reconstructive Surgery, 2015 to 2016."],
-      [2016, "Castle Connolly Top Doctor, New York, 2016 to 2019."],
-      [2023, "Partners with Alpha as Partner 006."]
+      [2016, "Castle Connolly Top Doctor, New York, 2016 to 2026."],
+      [2023, "Partners with Alpha as a founding member."],
+      [2024, "Saratoga Hair Transplant Center moves into the Williams Center in Latham."],
+      [2025, "Opens a second Rejuva Center location in Saratoga Springs."]
     ],
+    "milestonesWas": "Partners with Alpha as Partner 006.",
     "record": [
-      { "year": "2016 to 2019", "kind": "Award", "title": "Castle Connolly Top Doctor, facial plastic surgery", "org": "New York" },
+      { "year": "2016 to 2026", "kind": "Award", "title": "Castle Connolly Top Doctor, facial plastic surgery", "org": "New York" },
       { "year": "2015 to 2016", "kind": "Board", "title": "President", "org": "American Academy of Facial Plastic and Reconstructive Surgery" },
-      { "year": "Since 1993", "kind": "Credentials", "title": "Facial plastic surgeon in practice", "org": "Williams Center" },
+      { "year": "12 years", "kind": "Board", "title": "Board of Directors", "org": "American Academy of Facial Plastic and Reconstructive Surgery" },
+      { "year": "Since 1999", "kind": "Faculty", "title": "Fellowship director, facial plastic and reconstructive surgery", "org": "Williams Center" },
+      { "year": "Since 1993", "kind": "Founder", "title": "Founder and managing partner", "org": "Williams Center Plastic Surgery Specialists" },
+      { "year": "2002", "kind": "Award", "title": "First Annual Physician of the Year Award", "org": "Vascular Birthmark Foundation" },
+      { "year": "1993", "kind": "Award", "title": "Physician Recognition Award in Continuing Medical Education", "org": "American Medical Association" },
       { "year": "", "kind": "Credentials", "title": "Board certified, facial plastic and reconstructive surgery", "org": "" },
       { "year": "", "kind": "Credentials", "title": "Board certified, otolaryngology, head and neck surgery", "org": "" },
       { "year": "", "kind": "Credentials", "title": "Fellow, American College of Surgeons", "org": "FACS" },
-      { "year": "", "kind": "Faculty", "title": "Clinical professor, Department of Surgery", "org": "Albany Medical Center" },
-      { "year": "", "kind": "Award", "title": "Physician Recognition Award", "org": "American Medical Association" }
+      { "year": "", "kind": "Faculty", "title": "Clinical professor, Department of Surgery", "org": "Albany Medical College" },
+      { "year": "", "kind": "Board", "title": "Chair, Clinical Advisory Board", "org": "Alpha" },
+      { "year": "", "kind": "Author", "title": "Surgical books: Extended Deep Plane Facelift, Rhinoplasty, Blepharoplasty", "org": "" },
+      { "year": "", "kind": "Host", "title": "The White Coat Entrepreneur", "org": "Podcast" },
+      { "year": "More than a decade", "kind": "Member", "title": "Entrepreneurs' Organization", "org": "EO" },
+      { "year": "Since 2008", "kind": "Community", "title": "Supporter", "org": "Wellspring of Saratoga" },
+      { "year": "", "kind": "Community", "title": "Supporter", "org": "Folds of Honor, American Cancer Society, Saratoga Hospital Foundation, Lake George Association" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "The New York Times" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "The Wall Street Journal" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "USA Today" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "Glamour" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "NewBeauty" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "Modern Aesthetics" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "Plastic Surgery Products" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "Shape" },
+      { "year": "", "kind": "Press", "title": "Featured", "org": "Local NewsChannel 13" }
     ]
   },
   "amanda-holden-md": {

@@ -130,6 +130,7 @@ export async function inviteAction(action: string, value: string, url: string, b
   const p = await db()
   if (action.startsWith('invite_open')) return
   if (action === 'invite_live') {
+    if (by !== 'U06BYD4LJ87') return void reply(url, { response_type: 'ephemeral', replace_original: false, text: 'Only Kevin can publish a profile.' }) // Kevin
     const v = JSON.parse(value || '{}') as { team: number; inv: number; n: string; href: string }
     await p.update({ collection: 'team', id: v.team, overrideAccess: true, data: { live: true } as never })
     await p.update({ collection: 'profile-invites', id: v.inv, overrideAccess: true, data: { status: 'live' } as never })
@@ -161,7 +162,7 @@ export async function nudgeInvites(p: Payload) {
     await p.update({ collection: 'profile-invites', id: x.id, overrideAccess: true, data: { nudgedAt: new Date().toISOString(), nudges: (x.nudges || 0) + 1 } as never })
   }
   if (stuck.length) {
-    await slack('site', `:hourglass_flowing_sand: *Still no profile from:* ${stuck.join(', ')}. They've had two reminders; a nudge from you usually does it.`)
+    await slack('alerts', `:hourglass_flowing_sand: *Still no profile from:* ${stuck.join(', ')}. They've had two reminders; a nudge from you usually does it.`)
     for (const x of late.filter((y) => stuck.includes(y.name))) await p.update({ collection: 'profile-invites', id: x.id, overrideAccess: true, data: { nudgedAt: new Date().toISOString() } as never })
   }
   return late.length

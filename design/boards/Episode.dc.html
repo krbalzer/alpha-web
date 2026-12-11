@@ -329,6 +329,16 @@ a .img img,a .card_img img,a.card img{transition:transform .7s var(--mo-e)}
 a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 @media (prefers-reduced-motion:reduce){[data-mo] *{clip-path:none!important}}
 /* /motion */
+@media (max-width:620px){.eh{padding:16px 0 20px}
+.eh .eh_grid{grid-template-columns:1fr;gap:16px}
+.eh .eh_art{width:clamp(132px,calc(100vh - 470px),min(64vw,280px));width:clamp(132px,calc(100svh - 470px),min(64vw,280px))}
+.eh .eh_t{font-size:clamp(24px,7vw,30px);margin:0 0 10px;max-width:none}
+.eh .eh_m{margin:0}
+.eh .eh_m span{display:block;margin:4px 0 0}
+.eh .plats{margin-top:16px!important;gap:8px}
+.eh .tv_play{flex:1 1 55%;justify-content:center}
+.eh .qb_lg{flex:0 0 auto}
+.eh .plat{flex:1 1 40%;justify-content:center;height:40px;padding:0 12px}}
 </style>
 </helmet>
 

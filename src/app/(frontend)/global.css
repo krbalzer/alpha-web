@@ -301,3 +301,14 @@ html body .dock_name{font-size:10.5px}}
 .est{display:inline-flex!important;flex-direction:row!important;align-items:baseline!important;gap:.35em!important;white-space:nowrap!important;font-family:var(--mono)!important;font-weight:400!important;font-size:11px!important;letter-spacing:.06em!important;line-height:1!important;text-transform:uppercase!important}
 .est small{display:inline!important;font-size:inherit!important;line-height:1!important;letter-spacing:inherit!important;margin:0!important}
 .est small::after{content:"."}
+
+/* Player: art + title open the episode page; the list button opens chapters / up next */
+a.pp_art,a.pp_ti{text-decoration:none;color:inherit}
+a.pp_art:hover,a.pp_ti:hover{opacity:1}
+a.pp_ti:hover b{text-decoration:underline;text-underline-offset:3px}
+.pp_mb{position:relative;width:30px;height:26px;border-radius:999px;border:1px solid rgba(14,14,13,.3);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.pp_mb[aria-expanded="true"],.pp_mb:hover{background:var(--ink);border-color:var(--ink);color:var(--bone)}
+.pp_mb .pp_qn{top:-8px;right:-8px}
+.pp_qi{display:block;line-height:0}
+.pp_qt{text-decoration:none;color:inherit;min-width:0}
+.pp_qt:hover b{text-decoration:underline;text-underline-offset:3px}

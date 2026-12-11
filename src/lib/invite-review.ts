@@ -74,7 +74,7 @@ export async function reviewCard(p: Payload, invId: number) {
   const bio = plain(tm.bio)
   const field = (k: string, val?: string | null) => `*${k}*\n${val ? esc(val) : '_empty_'}`
   const photo = tm.headshot ? 'their own photo, for now' : '_none yet_'
-  await slack('site', `${inv.name} filled in their profile. Drafts are ready to review.`, [
+  await slack('alerts', `${inv.name} filled in their profile. Drafts are ready to review.`, [
     { type: 'section', text: { type: 'mrkdwn', text: `:wave: *${esc(inv.name)} filled in their profile.* Everything below is drafted from their answers and saved on the profile, which stays hidden until you make it live.${dept ? '' : '\n:warning: Set their department on the profile first.'}` } },
     { type: 'section', fields: [
       { type: 'mrkdwn', text: field('Title', tm.title) }, { type: 'mrkdwn', text: field('Team', dept?.name) },

@@ -350,3 +350,15 @@
 .pg-episode .ep_art{margin-top:2.5rem}
 .pg-episode .ep_art h2{font-size:20px;line-height:1.25;margin:2rem 0 .6rem;font-weight:500;letter-spacing:-.01em}
 .pg-episode .ep_art h2:first-child{margin-top:0}
+
+/* Mobile: art stacks above the title, sized to the viewport so the player stays above the fold */
+@media (max-width:620px){.pg-episode .eh{padding:16px 0 20px}
+.pg-episode .eh .eh_grid{grid-template-columns:1fr;gap:16px}
+.pg-episode .eh .eh_art{width:clamp(132px,calc(100vh - 470px),min(64vw,280px));width:clamp(132px,calc(100svh - 470px),min(64vw,280px))}
+.pg-episode .eh .eh_t{font-size:clamp(24px,7vw,30px);margin:0 0 10px;max-width:none}
+.pg-episode .eh .eh_m{margin:0}
+.pg-episode .eh .eh_m span{display:block;margin:4px 0 0}
+.pg-episode .eh .plats{margin-top:16px!important;gap:8px}
+.pg-episode .eh .tv_play{flex:1 1 55%;justify-content:center}
+.pg-episode .eh .qb_lg{flex:0 0 auto}
+.pg-episode .eh .plat{flex:1 1 40%;justify-content:center;height:40px;padding:0 12px}}

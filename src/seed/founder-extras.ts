@@ -53,6 +53,7 @@ export async function applyFounderExtras(p: Payload) {
   }
   p.logger.info(`founders: ${n} filled from founders-extra.json`)
   await amandaFixes(p)
+  await williamsFixes(p)
   await bioFixes(p)
 }
 
@@ -70,6 +71,19 @@ async function bioFixes(p: Payload) {
     await p.update({ collection: 'founders', id: f.id, data: { bio: JSON.parse(j.split(fx.was).join(fx.now)) } as never })
     p.logger.info(`founders: ${fx.slug} bio corrected`)
   }
+}
+
+/**
+ * Dr. Edwin Williams (Dec 11): the bio from his own update (24,000 sq ft, Albany Medical College, Castle Connolly to 2026,
+ * Rejuva, CAB chair) replaces ours, only while ours still has the old 21,000 square foot line. His path and record go
+ * through milestonesWas in founders-extra.json.
+ */
+async function williamsFixes(p: Payload) {
+  const f = (await p.find({ collection: 'founders', where: { slug: { equals: 'edwin-f-williams' } }, limit: 1, depth: 0 })).docs[0] as { id: number; bio?: unknown } | undefined
+  const x = (extra as unknown as Record<string, X>)['edwin-f-williams']
+  if (!f || !x?.bio?.length || !JSON.stringify(f.bio || '').includes('21,000 square foot')) return
+  await p.update({ collection: 'founders', id: f.id, data: { bio: rich(x.bio) } as never })
+  p.logger.info('founders: Edwin Williams bio updated')
 }
 
 /**
