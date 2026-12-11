@@ -63,6 +63,8 @@ const SHOW_COLORS: Record<string, { bg: string; fg: string }> = {
   'the-great-friends-podcast': { bg: '#444446', fg: '#F5EDDE' },
   // walnut table and cream type from the new cover (Dec 2026)
   'med-spa-marketing-group-chat': { bg: '#4E3626', fg: '#EDE4CF' },
+  // olive studio wall and cream type from the new cover (Dec 2026)
+  'operation-med-spa': { bg: '#4A4834', fg: '#F3EEDD' },
 }
 
 const SHOW_ART: Record<string, string> = {
@@ -70,6 +72,7 @@ const SHOW_ART: Record<string, string> = {
   'dear-tiffany': 'dt-art-2.jpg',
   'the-great-friends-podcast': 'gf-art-4.jpg',
   'med-spa-marketing-group-chat': 'msm-art-2.jpg',
+  'operation-med-spa': 'oms-art-2.jpg',
 }
 
 async function syncArt(p: Payload) {

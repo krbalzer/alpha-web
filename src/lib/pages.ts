@@ -526,7 +526,7 @@ const SHOW_MEDIA: Record<string, { logo?: string; ar?: number; hero?: string; he
   'dear-tiffany': { logo: '/podcasts/dear-tiffany-logo.svg', ar: 252.38 / 196.71, hero: '/podcasts/dear-tiffany-hero.jpg' },
   'holding-time-back': { logo: '/podcasts/holding-time-back-logo.svg', ar: 728.02 / 211.03, hero: '/podcasts/holding-time-back-hero.jpg' },
   'the-beauty-filter': { logo: '/podcasts/the-beauty-filter-logo.svg', ar: 480.75 / 91.36, hero: '/podcasts/the-beauty-filter-hero.jpg', heroSide: 'right' },
-  'operation-med-spa': { logo: '/podcasts/operation-med-spa-logo.svg', ar: 1051.91 / 437.82 },
+  'operation-med-spa': { logo: '/podcasts/operation-med-spa-logo.svg', ar: 1051.91 / 437.82, hero: '/podcasts/operation-med-spa-hero.jpg', heroSide: 'right', ink: '#F3EEDD' },
   'med-spa-marketing-group-chat': { logo: '/podcasts/med-spa-marketing-group-chat-logo.svg', ar: 702.75 / 469.9 },
   'white-coat-entrepreneur': { logo: '/podcasts/white-coat-entrepreneur-logo.svg', ar: 957.56 / 562.74, hero: '/podcasts/white-coat-entrepreneur-hero-light.jpg', heroSide: 'right', light: true },
 }
