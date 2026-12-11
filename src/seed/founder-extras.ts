@@ -55,6 +55,21 @@ export async function applyFounderExtras(p: Payload) {
   await amandaFixes(p)
   await williamsFixes(p)
   await bioFixes(p)
+  await nameFixes(p)
+}
+
+/** Names spelled one way across every founder's bio, path and record (Kevin, Dec 11): the Academy is "for" Injection Anatomy. */
+const NAME_FIXES: [string, string][] = [['Academy of Injection Anatomy', 'Academy for Injection Anatomy']]
+
+async function nameFixes(p: Payload) {
+  for (const [was, now] of NAME_FIXES) {
+    const docs = (await p.find({ collection: 'founders', limit: 200, depth: 0, overrideAccess: true })).docs as unknown as Record<string, unknown>[]
+    for (const f of docs) {
+      const data: Record<string, unknown> = {}
+      for (const k of ['bio', 'milestones', 'record']) { const j = JSON.stringify(f[k] ?? null); if (j.includes(was)) data[k] = JSON.parse(j.split(was).join(now)) }
+      if (Object.keys(data).length) { await p.update({ collection: 'founders', id: f.id as number, overrideAccess: true, data: data as never }); p.logger.info(`founders: ${f.slug} "${now}"`) }
+    }
+  }
 }
 
 /** One-phrase corrections to founder bios already in the CMS, each only while the old phrase is still there. */
@@ -180,7 +195,7 @@ const LYNN_CV = {
     ['', 'Brand', 'Sculpt and Lift campaign', 'Galderma'],
     ['2026', 'Training', 'Traceless Injectable Treatment Masterclass', 'Dr. Kate Goldie'],
     ['2025', 'Training', 'Cadaver lab', 'AMI'],
-    ['2023', 'Training', 'Cadaver lab, Academy of Injection Anatomy', 'Dr. Chris Surek'],
+    ['2023', 'Training', 'Cadaver lab, Academy for Injection Anatomy', 'Dr. Chris Surek'],
     ['2020, 2023', 'Training', 'Injectable training', 'Dr. Thuy Doan'],
     ['', 'Training', 'Master Injector Class', 'Arthur Swift and Sebastian Cotofana'],
     ['', 'Training', 'Advanced laser training', 'Sciton, Dr. Christopher Robb'],
