@@ -45,6 +45,9 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   // Mitchell Outka, studio set (Dec 2026)
   { file: 'team/mitchell-outka-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { headshot: id }) },
   { file: 'team/mitchell-outka-full-length-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { portrait: id }) },
+  // Janelle Cordtz (DSC01426) + Rebekah Brannon (DSC01454), studio set (Dec 2026): full-length cutouts as profile heroes
+  { file: 'team/janelle-cordtz-full-length.jpg', alt: 'Janelle Cordtz', apply: (p, id) => teamByName(p, 'Janelle Cordtz', { portrait: id }) },
+  { file: 'team/rebekah-brannon-full-length.jpg', alt: 'Rebekah Brannon', apply: (p, id) => teamByName(p, 'Rebekah Brannon', { portrait: id }) },
   // Matthew Feldman, studio set (Dec 2026): the 2:3 shot as his headshot, the square one as his profile hero (per Kevin)
   { file: 'team/matthew-feldman.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamShot(p, 'matthew-feldman', id) },
   { file: 'team/matthew-feldman-portrait.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamByName(p, 'Matthew Feldman', { portrait: id }) },
