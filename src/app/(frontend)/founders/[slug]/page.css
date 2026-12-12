@@ -395,3 +395,10 @@
 /* mobile marks: after the base rules above, so the phone size wins */
 @media (max-width:720px){.pg-founder .led_i{width:76px;height:44px;grid-row:1 / span 3}
 .pg-founder .led_i.has-logo{padding:6px 8px}}
+/* cover thumbnails fill the tile's box whole (a grid item's % height doesn't resolve) */
+.pg-founder .led_i{position:relative}
+.pg-founder .led_i.has-cover img{position:absolute;inset:0}
+/* rows with a link open the source */
+.pg-founder .led.is-link{color:inherit;cursor:pointer}
+.pg-founder .led.is-link .led_o::after{content:" \2197";color:var(--ink)}
+.pg-founder .led.is-link:hover b{text-decoration:underline;text-underline-offset:3px}

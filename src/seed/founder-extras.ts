@@ -56,6 +56,27 @@ export async function applyFounderExtras(p: Payload) {
   await williamsFixes(p)
   await bioFixes(p)
   await nameFixes(p)
+  await recordLinks(p)
+}
+
+/** On the record links (Dec 12): each fills a row's empty url, matched by the start of its title. Verified pages only. */
+const RECORD_LINKS: Record<string, [string, string][]> = {
+  'amanda-holden-md': [
+    ['“Synchronized RF and HIFES', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12344545/'],
+    ['Faces of Healthcare', 'https://sandiegomagazine.com/partner-content/faces-of-healthcare-2025-holden-timeless-beauty/'],
+    ['Distinguished Women in Medical Aesthetics', 'https://www.americanmedspa.org/news/introducing-the-distinguished-women-in-medical-aesthetics-part-3/'],
+    ['“Looking Beyond the Chair', 'https://modernaesthetics.com/articles/2024-may-june/looking-beyond-the-chair-e-commerce-helps-med-spas-grow'],
+  ],
+}
+
+async function recordLinks(p: Payload) {
+  for (const [slug, links] of Object.entries(RECORD_LINKS)) {
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; record?: { title?: string; url?: string | null }[] | null } | undefined
+    if (!f?.record?.length) continue
+    let n = 0
+    const record = f.record.map((r) => { const hit = !r.url && links.find(([t]) => (r.title || '').startsWith(t)); if (hit) n++; return hit ? { ...r, url: hit[1] } : r })
+    if (n) { await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record } as never }); p.logger.info(`founders: ${slug} ${n} record links`) }
+  }
 }
 
 /** Names spelled one way across every founder's bio, path and record (Kevin, Dec 11): the Academy is "for" Injection Anatomy. */

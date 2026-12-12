@@ -190,6 +190,7 @@ export const Founders: CollectionConfig = {
         { name: 'kind', type: 'text', admin: { description: 'Credentials, Education, Trainer, Faculty, Stage, Board, Press or Award' } },
       ] },
       { type: 'row', fields: [{ name: 'title', type: 'text', required: true }, { name: 'org', label: 'Organization', type: 'text' }] },
+      { name: 'url', label: 'Link', type: 'text', admin: { description: 'Optional. The article, book or event page; the row links out to it.' } },
     ] },
     { name: 'episodes', type: 'relationship', relationTo: 'episodes', hasMany: true },
     live,

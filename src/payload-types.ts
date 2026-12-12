@@ -451,6 +451,10 @@ export interface Founder {
         kind?: string | null;
         title: string;
         org?: string | null;
+        /**
+         * Optional. The article, book or event page; the row links out to it.
+         */
+        url?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2390,6 +2394,7 @@ export interface FoundersSelect<T extends boolean = true> {
         kind?: T;
         title?: T;
         org?: T;
+        url?: T;
         id?: T;
       };
   episodes?: T;

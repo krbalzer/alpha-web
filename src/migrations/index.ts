@@ -42,6 +42,7 @@ import * as migration_20261208_130000_team_praise from './20261208_130000_team_p
 import * as migration_20261208_140000_profile_invites from './20261208_140000_profile_invites';
 import * as migration_20261208_150000_profile_invites_slack from './20261208_150000_profile_invites_slack';
 import * as migration_20261208_160000_team_fit_line from './20261208_160000_team_fit_line';
+import * as migration_20261212_120000_founder_record_url from './20261212_120000_founder_record_url';
 
 export const migrations = [
   {
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261208_160000_team_fit_line.up,
     down: migration_20261208_160000_team_fit_line.down,
     name: '20261208_160000_team_fit_line'
+  },
+  {
+    up: migration_20261212_120000_founder_record_url.up,
+    down: migration_20261212_120000_founder_record_url.down,
+    name: '20261212_120000_founder_record_url'
   },
 ];
