@@ -331,10 +331,15 @@ export const getFounder = cache(async (slug: string) => {
   const tkYear = tk?.closed ? new Date(tk.closed).getUTCFullYear() : null
   if (tk) { if (tkYear && !path.some((m) => /alpha|refined/i.test(m.t))) path.push({ y: String(tkYear), t: tkName, d: `${tk.formerName} joins ${b.name} and Alpha.`, alpha: true } as never) }
   else if (sinceYear && !path.some((m) => /alpha/i.test(m.t))) path.push({ y: String(sinceYear), t: `Partner ${n}`, d: 'Joins Alpha Aesthetics Partners.', alpha: true } as never)
+  // More founders: brand founders at their original location; tuck-in founders (Dr. Lynn Nieman) at their own
+  const tks = (await (await db()).find({ collection: 'tuck-ins', where: LIVE, limit: 100, depth: 0 })).docs as unknown as { founders?: (number | { id: number })[]; location?: number | { id: number } | null; brand?: number | { id: number } | null }[]
+  const idOf = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : (x as number))
   const others = founders.filter((x) => x.id !== fd.id && x.status !== 'former').map((x) => {
-    const xb = brands.find((y) => brandFounders(y).some((z) => z.id === x.id))
-    const xl = xb ? firstLoc(xb, locations)[0] : null
-    return xb ? { name: x.name, cred: x.credentials || '', brand: xb.name, city: xl?.city || '', img: url(x.headshot as Media, 'card') || '', href: `/founders/${x.slug}` } : null
+    const xt = tks.find((t) => (t.founders || []).some((y) => idOf(y) === x.id))
+    const xtl = xt ? locations.find((l) => l.id === idOf(xt.location)) : undefined
+    const xb = brands.find((y) => brandFounders(y).some((z) => z.id === x.id)) || (xt ? brands.find((y) => y.id === idOf(xt.brand)) : undefined)
+    const xl = xtl || (xb ? firstLoc(xb, locations).filter((l) => l.origin !== 'tuck-in').sort(byOrder)[0] || firstLoc(xb, locations)[0] : null)
+    return xb ? { name: x.name, cred: x.credentials || '', brand: xtl?.name || xb.name, city: xl?.city || '', img: url(x.headshot as Media, 'card') || '', href: `/founders/${x.slug}` } : null
   }).filter(Boolean)
   return {
     b: { n, ptr: `PTR ${n}`, name: tk ? tkName : b.name, short: b.short || b.name, since: monthYear(tk?.closed || b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
