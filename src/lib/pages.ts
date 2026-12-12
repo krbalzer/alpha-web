@@ -302,6 +302,9 @@ export const getLocationsDir = cache(async () => {
 const byOrder = (a: Location, z: Location) => (a.order ?? 99) - (z.order ?? 99) || a.city.localeCompare(z.city)
 const firstLoc = (b: Brand, locations: Location[]) => locations.filter((l) => (typeof l.brand === 'object' ? l.brand?.id : l.brand) === b.id)
 
+/** Studio portraits on the hero tone (Dec 12): shown whole, standing on the hero's floor, never cropped at the head. */
+const STUDIO_HEROES = new Set(['amanda-holden-md'])
+
 /** Founder hero: the portrait, unless it's a small Webflow-era crop and the headshot is the real photo (larger wins). */
 const heroOf = (fd: Founder) => {
   const ws = [fd.portrait, fd.headshot].filter((m): m is Media => !!m && typeof m === 'object')
@@ -347,7 +350,7 @@ export const getFounder = cache(async (slug: string) => {
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },
     f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), last: first === 'Dr.' ? rest.slice(1).join(' ') : rest.join(' '), cred: fd.credentials || '',
       role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
-      portrait: heroOf(fd), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
+      portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || ''), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
     // On the record: the founder's dated credentials, then the partnership row (only when there is a list to end)

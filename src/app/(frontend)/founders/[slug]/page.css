@@ -422,3 +422,9 @@
 @keyframes fhDrift{to{transform:translateY(22%)}}
 }}
 @media (max-width:980px) and (prefers-reduced-motion:reduce){.pg-founder .fhero_pic{animation:none!important}}
+/* studio portraits (Dec 12): the whole person, sized by the hero's height and standing on its bottom edge, on the same tone */
+.pg-founder .fhero.is-studio .fhero_img{background:#D8D3C6;padding:0}
+.pg-founder .fhero.is-studio .fhero_pic{object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+@media (max-width:980px){.pg-founder .fhero.is-studio .fhero_pic{object-fit:contain;object-position:50% 100%}}
+/* no dark placeholder while the portrait loads (Dec 12): the photo side starts on the hero tone */
+.pg-founder .fhero_img{background:#D8D3C6}

@@ -17,7 +17,7 @@ export default function FounderView(props: any) {
 <Nav><div className="crumb x"><div className="wrap"><BrandDock label={v.b.ptr} current={v.b.href.split('/').pop()} brands={props.brands || []} /><span className="crumb_here">{v.f.name}</span><span className="crumb_since">Partner since {v.b.since}</span></div></div></Nav>
 
 {/* ============ HERO (from XD) ============ */}
-<section className="fhero" style={{"minHeight": `${v.heroH}`} as React.CSSProperties} aria-label={v.f.name}>
+<section className={v.f.studio ? "fhero is-studio" : "fhero"} style={{"minHeight": `${v.heroH}`} as React.CSSProperties} aria-label={v.f.name}>
 <div className="fhero_img">{v.f.portrait ? (<><img className="fhero_pic" src={v.f.portrait} alt={v.f.name} /></>) : null}</div>
 <div className="fhero_txt">
 <div className="fhero_main">
