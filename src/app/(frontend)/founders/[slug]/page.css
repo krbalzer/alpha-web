@@ -217,7 +217,7 @@
 .pg-founder .rule3 p{font-size:15px;line-height:1.55;color:#2E2C28;margin:0;max-width:24rem}
 .pg-founder .rec_head{margin-bottom:clamp(24px,2.4vw,36px)}
 .pg-founder .ledger{border-top:1px solid var(--line)}
-.pg-founder .led{display:grid;grid-template-columns:48px 80px 130px minmax(0,1fr) minmax(0,auto);gap:20px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .3s var(--ease),background .3s}
+.pg-founder .led{display:grid;grid-template-columns:108px 80px 130px minmax(0,1fr) minmax(0,auto);gap:20px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .3s var(--ease),background .3s}
 .pg-founder .led:hover{opacity:1;padding-left:14px;background:rgba(14,14,13,.035)}
 .pg-founder .led_y,.pg-founder .led_k,.pg-founder .led_o{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .pg-founder .led b{font-family:var(--mono);font-weight:700;font-size:13px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
@@ -274,8 +274,8 @@
 .pg-founder .prac{grid-template-columns:1fr}
 .pg-founder .prac>.prac_brand{position:relative;top:auto;height:auto}}
 @media (max-width:720px){.pg-founder .ba{grid-template-columns:1fr}
-.pg-founder .led{grid-template-columns:44px auto minmax(0,1fr);column-gap:14px;row-gap:6px;padding:16px 2px;align-items:start}
-.pg-founder .led_i{grid-row:1 / span 3;width:44px;height:44px}
+.pg-founder .led{grid-template-columns:76px auto minmax(0,1fr);column-gap:14px;row-gap:6px;padding:16px 2px;align-items:start}
+.pg-founder .led_i{grid-row:1 / span 3;width:76px;height:44px}
 .pg-founder .led b{grid-column:2 / -1;font-size:12.5px}
 .pg-founder .led_o{grid-column:2 / -1;text-align:left}
 .pg-founder .led_o:empty{display:none}}
@@ -386,7 +386,9 @@
 .pg-founder .b_top,.pg-founder .crumb{background:var(--bone)}
 
 /* On the record marks (Dec 2026): a logo for press, conferences and brands; a mono monogram for everything else */
-.pg-founder .led_i{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.35);overflow:hidden}
+.pg-founder .led_i{width:108px;height:56px;box-sizing:border-box;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.35);overflow:hidden}
 .pg-founder .led_i i{font-style:normal;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--ink)}
-.pg-founder .led_i.has-logo{padding:7px;background:#F4F2EC}
-.pg-founder .led_i img{width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply}
+.pg-founder .led_i.has-logo{padding:10px 12px;background:transparent}
+.pg-founder .led_i img{width:100%;height:100%;object-fit:contain}
+.pg-founder .led_i.has-cover{padding:0;border:0}
+.pg-founder .led_i.has-cover img{object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 4px rgba(14,14,13,.18))}

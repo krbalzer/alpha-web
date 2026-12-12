@@ -3,7 +3,26 @@
  * from /public/record; everything else (boards, certifying bodies, schools, associations) gets a mono monogram.
  * Keys are the org as written in the record, lowercased; several spellings can point at one file.
  */
-const LOGOS: Record<string, string> = {}
+const LOGOS: Record<string, string> = {
+  // Dr. Amanda Holden's set (Kevin, Dec 12): recolored to ink on transparent so they sit on the cream page
+  'the aesthetic guide': '/record/the-aesthetic-guide.png',
+  'amspa': '/record/amspa.png',
+  'american med spa association': '/record/amspa.png',
+  'american spa': '/record/american-spa.png',
+  'aesthetic next': '/record/aesthetic-next.png',
+  'san diego magazine': '/record/san-diego-magazine.png',
+  'amwc americas': '/record/amwc-americas.png',
+}
+
+/** Pictures rather than marks (a cover, a journal tile): shown full-bleed in the tile, no ink treatment. By org, or by the row's title. */
+const COVERS: Record<string, string> = {
+  'journal of cosmetic dermatology': '/record/journal-of-cosmetic-dermatology.jpg',
+}
+const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg']]
+
+export function recordCover(org: string, title = ''): string {
+  return COVERS[org.trim().toLowerCase()] || COVERS_BY_TITLE.find(([re]) => re.test(title))?.[1] || ''
+}
 
 const SKIP = new Set(['of', 'the', 'and', 'for', 'in', 'at', 'by', 'a', 'an', '&'])
 
