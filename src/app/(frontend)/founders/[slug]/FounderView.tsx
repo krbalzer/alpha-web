@@ -80,7 +80,7 @@ export default function FounderView(props: any) {
 <div className="wrap">
 <div className="rec_head"><div><p className="eyebrow">04 / On the record</p><h2 className="h3">Credentials, stages and press.</h2></div></div>
 <div className="ledger">
-{(v.record || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="led"><span className="led_y">{r.y}</span><span className="led_k">{r.k}</span><b>{r.t}</b><span className="led_o">{r.o}</span></div></React.Fragment>))}
+{(v.record || []).map((r: any, r_i: number) => (<React.Fragment key={r_i}><div className="led"><span className={r.lg ? 'led_i has-logo' : 'led_i'} aria-hidden="true">{r.lg ? <img src={r.lg} alt="" loading="lazy" /> : <i>{r.mn}</i>}</span><span className="led_y">{r.y}</span><span className="led_k">{r.k}</span><b>{r.t}</b><span className="led_o">{r.o}</span></div></React.Fragment>))}
 </div>
 </div>
 </section>

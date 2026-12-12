@@ -2036,7 +2036,8 @@ export default function {name}View(props: any) {{
 
 # Pages whose live files are edited directly and have drifted from their board: the porter leaves them alone.
 # About: view, engine and CSS edited by hand since Dec 2026 (re-sync before porting it again). Pass --force to port anyway.
-BY_HAND = {'About', 'Main'}  # Main (home): hand-edited past the board (Dec 2026); a re-port would drop the mobile film viewer, StoryVideo, EpisodeRow
+BY_HAND = {'About', 'Main', 'Founder'}  # Founder: BrandDock crumb, practice photos and record marks are past the board (Dec 2026)
+# Main (home): hand-edited past the board (Dec 2026); a re-port would drop the mobile film viewer, StoryVideo, EpisodeRow
 # Pages whose page.css is kept by hand (the generated CSS has drifted); the view and engine still come from the porter.
 CSS_BY_HAND = {'Profile', 'Founder'}
 
