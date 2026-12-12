@@ -62,6 +62,7 @@ export async function applyFounderExtras(p: Payload) {
 /** On the record links (Dec 12): each fills a row's empty url, matched by the start of its title. Verified pages only. */
 const RECORD_LINKS: Record<string, [string, string][]> = {
   'amanda-holden-md': [
+    ['Hold Time Back', 'https://www.amazon.com/dp/B0HP8HFFVX'],
     ['“Synchronized RF and HIFES', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12344545/'],
     ['Faces of Healthcare', 'https://sandiegomagazine.com/partner-content/faces-of-healthcare-2025-holden-timeless-beauty/'],
     ['Distinguished Women in Medical Aesthetics', 'https://www.americanmedspa.org/news/introducing-the-distinguished-women-in-medical-aesthetics-part-3/'],

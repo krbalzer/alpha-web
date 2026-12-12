@@ -421,7 +421,7 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'htb/founder-amanda-holden.jpg', alt: 'Dr. Amanda Holden', apply: (p, id) => founder(p, 'amanda-holden-md', { headshot: id }) },
   { file: 'htb/portrait-amanda-holden.jpg', alt: 'Dr. Amanda Holden at HTB', apply: (p, id) => founder(p, 'amanda-holden-md', { portrait: id }) },
   // studio portrait on the hero tone (Dec 12): the founder hero now reads like the team profile heroes
-  { file: 'htb/portrait-amanda-holden-2.jpg', alt: 'Dr. Amanda Holden', apply: (p, id) => founder(p, 'amanda-holden-md', { portrait: id }) },
+  { file: 'htb/portrait-amanda-holden-3.jpg', alt: 'Dr. Amanda Holden', apply: (p, id) => founder(p, 'amanda-holden-md', { portrait: id }) },
   { file: 'htb/practice-chandelier.jpg', alt: 'Dr. Amanda Holden treating a patient under the chandelier', apply: (p, id) => brand(p, 'holden-timeless-beauty', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'htb/why-front-desk.jpg', alt: 'The front desk at HTB Aesthetics', apply: (p, id) => brand(p, 'holden-timeless-beauty', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'htb/location-san-diego.jpg', alt: 'A treatment room at HTB San Diego', apply: (p, id) => location(p, 'holden-timeless-beauty-san-diego-ca', { photo: id }) },
