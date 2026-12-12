@@ -47,6 +47,14 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/mitchell-outka-full-length-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { portrait: id }) },
   // Studio set headshots (Dec 12): Andrew Goldfein (replaces his first), Janelle Cordtz, Rebekah Brannon; Karin Durham full-length
   { file: 'team/andrew-goldfein-2.jpg', alt: 'Andrew Goldfein', apply: (p, id) => teamShot(p, 'andrew-goldfein', id) },
+  // Studio set retouches (Dec 12): Andrew (final), Jeff Peel, Henry Neely; Karin Durham's headshot
+  { file: 'team/andrew-goldfein-3.jpg', alt: 'Andrew Goldfein', apply: (p, id) => teamShot(p, 'andrew-goldfein', id) },
+  { file: 'team/jeff-peel-3.jpg', alt: 'Jeff Peel', apply: (p, id) => teamShot(p, 'jeff-peel', id) },
+  { file: 'team/henry-neely-2.jpg', alt: 'Henry Neely', apply: (p, id) => teamShot(p, 'henry-neely', id) },
+  { file: 'team/karin-durham.jpg', alt: 'Karin Durham', apply: async (p, id) => {
+    const m = (await p.find({ collection: 'team', where: { slug: { in: ['karin-durham', 'karen-durham'] } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { headshot: id } as never })
+  } },
   { file: 'team/janelle-cordtz.jpg', alt: 'Janelle Cordtz', apply: (p, id) => teamByName(p, 'Janelle Cordtz', { headshot: id }) },
   { file: 'team/rebekah-brannon.jpg', alt: 'Rebekah Brannon', apply: (p, id) => teamByName(p, 'Rebekah Brannon', { headshot: id }) },
   { file: 'team/karin-durham-full-length.jpg', alt: 'Karin Durham', apply: async (p, id) => {
