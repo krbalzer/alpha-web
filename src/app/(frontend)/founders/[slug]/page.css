@@ -428,3 +428,10 @@
 @media (max-width:980px){.pg-founder .fhero.is-studio .fhero_pic{object-fit:contain;object-position:50% 100%}}
 /* no dark placeholder while the portrait loads (Dec 12): the photo side starts on the hero tone */
 .pg-founder .fhero_img{background:#D8D3C6}
+/* hero arrows to the previous and next founder (Dec 12), the team profile hero's arrows */
+.pg-founder .fhero{position:relative}
+.pg-founder .fh_arw{position:absolute;top:50%;z-index:4;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:1px solid var(--ink);background:rgba(216,211,198,.6);color:var(--ink);display:grid;place-items:center;text-decoration:none;transition:background .2s,color .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pg-founder .fh_arw:hover{opacity:1;background:var(--ink);color:var(--bone)}
+.pg-founder .fh_arw.is-prev{left:clamp(12px,2.2vw,36px)}
+.pg-founder .fh_arw.is-next{right:clamp(12px,2.2vw,36px)}
+@media (max-width:980px){.pg-founder .fh_arw{width:42px;height:42px;margin-top:0;top:clamp(140px,38vw,220px)}}

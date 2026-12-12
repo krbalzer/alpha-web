@@ -18,6 +18,7 @@ export default function FounderView(props: any) {
 
 {/* ============ HERO (from XD) ============ */}
 <section className={v.f.studio ? "fhero is-studio" : "fhero"} style={{"minHeight": `${v.heroH}`} as React.CSSProperties} aria-label={v.f.name}>
+{v.nav ? (<><a className="fh_arw is-prev" href={v.nav.prev.href} aria-label={`Previous founder: ${v.nav.prev.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M15 6H1M6 1L1 6l5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a><a className="fh_arw is-next" href={v.nav.next.href} aria-label={`Next founder: ${v.nav.next.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h14M10 1l5 5-5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a></>) : null}
 <div className="fhero_img">{v.f.portrait ? (<><img className="fhero_pic" src={v.f.portrait} alt={v.f.name} /></>) : null}</div>
 <div className="fhero_txt">
 <div className="fhero_main">
