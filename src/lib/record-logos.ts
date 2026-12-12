@@ -12,6 +12,25 @@ const LOGOS: Record<string, string> = {
   'aesthetic next': '/record/aesthetic-next.png',
   'san diego magazine': '/record/san-diego-magazine.png',
   'amwc americas': '/record/amwc-americas.png',
+  // second batch (Kevin, Dec 12)
+  'allergan': '/record/allergan-aesthetics.png',
+  'allergan medical aesthetics': '/record/allergan-aesthetics.png',
+  'allergan medical institute': '/record/allergan-aesthetics.png',
+  'allergan medical institute (ami)': '/record/allergan-aesthetics.png',
+  'uc san diego school of medicine': '/record/uc-san-diego-som.png',
+  'cep america': '/record/cep-america.png',
+  'repeatmd': '/record/repeatmd.png',
+  'american academy of procedural medicine (aaopm), through empire medical training': '/record/aaopm.png',
+  'the aesthetic show': '/record/the-aesthetic-show.png',
+  'sxsw': '/record/sxsw.png',
+  'amwc thailand': '/record/amwc-southeast-asia.png',
+  'amwc asia': '/record/amwc-southeast-asia.png',
+  'btl': '/record/btl.png',
+  'women in aesthetics leadership conference': '/record/walc.png',
+  'vegas cosmetic surgery': '/record/vegas-cosmetic-surgery.png',
+  'galderma gain business': '/record/galderma-gain.svg',
+  'galderma aesthetic injector network': '/record/galderma-gain.svg',
+  'modern aesthetics': '/record/modern-aesthetics.svg',
 }
 
 /** Pictures rather than marks (a cover, a journal tile): shown full-bleed in the tile, no ink treatment. By org, or by the row's title. */
