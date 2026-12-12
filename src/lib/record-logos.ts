@@ -4,7 +4,7 @@
  * Keys are the org as written in the record, lowercased; several spellings can point at one file.
  */
 const LOGOS: Record<string, string> = {
-  // Dr. Amanda Holden's set (Kevin, Dec 12): recolored to ink on transparent so they sit on the cream page
+  // Dr. Amanda Holden's set (Kevin, Dec 12): brand colors kept, white background removed so they sit on the cream page
   'the aesthetic guide': '/record/the-aesthetic-guide.png',
   'amspa': '/record/amspa.png',
   'american med spa association': '/record/amspa.png',
