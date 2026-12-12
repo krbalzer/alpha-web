@@ -280,7 +280,7 @@ export class LocationsEngine extends DCLogic {
       clear: () => set({ q: '', brand: '', tx: '', states: [] }),
       share: () => { const p = []; if (fs.length) p.push('state=' + fs.join(',')); if (fb) p.push('brand=' + fb); if (ft) p.push('treatment=' + ft); if (q) p.push('q=' + encodeURIComponent(s.q)); try { navigator.clipboard.writeText(location.origin + '/locations?' + p.join('&')); } catch (err) {} set({ shared: Date.now() }); },
       shareLabel: s.shared && Date.now() - s.shared < 2000 ? 'Link copied' : 'Share this view',
-      founders: D.F.map((f) => ({ href: f[4], name: f[0], cred: f[1], brand: f[2] ? D.B[f[2]].name : '[Brand]', city: f[2] ? L.find((l) => l.n === f[2]).city.replace(/[\[\]]/g, '') : '[City]', img: f[3] || '', hasImg: !!f[3], noImg: !f[3],
+      founders: D.F.map((f) => ({ href: f[4], name: f[0], cred: f[1], brand: f[2] ? D.B[f[2]].name : '[Brand]', city: f[5] || (f[2] ? L.find((l) => l.n === f[2]).city.replace(/[\[\]]/g, '') : '[City]'), img: f[3] || '', hasImg: !!f[3], noImg: !f[3],
         init: f[0].split(' ').map((w) => w[0]).join('').slice(0, 2), cls: 'fc' + (fb && f[2] !== fb ? ' dim' : '') })),
       dock: Object.keys(D.B).sort().reverse().map((n) => ({ n, name: D.B[n].name, href: D.B[n].href, hasMark: ['001','002','003','005','006','007','008','009','010','011','012','013','014','015','016'].indexOf(n) >= 0 })),
       brands: Object.keys(D.B).map((n) => { const ls = L.filter((l) => l.n === n), sts = uniq(ls.map((l) => l.st));

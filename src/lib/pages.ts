@@ -268,11 +268,20 @@ export const getLocationsDir = cache(async () => {
       href: `/locations/${l.slug}`, brandHref: B[n].href, img: NO_MEDIA.has(key) ? '' : url(l.photo as Media, 'card') || '',
     }
   })
+  // Founder cards carry their own city: a brand founder's original location (not a tuck-in's), a tuck-in founder's
+  // own location (Dr. Lynn Nieman, Refined at Blossom in Winchester; Sarah Safa stays Leesburg)
+  const tks = (await (await db()).find({ collection: 'tuck-ins', where: LIVE, limit: 100, depth: 0 })).docs as unknown as { founders?: (number | { id: number })[]; location?: number | { id: number } | null }[]
+  const idOf = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : (x as number))
+  const brandOf = (l: Location) => (typeof l.brand === 'object' ? l.brand?.id : l.brand)
   const F = founders
     .filter((f) => f.status !== 'former')
     .map((f) => {
-      const b = brands.find((x) => brandFounders(x).some((y) => y.id === f.id))
-      return b ? [f.name, f.credentials || (f.kind === 'business' ? 'Founder' : ''), pad3(b.ptr), url(f.headshot as Media, 'card') || '', `/founders/${f.slug}`] : null
+      const tk = tks.find((t) => (t.founders || []).some((x) => idOf(x) === f.id))
+      const tkLoc = tk ? locations.find((l) => l.id === idOf(tk.location)) : undefined
+      const b = brands.find((x) => brandFounders(x).some((y) => y.id === f.id)) || (tkLoc ? brands.find((x) => x.id === brandOf(tkLoc)) : undefined)
+      if (!b) return null
+      const home = tkLoc || locations.filter((l) => brandOf(l) === b.id && l.origin !== 'tuck-in').sort(byOrder)[0]
+      return [f.name, f.credentials || (f.kind === 'business' ? 'Founder' : ''), pad3(b.ptr), url(f.headshot as Media, 'card') || '', `/founders/${f.slug}`, home?.city || '']
     })
     .filter((x): x is string[] => !!x && L.some((l) => l.n === x[2]))
     .sort((a, z) => z[2].localeCompare(a[2]))
