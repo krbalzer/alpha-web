@@ -439,6 +439,16 @@ export interface Founder {
   /**
    * Credentials, stages and press, newest first. Shown as a dated list; the Alpha partnership row is added automatically.
    */
+  /**
+   * Carousel on the founder page, between the path and On the record: the founder at work (treating, teaching, on stage). Caption each, e.g. "AMWC Americas / 2026". All photos show at one height.
+   */
+  action?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   record?:
     | {
         /**
@@ -2385,6 +2395,13 @@ export interface FoundersSelect<T extends boolean = true> {
     | {
         year?: T;
         line?: T;
+        id?: T;
+      };
+  action?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
         id?: T;
       };
   record?:

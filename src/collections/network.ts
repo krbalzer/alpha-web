@@ -184,6 +184,10 @@ export const Founders: CollectionConfig = {
       { name: 'source', type: 'text', required: true },
     ] },
     { name: 'milestones', type: 'array', fields: [{ name: 'year', type: 'number' }, { name: 'line', type: 'text' }] },
+    { name: 'action', label: 'In action', type: 'array', admin: { description: 'Carousel on the founder page, between the path and On the record: the founder at work (treating, teaching, on stage). Caption each, e.g. "AMWC Americas / 2026". All photos show at one height.' }, fields: [
+      img('image', undefined, true),
+      { name: 'caption', type: 'text' },
+    ] },
     { name: 'record', label: 'On the record', type: 'array', admin: { description: 'Credentials, stages and press, newest first. Shown as a dated list; the Alpha partnership row is added automatically.' }, fields: [
       { type: 'row', fields: [
         { name: 'year', type: 'text', admin: { description: 'e.g. 2019, or Since 2009 for ongoing' } },

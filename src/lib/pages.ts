@@ -337,6 +337,8 @@ export const getFounder = cache(async (slug: string) => {
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
     // On the record: the founder's dated credentials, then the partnership row (only when there is a list to end)
+    // In action: the founder at work, one height, width from each photo (the brand page's Experience strip)
+    action: (fd.action || []).map((x) => { const me = typeof x.image === 'object' ? x.image : null; return { src: url(me, 'wide') || '', w: Number(me?.width) || 4, h: Number(me?.height) || 3, caption: x.caption || '' } }).filter((x) => x.src),
     record: (fd.record || []).length ? [...(fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '', lg: recordLogo(r.org || ''), cv: recordCover(r.org || '', r.title), bk: isBook(r.title), mn: monogram(r.org || '', r.title), u: /^https?:\/\//.test(r.url || '') ? r.url : '' })),
       { y: String(tkYear || sinceYear || ''), k: 'Network', t: `Partner ${n}, Alpha Aesthetics Partners`, o: 'Alpha', lg: recordLogo('Alpha'), mn: 'A' }] : [],
     quotes: (fd.quotes || []).map((q) => ({ text: q.text, source: q.source })), peers: others,

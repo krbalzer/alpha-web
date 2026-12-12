@@ -3,6 +3,7 @@
 import React from 'react'
 import { Nav } from '@/components/site/Nav'
 import { BrandDock } from '@/components/site/BrandDock'
+import { Inside } from '@/components/site/Inside'
 import { useDC } from '@/lib/dc'
 import { FounderEngine } from './engine'
 import './page.css'
@@ -75,6 +76,7 @@ export default function FounderView(props: any) {
 </section>
 
 </>) : null}
+{/* ============ IN ACTION: the founder at work, between the path and the record ============ */}{v.hasAction ? (<Inside items={v.action} title={`${v.f.first} in action`} where="In action" />) : null}
 {/* ============ 04 / ON THE RECORD ============ */}{v.hasRecord ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
