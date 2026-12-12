@@ -7,7 +7,7 @@ import './inside.css'
 type Item = { src: string; w: number; h: number; caption: string }
 
 /** Brand page "Inside": a filmstrip of the practice the visitor moves themselves, with arrows, drag or a trackpad swipe.
- *  No scroll lock: the page scrolls past it normally. Frames take their size from the photo: tall, wide or small; every fourth one rides high.
+ *  No scroll lock: the page scrolls past it normally. Every frame is the same height; its width follows the photo's own shape (ratio held between 2:3 and 16:10).
  *  Content: brands.inside (image + caption) and brands.insideTitle in the CMS. */
 export function Inside({ items, title, where }: { items: Item[]; title: string; where: string }) {
   const strip = useRef<HTMLDivElement>(null)
@@ -59,9 +59,9 @@ export function Inside({ items, title, where }: { items: Item[]; title: string; 
       </div>
       <div className="in_strip" ref={strip} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation() } }}>
         {items.map((x, i) => {
-          const r = x.w / x.h, kind = r < 0.9 ? 't' : r > 1.2 ? 'w' : 's'
+          const r = Math.min(1.6, Math.max(0.66, x.w / x.h || 1))
           return (
-            <figure key={i} className={`in_fr ${kind}${i % 4 === 1 ? ' up' : ''}`}>
+            <figure key={i} className="in_fr" style={{ '--r': r.toFixed(3) } as React.CSSProperties}>
               <img {...pic(x.src, [640, 1080, 1920])} sizes="(max-width: 820px) 85vw, 52vw" alt="" loading="lazy" decoding="async" width={x.w} height={x.h} draggable={false} />
               {x.caption ? <figcaption className="mono">{x.caption}</figcaption> : null}
             </figure>
