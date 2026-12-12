@@ -20,6 +20,11 @@ const COVERS: Record<string, string> = {
 }
 const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg']]
 
+/** A book cover keeps the tile's width and runs its own full height. */
+export function isBook(title = ''): boolean {
+  return COVERS_BY_TITLE.some(([re]) => re.test(title))
+}
+
 export function recordCover(org: string, title = ''): string {
   return COVERS[org.trim().toLowerCase()] || COVERS_BY_TITLE.find(([re]) => re.test(title))?.[1] || ''
 }
