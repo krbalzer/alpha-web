@@ -312,3 +312,11 @@ a.pp_ti:hover b{text-decoration:underline;text-underline-offset:3px}
 .pp_qi{display:block;line-height:0}
 .pp_qt{text-decoration:none;color:inherit;min-width:0}
 .pp_qt:hover b{text-decoration:underline;text-underline-offset:3px}
+
+/* Quotes and reviews (Kevin, Dec 12): every quote, reviews included, is bold italic in the heading face, never mono.
+   :where() keeps the fallback at zero weight so a page's own size and color rules still apply. */
+:where(blockquote, q){font-family:var(--h3);font-weight:700;font-style:italic}
+:root body .pg-location .rv_i blockquote,:root body .pg-brand .rv_i blockquote{font-family:var(--h3);font-weight:700;font-style:italic;letter-spacing:-.005em}
+:root body .pg-dept .dq blockquote,:root body .cd_q,:root body .pg-episode .pq{font-style:italic}
+:root body .story_quote{font-family:var(--h3);font-weight:700;font-style:italic;font-size:14px;line-height:1.35;letter-spacing:-.005em}
+:root body .pg-founder .rule3 p{font-family:var(--h3);font-weight:700;font-style:italic;font-size:16px;line-height:1.45;color:var(--ink)}
