@@ -392,3 +392,6 @@
 .pg-founder .led_i img{width:100%;height:100%;object-fit:contain}
 .pg-founder .led_i.has-cover{padding:0;border:0}
 .pg-founder .led_i.has-cover img{object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 4px rgba(14,14,13,.18))}
+/* mobile marks: after the base rules above, so the phone size wins */
+@media (max-width:720px){.pg-founder .led_i{width:76px;height:44px;grid-row:1 / span 3}
+.pg-founder .led_i.has-logo{padding:6px 8px}}
