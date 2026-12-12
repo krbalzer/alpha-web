@@ -45,6 +45,14 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   // Mitchell Outka, studio set (Dec 2026)
   { file: 'team/mitchell-outka-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { headshot: id }) },
   { file: 'team/mitchell-outka-full-length-2.jpg', alt: 'Mitchell Outka', apply: (p, id) => teamByName(p, 'Mitchell Outka', { portrait: id }) },
+  // Studio set headshots (Dec 12): Andrew Goldfein (replaces his first), Janelle Cordtz, Rebekah Brannon; Karin Durham full-length
+  { file: 'team/andrew-goldfein-2.jpg', alt: 'Andrew Goldfein', apply: (p, id) => teamShot(p, 'andrew-goldfein', id) },
+  { file: 'team/janelle-cordtz.jpg', alt: 'Janelle Cordtz', apply: (p, id) => teamByName(p, 'Janelle Cordtz', { headshot: id }) },
+  { file: 'team/rebekah-brannon.jpg', alt: 'Rebekah Brannon', apply: (p, id) => teamByName(p, 'Rebekah Brannon', { headshot: id }) },
+  { file: 'team/karin-durham-full-length.jpg', alt: 'Karin Durham', apply: async (p, id) => {
+    const m = (await p.find({ collection: 'team', where: { slug: { in: ['karin-durham', 'karen-durham'] } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { portrait: id } as never })
+  } },
   // Janelle Cordtz (DSC01426) + Rebekah Brannon (DSC01454), studio set (Dec 2026): full-length cutouts as profile heroes
   { file: 'team/janelle-cordtz-full-length.jpg', alt: 'Janelle Cordtz', apply: (p, id) => teamByName(p, 'Janelle Cordtz', { portrait: id }) },
   { file: 'team/rebekah-brannon-full-length.jpg', alt: 'Rebekah Brannon', apply: (p, id) => teamByName(p, 'Rebekah Brannon', { portrait: id }) },
