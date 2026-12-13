@@ -429,6 +429,8 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'twc/portrait-edwin-williams.jpg', alt: 'Dr. Edwin Williams', apply: (p, id) => founder(p, 'edwin-f-williams', { portrait: id }) },
   { file: 'twc/founder-edwin-williams-2.jpg', alt: 'Dr. Edwin Williams', apply: (p, id) => founder(p, 'edwin-f-williams', { headshot: id }) },
   { file: 'htb/founder-amanda-holden-2.jpg', alt: 'Dr. Amanda Holden', apply: (p, id) => founder(p, 'amanda-holden-md', { headshot: id }) },
+  { file: 'ra/portrait-lynn-nieman.jpg', alt: 'Dr. Lynn Nieman', apply: (p, id) => founder(p, 'lynn-nieman', { portrait: id }) },
+  { file: 'ra/founder-lynn-nieman.jpg', alt: 'Dr. Lynn Nieman', apply: (p, id) => founder(p, 'lynn-nieman', { headshot: id }) },
   { file: 'htb/practice-chandelier.jpg', alt: 'Dr. Amanda Holden treating a patient under the chandelier', apply: (p, id) => brand(p, 'holden-timeless-beauty', (b) => ({ practice: { ...(b.practice as object), image: id } })) },
   { file: 'htb/why-front-desk.jpg', alt: 'The front desk at HTB Aesthetics', apply: (p, id) => brand(p, 'holden-timeless-beauty', (b) => ({ why: { ...(b.why as object), image: id } })) },
   { file: 'htb/location-san-diego.jpg', alt: 'A treatment room at HTB San Diego', apply: (p, id) => location(p, 'holden-timeless-beauty-san-diego-ca', { photo: id }) },
