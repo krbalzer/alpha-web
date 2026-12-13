@@ -304,7 +304,7 @@ const byOrder = (a: Location, z: Location) => (a.order ?? 99) - (z.order ?? 99) 
 const firstLoc = (b: Brand, locations: Location[]) => locations.filter((l) => (typeof l.brand === 'object' ? l.brand?.id : l.brand) === b.id)
 
 /** Studio portraits on the hero tone (Dec 12): shown whole, standing on the hero's floor, never cropped at the head. */
-const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa'])
+const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa', 'waseem-garbia'])
 
 /** Founder hero: the portrait, unless it's a small Webflow-era crop and the headshot is the real photo (larger wins). */
 const heroOf = (fd: Founder) => {
