@@ -22,6 +22,7 @@ export const getLegal = cache(async () => {
 import type { Department, Team as TeamDoc, Media } from '@/payload-types'
 import { DEPT_EXTRA } from './content/departments'
 import { url } from './data'
+import { opt } from './img'
 import { metricOf } from './metrics'
 import { NOTES } from './content/notes'
 
@@ -348,12 +349,14 @@ export const getFounder = cache(async (slug: string) => {
   const seq = founders.filter((x) => x.status !== 'former').map((x) => {
     const xt = tks.find((t) => (t.founders || []).some((y) => idOf(y) === x.id))
     const xb = brands.find((y) => brandFounders(y).some((z) => z.id === x.id)) || (xt ? brands.find((y) => y.id === idOf(xt.brand)) : undefined)
-    return xb ? { name: x.name, href: `/founders/${x.slug}`, k: (xb.ptr ?? 0) * 10 + (xt ? 1 : 0) } : null
-  }).filter((x): x is { name: string; href: string; k: number } => !!x).sort((a, z) => a.k - z.k || a.name.localeCompare(z.name))
+    return xb ? { name: x.name, href: `/founders/${x.slug}`, k: (xb.ptr ?? 0) * 10 + (xt ? 1 : 0), head: opt(url(x.headshot as Media, 'card'), 96), init: x.name.replace(/^Dr\.\s+/, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('') } : null
+  }).filter((x): x is { name: string; href: string; k: number; head: string; init: string } => !!x).sort((a, z) => a.k - z.k || a.name.localeCompare(z.name))
   const at = seq.findIndex((x) => x.href === `/founders/${fd.slug}`)
   const nav = at >= 0 && seq.length > 1 ? { prev: seq[(at - 1 + seq.length) % seq.length], next: seq[(at + 1) % seq.length] } : null
+  // SSO-style roster bar: every live founder, current one ringed
+  const roster = seq.map((x, i) => ({ name: x.name, href: x.href, head: x.head, init: x.init, i, on: i === at }))
   return {
-    nav,
+    nav, roster, at,
     b: { n, ptr: `PTR ${n}`, name: tk ? tkName : b.name, short: b.short || b.name, since: monthYear(tk?.closed || b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
       states: [...new Set(locs.map((l) => l.state))], href: `/brands/${b.slug}`, cta: cta?.src || '', ctaSet: cta?.srcSet || '',
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },

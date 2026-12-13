@@ -2,11 +2,13 @@
 /* Generated from design/boards/Founder.dc.html by tools/port/port_pages.py. Edit the board or the porter, not this file. */
 import React from 'react'
 import { Nav } from '@/components/site/Nav'
-import { BrandDock } from '@/components/site/BrandDock'
 import { Inside } from '@/components/site/Inside'
 import { useDC } from '@/lib/dc'
 import { FounderEngine } from './engine'
 import './page.css'
+
+/** Which way the next founder slides in (read by the inline script in page.tsx). */
+const fdir = (d: 'fwd' | 'back') => { try { sessionStorage.setItem('fdir', d) } catch {} }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function FounderView(props: any) {
@@ -14,11 +16,11 @@ export default function FounderView(props: any) {
   return (
     <div className="pg-founder">
 
-<Nav><div className="crumb x"><div className="wrap"><BrandDock label={v.b.ptr} current={v.b.href.split('/').pop()} brands={props.brands || []} /><span className="crumb_here">{v.f.name}</span><span className="crumb_since">Partner since {v.b.since}</span></div></div></Nav>
+<Nav><div className="crumb fr"><div className="wrap"><span className="fr_lbl">Founders<span>{String(v.at + 1).padStart(2, '0')} / {String(v.count).padStart(2, '0')}</span></span><nav className="fr_roster" aria-label="All founders">{(v.roster || []).map((r: any) => (<a key={r.href} className={r.on ? "rf is-on" : "rf"} href={r.href} aria-label={r.name} title={r.name} aria-current={r.on ? "page" : undefined} onClick={() => fdir(r.i < v.at ? 'back' : 'fwd')}>{r.head ? (<img className="rf_img" src={r.head} alt="" />) : r.init}</a>))}</nav><span className="crumb_since">Partner since {v.b.since}</span></div></div></Nav>
 
 {/* ============ HERO (from XD) ============ */}
 <section className={v.f.studio ? "fhero is-studio" : "fhero"} style={{"minHeight": `${v.heroH}`} as React.CSSProperties} aria-label={v.f.name}>
-{v.nav ? (<><a className="fh_arw is-prev" href={v.nav.prev.href} aria-label={`Previous founder: ${v.nav.prev.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M15 6H1M6 1L1 6l5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a><a className="fh_arw is-next" href={v.nav.next.href} aria-label={`Next founder: ${v.nav.next.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h14M10 1l5 5-5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a></>) : null}
+{v.nav ? (<><a className="fh_arw is-prev" href={v.nav.prev.href} onClick={() => fdir('back')} aria-label={`Previous founder: ${v.nav.prev.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M15 6H1M6 1L1 6l5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a><a className="fh_arw is-next" href={v.nav.next.href} onClick={() => fdir('fwd')} aria-label={`Next founder: ${v.nav.next.name}`}><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h14M10 1l5 5-5 5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a></>) : null}
 <div className="fhero_img">{v.f.portrait ? (<><img className="fhero_pic" src={v.f.portrait} alt={v.f.name} /></>) : null}</div>
 <div className="fhero_txt">
 <div className="fhero_main">

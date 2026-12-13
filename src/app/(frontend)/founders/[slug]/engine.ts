@@ -15,12 +15,12 @@ export class FounderEngine extends DCLogic {
 
   
   renderVals() {
-    const { b, f, path, rules, quotes, peers, record = [], action = [], nav = null } = this.data(), on = !!(this.state || {}).pathOn || this.rm;
+    const { b, f, path, rules, quotes, peers, record = [], action = [], nav = null, roster = [], at = -1 } = this.data(), on = !!(this.state || {}).pathOn || this.rm;
     const n0 = record.length ? 4 : 3, nn = (k) => String(k).padStart(2, '0');
     return {
       b, f, quotes,
       heroH: this.tall ? '820px' : 'calc(100svh - 126px)',
-      figs: [], hasFigs: false, hasRecord: record.length > 0, record, action, hasAction: action.length > 0, nav,
+      figs: [], hasFigs: false, hasRecord: record.length > 0, record, action, hasAction: action.length > 0, nav, roster, at, count: roster.length,
       nQ: nn(n0 + 1), nRoom: nn(n0 + (quotes.length ? 2 : 1)), nPrac: nn(n0 + (quotes.length ? 3 : 2)),
       hasPath: path.length > 1, hasRules: rules.length > 0, hasQuotes: quotes.length > 0,
       setPath: (el) => {
