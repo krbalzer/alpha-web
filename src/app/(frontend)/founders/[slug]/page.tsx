@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <>
       {/* SSO-style slide between founders: cross-document view transition, direction set by the arrow or avatar clicked */}
       <style>{'@view-transition{navigation:auto}'}</style>
-      <script dangerouslySetInnerHTML={{ __html: "try{var d=sessionStorage.getItem('fdir');sessionStorage.removeItem('fdir');document.documentElement.dataset.fdir=d||'fwd'}catch(e){}" }} />
+      <script dangerouslySetInnerHTML={{ __html: "try{var d=sessionStorage.getItem('fdir'),h=document.documentElement;sessionStorage.removeItem('fdir');if(d){h.dataset.fdir=d;setTimeout(function(){delete h.dataset.fdir},1600)}}catch(e){}" }} />
       <FounderView key={data.f.name} data={data} brands={brands} />
       <Closer />
     </>

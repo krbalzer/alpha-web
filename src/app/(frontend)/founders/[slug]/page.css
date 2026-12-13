@@ -461,24 +461,26 @@
 @media (min-width:981px){
 .pg-founder .fhero.is-studio .fhero_pic{left:auto;right:0;width:auto;max-width:100%;object-fit:contain;object-position:100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent)}
 .pg-founder .fhero.is-studio .fhero_img{overflow:visible;z-index:1}
-.pg-founder .fhero.is-studio .fhero_pic{transform:translateX(15%)}
-.pg-founder .fhero.is-studio .fhero_txt{position:relative;z-index:2;padding-left:clamp(12px,1.4vw,24px)}
+.pg-founder .fhero.is-studio .fhero_pic{transform:translateX(7%)}
+.pg-founder .fhero.is-studio .fhero_txt{position:relative;z-index:2}
 .pg-founder .fhero.is-studio{overflow:hidden}
 }
 
-/* slide between founders, like the SSO profiles: hero slides, nav and roster hold still, the rest cross-fades */
-.pg-founder .fhero{view-transition-name:fhero}
+/* slide between founders, same motion as the SSO profiles: portrait and each text block slide 60px in from the side
+   you're heading, staggered; nav and roster hold still, the outgoing page drops out fast */
 .pg-founder .b_top{view-transition-name:fnav}
 ::view-transition-group(fnav),::view-transition-new(fnav){animation:none}
 ::view-transition-old(fnav){display:none}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
-::view-transition-group(fhero){animation-duration:.6s;animation-timing-function:cubic-bezier(.22,.66,.16,1)}
-::view-transition-old(fhero){animation:fhOut .6s cubic-bezier(.22,.66,.16,1) both}
-::view-transition-new(fhero){animation:fhIn .6s cubic-bezier(.22,.66,.16,1) both}
-html[data-fdir=back]::view-transition-old(fhero){animation-name:fhOutB}
-html[data-fdir=back]::view-transition-new(fhero){animation-name:fhInB}
-@keyframes fhOut{to{transform:translateX(-12%);opacity:0}}
-@keyframes fhIn{from{transform:translateX(12%);opacity:0}}
-@keyframes fhOutB{to{transform:translateX(12%);opacity:0}}
-@keyframes fhInB{from{transform:translateX(-12%);opacity:0}}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+::view-transition-old(root){animation:fhGone .18s linear both}
+::view-transition-new(root){animation:none}
+@keyframes fhGone{to{opacity:0}}
+html[data-fdir=fwd]{--fdx:60px}
+html[data-fdir=back]{--fdx:-60px}
+html[data-fdir] .pg-founder .fhero_img,html[data-fdir] .pg-founder .fhero_main>*,html[data-fdir] .pg-founder .fhero_ctas{animation:fhIn .7s var(--ease) both}
+html[data-fdir] .pg-founder .fhero_main>*:nth-child(2){animation-delay:.05s}
+html[data-fdir] .pg-founder .fhero_main>*:nth-child(3){animation-delay:.1s}
+html[data-fdir] .pg-founder .fhero_main>*:nth-child(4){animation-delay:.14s}
+html[data-fdir] .pg-founder .fhero_main>*:nth-child(5){animation-delay:.18s}
+html[data-fdir] .pg-founder .fhero_main>*:nth-child(n+6),html[data-fdir] .pg-founder .fhero_ctas{animation-delay:.22s}
+@keyframes fhIn{from{opacity:0;transform:translateX(var(--fdx))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}html[data-fdir] .pg-founder .fhero_img,html[data-fdir] .pg-founder .fhero_main>*,html[data-fdir] .pg-founder .fhero_ctas{animation:none!important}}
