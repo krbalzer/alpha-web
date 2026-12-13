@@ -13,6 +13,17 @@ const fdir = (d: 'fwd' | 'back') => { try { sessionStorage.setItem('fdir', d) } 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function FounderView(props: any) {
   const v = useDC(FounderEngine, props)
+  // Links are soft-navigated (no reload), so the inline script in page.tsx only covers hard loads.
+  // This component remounts per founder (key in page.tsx): pick up the direction the arrow or avatar set.
+  React.useLayoutEffect(() => {
+    let d: string | null = null
+    try { d = sessionStorage.getItem('fdir'); sessionStorage.removeItem('fdir') } catch {}
+    if (!d) return
+    const h = document.documentElement
+    h.dataset.fdir = d
+    const t = setTimeout(() => { delete h.dataset.fdir }, 1600)
+    return () => { clearTimeout(t); delete h.dataset.fdir }
+  }, [])
   return (
     <div className="pg-founder">
 
