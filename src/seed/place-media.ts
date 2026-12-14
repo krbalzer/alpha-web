@@ -71,6 +71,8 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/juliet-rosales-full-length.jpg', alt: 'Juliet Rosales', apply: (p, id) => teamByName(p, 'Juliet Rosales', { portrait: id }) },
   { file: 'team/alexandra-fitzpatrick.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { headshot: id }) },
   { file: 'team/alexandra-fitzpatrick-full-length.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { portrait: id }) },
+  { file: 'team/robyn-palazzolo.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { headshot: id }) },
+  { file: 'team/robyn-palazzolo-full-length.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { portrait: id }) },
   // Matthew Feldman, studio set (Dec 2026): the 2:3 shot as his headshot, the square one as his profile hero (per Kevin)
   { file: 'team/matthew-feldman.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamShot(p, 'matthew-feldman', id) },
   { file: 'team/matthew-feldman-portrait.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamByName(p, 'Matthew Feldman', { portrait: id }) },
