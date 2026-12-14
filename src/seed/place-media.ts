@@ -64,6 +64,13 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   // Janelle Cordtz (DSC01426) + Rebekah Brannon (DSC01454), studio set (Dec 2026): full-length cutouts as profile heroes
   { file: 'team/janelle-cordtz-full-length.jpg', alt: 'Janelle Cordtz', apply: (p, id) => teamByName(p, 'Janelle Cordtz', { portrait: id }) },
   { file: 'team/rebekah-brannon-full-length.jpg', alt: 'Rebekah Brannon', apply: (p, id) => teamByName(p, 'Rebekah Brannon', { portrait: id }) },
+  // IT team shoot (Dec 14): Eric Herrera, Juliet Rosales, Alexandra (Sassy) FitzPatrick
+  { file: 'team/eric-herrera.jpg', alt: 'Eric Herrera', apply: (p, id) => teamByName(p, 'Eric Herrera', { headshot: id }) },
+  { file: 'team/eric-herrera-full-length.jpg', alt: 'Eric Herrera', apply: (p, id) => teamByName(p, 'Eric Herrera', { portrait: id }) },
+  { file: 'team/juliet-rosales.jpg', alt: 'Juliet Rosales', apply: (p, id) => teamByName(p, 'Juliet Rosales', { headshot: id }) },
+  { file: 'team/juliet-rosales-full-length.jpg', alt: 'Juliet Rosales', apply: (p, id) => teamByName(p, 'Juliet Rosales', { portrait: id }) },
+  { file: 'team/alexandra-fitzpatrick.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { headshot: id }) },
+  { file: 'team/alexandra-fitzpatrick-full-length.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { portrait: id }) },
   // Matthew Feldman, studio set (Dec 2026): the 2:3 shot as his headshot, the square one as his profile hero (per Kevin)
   { file: 'team/matthew-feldman.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamShot(p, 'matthew-feldman', id) },
   { file: 'team/matthew-feldman-portrait.jpg', alt: 'Matthew Feldman', apply: (p, id) => teamByName(p, 'Matthew Feldman', { portrait: id }) },
@@ -682,6 +689,26 @@ export async function placeMedia(p: Payload) {
   }
   await blossom(p)
   await orderLocations(p)
+  await lateTeamShots(p)
+}
+
+/**
+ * Shoot photos for people whose team profile may not exist yet (it is made when they save their profile invite).
+ * Each deploy, a profile with an empty headshot or portrait picks up its placed photo; anything already set is kept.
+ */
+const LATE_TEAM: [string, string][] = [['Eric Herrera', 'eric-herrera'], ['Juliet Rosales', 'juliet-rosales'], ['Alexandra FitzPatrick', 'alexandra-fitzpatrick']]
+async function lateTeamShots(p: Payload) {
+  for (const [name, f] of LATE_TEAM) {
+    const m = (await p.find({ collection: 'team', where: { name: { equals: name } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; headshot?: unknown; portrait?: unknown } | undefined
+    if (!m) continue
+    const data: Record<string, number> = {}
+    for (const [field, file] of [['headshot', `${f}.jpg`], ['portrait', `${f}-full-length.jpg`]] as const) {
+      if (m[field]) continue
+      const md = (await p.find({ collection: 'media', where: { filename: { equals: `placed-team-${file}` } }, limit: 1, depth: 0 })).docs[0]
+      if (md) data[field] = md.id as number
+    }
+    if (Object.keys(data).length) { await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never }); p.logger.info(`media: ${name} shoot photos attached`) }
+  }
 }
 
 /**
