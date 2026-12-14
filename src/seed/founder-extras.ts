@@ -6,7 +6,7 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { milestonesWas?: string; record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { milestonesWas?: string; pathBio?: boolean; record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
@@ -23,8 +23,9 @@ export async function applyFounderExtras(p: Payload) {
       const ym = x.milestonesWas.match(/^(\d{4}) (.+)$/)
       const had = ym ? ((f.milestones || []) as { year?: number; line?: string }[]).some((m) => String(m.year) === ym[1] && m.line === ym[2]) : JSON.stringify(f.milestones || []).includes(x.milestonesWas)
       if (x.milestones && had) {
-        // her own path and record come together (Dr. Anne Stubbs, Dec 2026): the record and credentials she sent replace ours too
-        await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })), ...(x.record && { record: x.record }), ...(x.credentials && { credentials: x.credentials }) } as never })
+        // her own path and record come together (Dr. Anne Stubbs, Dec 2026): the record and credentials she sent replace ours too;
+        // pathBio: her own bio too (Heather Badal, Dec 13)
+        await p.update({ collection: 'founders', id: f.id, data: { milestones: x.milestones.map(([year, line]) => ({ year, line })), ...(x.record && { record: x.record }), ...(x.credentials && { credentials: x.credentials }), ...(x.pathBio && x.bio && { bio: rich(x.bio) }) } as never })
         if (x.brandEstablished) { const b = (await p.find({ collection: 'brands', where: { slug: { equals: x.brandEstablished[0] } }, limit: 1, depth: 0 })).docs[0]; if (b) await p.update({ collection: 'brands', id: b.id, data: { established: x.brandEstablished[1] } as never }) }
         n++
       }

@@ -372,5 +372,43 @@
         "org": "American Academy of Cosmetic Surgery"
       }
     ]
+  },
+  "heather-badal": {
+    "milestonesWas": "2025 Partners with Alpha.",
+    "pathBio": true,
+    "brandEstablished": ["flawless-medspa-wellness", 2011],
+    "bio": [
+      "Heather Badal has spent three decades building businesses and telling stories that help people. She trained as an art historian at Boston University, earned an MBA in marketing and Spanish from Thunderbird School of Global Management, and spent eleven years at Intel before going out on her own.",
+      "As a serial entrepreneur in medicine and aesthetics she has founded, grown and sold several companies, across lithotripsy, surgical lasers, aesthetic lasers and stand-alone surgery centers. She founded Flawless Medical Spa in Albuquerque in 2011, and has owned MD Owned Surgery Centers there since 2015.",
+      "Her work is shaped by art and spirit as much as by business. She began her career as a curator, served on the board of the Albuquerque Museum Foundation, where she helped grow its signature fundraiser by 40%, and is a patron of the American Friends of the Prado. As an executive producer she uses film to start conversations that create change, most recently BALANCE: A Perimenopause Journey, a docuseries that helps women understand perimenopause and the gaps in their care. She is also a certified Kundalini yoga teacher who leads regular gong sound baths.",
+      "Whether she's building a business, producing a film or supporting a museum, she keeps asking the same question: how can this bring people together and help them feel whole?"
+    ],
+    "milestones": [
+      [1989, "Interns at the Institute of Contemporary Art, Boston."],
+      [1990, "Interns at John Fulton Gallery in Seville, Spain."],
+      [1991, "Bachelor of Arts in Art History, Boston University. Becomes Assistant Curator of American Paintings at Gerald Peters Gallery, Santa Fe."],
+      [1994, "MBA in Marketing and Spanish, Thunderbird School of Global Management. Joins Intel, where she stays until 2005."],
+      [2003, "Starts Mobile Medical Laser Rentals and joins the board of the Albuquerque Museum Foundation."],
+      [2005, "Takes on Southwest Therapies Mobile Lithotripsy."],
+      [2011, "Founds Flawless Medical Spa in Albuquerque."],
+      [2014, "Director of Global Purchasing Relations at United Therapies. Co-creates and invests in Drive Control with LOE Apps."],
+      [2015, "Becomes an owner of MD Owned Surgery Centers."],
+      [2018, "Becomes a patron of the American Friends of the Prado and begins leading gong sound baths."],
+      [2019, "Certified Kundalini yoga teacher."],
+      [2021, "Executive Producer, Surviving Sex Trafficking."],
+      [2025, "Partners with Alpha."],
+      [2026, "Executive Producer, BALANCE: A Perimenopause Journey, which premieres in Los Angeles and streams on Apple TV and Prime Video."]
+    ],
+    "record": [
+      { "year": "2026", "kind": "Film", "title": "BALANCE: A Perimenopause Journey", "org": "Executive Producer" },
+      { "year": "2021", "kind": "Film", "title": "Surviving Sex Trafficking", "org": "Executive Producer" },
+      { "year": "Since 2018", "kind": "Arts", "title": "Patron", "org": "American Friends of the Prado" },
+      { "year": "Since 2015", "kind": "Founder", "title": "Owner", "org": "MD Owned Surgery Centers" },
+      { "year": "Since 2011", "kind": "Founder", "title": "Founder and Owner", "org": "Flawless Medical Spa" },
+      { "year": "2003 to 2012", "kind": "Board", "title": "Board Member", "org": "Albuquerque Museum Foundation" },
+      { "year": "2019", "kind": "Credentials", "title": "Certified Kundalini Yoga Teacher", "org": "" },
+      { "year": "1994", "kind": "Education", "title": "MBA, Marketing and Spanish", "org": "Thunderbird School of Global Management" },
+      { "year": "1991", "kind": "Education", "title": "BA, Art History", "org": "Boston University" }
+    ]
   }
 }
