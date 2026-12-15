@@ -848,6 +848,29 @@ async function teamMoves(p: Payload) {
   }
 }
 
+/**
+ * Rachel Morin is an IT Analyst on the IT team, like Alexandra (Kevin, Dec 14). Title, department, hero line and the
+ * role half of her bio change together, only while she is still the Compensation Analyst, so CMS edits win. Her
+ * background and her own closing paragraph are kept as they were.
+ */
+async function rachelToIT(p: Payload) {
+  const m = (await p.find({ collection: 'team', where: { slug: { equals: 'rachel-morin' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; title?: string | null; line?: string | null; bio?: unknown } | undefined
+  const it = (await p.find({ collection: 'departments', where: { slug: { equals: 'it' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (!m || !it || m.title !== 'Compensation Analyst') return
+  const { prose } = await import('@/lib/invite-review')
+  const bio = JSON.stringify(m.bio || '').includes('Rachel Morin, Compensation Analyst, supports') ? prose([
+    'Rachel Morin, IT Analyst, supports Alpha’s partners on Alpha’s IT team, working alongside Eric Herrera and Alexandra FitzPatrick.',
+    "Prior to joining Alpha, Rachel worked with Azul Cosmetic Surgery under the Aesthetic Partners umbrella, and InBloom Health + Medispa, one of Alpha’s current partners. She holds certifications in multiple coding languages and a Master's degree in Clinical Data Analytics, bringing a strong analytical foundation to her role.",
+    'She enjoys understanding the “why” behind problems and takes pride in not just identifying solutions, but building them.',
+  ]) : undefined
+  await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: {
+    title: 'IT Analyst', department: it.id,
+    ...(m.line === 'Provider pay and incentives, calculated accurately.' && { line: 'Keeps your practice’s technology running.' }),
+    ...(bio && { bio }),
+  } as never })
+  p.logger.info('copy: Rachel Morin is an IT Analyst')
+}
+
 /** Loop member counts from Katie, Dec 2 2026 (Slack). Runs once: skipped as soon as Front desk has a number. */
 async function loopCounts(p: Payload) {
   const u = (await p.findGlobal({ slug: 'university', depth: 0, overrideAccess: true })) as unknown as { members?: Record<string, number | null> }
@@ -1146,6 +1169,7 @@ export async function applyCopyPasses(p: Payload) {
   await loopCounts(p).catch((e) => p.logger.warn(`copy: Loop counts failed (${(e as Error).message})`))
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
   await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))
+  await rachelToIT(p).catch((e) => p.logger.warn(`copy: Rachel Morin to IT failed (${(e as Error).message})`))
   await leadershipPass(p).catch((e) => p.logger.warn(`copy: leadership pass failed (${(e as Error).message})`))
   await refinedYears(p)
   await refinedWhyV3(p)

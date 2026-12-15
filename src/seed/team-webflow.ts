@@ -32,7 +32,7 @@ const HERO: Record<string, { line: string; was?: string; metrics?: { value: stri
   'Andrea Beck': { line: 'Helps your practice grow while keeping what makes it unique.' },
   'Jelicia Acevedo Alequin': { line: 'Clear, proactive guidance on your financial processes.', metrics: [{ value: '10', label: 'Years of experience' }] }, // "With 10 years of experience"
   'Katie Blaschak': { line: 'All things people, from hiring and retention to leadership support.', metrics: [{ value: '13+', label: 'Years in HR and people operations' }] }, // "more than 13 years of experience in HR and people operations"
-  'Rachel Morin': { line: 'Provider pay and incentives, calculated accurately.' },
+  'Rachel Morin': { line: 'Keeps your practice’s technology running.' }, // IT Analyst since Dec 14 (was Compensation Analyst)
   'Michelle Ruffin': { line: 'Payroll across every partner, accurate and on time.', metrics: [{ value: '40', label: 'Years of experience' }] }, // "With 40 years of experience"
   'Bear Beltz': { line: 'Your point of contact for the P&L and balance sheet.', metrics: [{ value: '12', label: 'Years of experience' }] }, // "With 12 years of experience"
   'Matthew Feldman': { line: 'Turns your data into clear, actionable insights.', metrics: [{ value: '7', label: 'Years as an analyst' }, { value: '$20M+', label: 'In client renewals his analysis supported' }, { value: '2023', label: 'Top Analyst Performer' }] }, // "seven years of experience as a professional analyst ... data analysis tied to $20M+ in client renewals, and was recognized as a Top Analyst Performer in 2023"
