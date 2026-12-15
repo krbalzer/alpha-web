@@ -396,7 +396,7 @@ function PartnerFit() {
         </ol>
         <div className="sg_how">
           <div className="sg_howl">
-            <h3 className="h3">How we handle a deal.</h3>
+            <h3 className="h3">How we handle a deal</h3>
             {HOW.map((h) => <div key={h.k} className="sg_howr"><span className="mono">{h.k}</span><p>{h.t}</p></div>)}
           </div>
           <figure className="sg_fq">
