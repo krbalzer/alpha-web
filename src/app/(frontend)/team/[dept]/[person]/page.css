@@ -481,6 +481,8 @@
 .pg-profile .ph_fig:has(.is-full)+.ph_txt{position:relative;z-index:2;margin-top:-22svh;padding-top:0}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .pill{display:none}
 .pg-profile .ph_fig:has(.is-full)+.ph_txt .ph_name{font-size:clamp(52px,16.5vw,84px);margin-top:0}
+/* long names (Alexandra FitzPatrick): same scale, capped where the longest word still fits the column. --nw is its width in ems (src/lib/name-fit.ts) */
+.pg-profile .ph_fig:has(.is-full)+.ph_txt .ph_name{font-size:min(clamp(52px,16.5vw,84px),calc((100vw - 42px) / var(--nw,1)))}
 .pg-profile .ph_line{margin:18px 0 22px}
 .pg-profile .ph_stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding-top:16px}
 .pg-profile .ph_stat{padding:0 10px}

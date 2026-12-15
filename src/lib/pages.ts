@@ -23,6 +23,7 @@ import type { Department, Team as TeamDoc, Media } from '@/payload-types'
 import { DEPT_EXTRA } from './content/departments'
 import { url } from './data'
 import { opt } from './img'
+import { nameEm } from './name-fit'
 import { metricOf } from './metrics'
 import { NOTES } from './content/notes'
 
@@ -160,7 +161,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
     return {
       linkedin: /^https?:\/\//.test((r.linkedin || '').trim()) ? r.linkedin!.trim() : (r.linkedin || '').trim() ? 'https://' + r.linkedin!.trim().replace(/^\/+/, '') : '',
       fitLine: r.fitLine || '',
-      own: r.quote?.text || '', noteHref: NOTES[m.slug] ? `${m.href}/${NOTES[m.slug].slug}` : '', noteT: NOTES[m.slug]?.label || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
+      own: r.quote?.text || '', noteHref: NOTES[m.slug] ? `${m.href}/${NOTES[m.slug].slug}` : '', noteT: NOTES[m.slug]?.label || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), nw: nameEm(m.name), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
       img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: stats[mi],
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],

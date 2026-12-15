@@ -490,7 +490,7 @@ a:hover .img img,a:hover .card_img img{transform:scale(1.025)}
 </div>
 <div class="{{ txtCls }}" style="--dx: {{ dx }}px">
 <a class="pill ink" href="{{ deptHref }}" style="text-decoration: none">{{ deptName }}</a>
-<h1 class="ph_name">{{ p.first }} {{ p.last }}</h1>
+<h1 class="ph_name" style="--nw: {{ p.nw }}">{{ p.first }} {{ p.last }}</h1>
 <p class="ph_title mono">{{ p.title }}</p>
 <p class="ph_line mono">{{ p.line }}</p>
 <div class="ph_stats"><sc-for list="{{ p.stats }}" as="s" hint-placeholder-count="3"><div class="ph_stat"><b>{{ s.n }}</b><span class="mono">{{ s.l }}</span></div></sc-for></div>
