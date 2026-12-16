@@ -67,10 +67,10 @@ export function Menu() {
             {live && (
               <>
                 <p className="mn_k"><span>{isCurrent ? (s.playing ? 'Now playing' : 'Paused') : 'Latest episode'}</span>{s.playing && <i>Live</i>}</p>
-                <div className="mn_ep">
+                {(() => { const ep = <>
                   <span className="mn_art" style={{ background: live.bg, color: live.fg, border: '1px solid rgba(232,228,218,.14)', position: 'relative', overflow: 'hidden' }}>{live.art ? <img src={live.art} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : live.showShort || live.show}</span>
                   <div><b>{live.title}</b><span>{live.show}{live.n ? ` // EP ${live.n}` : ''}</span></div>
-                </div>
+                </>; return live.href ? <Link className="mn_ep is-link" href={live.href} onClick={() => s.setMenu(false)}>{ep}</Link> : <div className="mn_ep">{ep}</div> })()}
                 <div className="mn_pl">
                   <button className="mn_pb" onClick={() => (isCurrent ? s.toggle() : s.play(live))} aria-label={s.playing ? 'Pause' : 'Play'}>
                     {s.playing

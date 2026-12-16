@@ -613,3 +613,9 @@
 .pg-profile .ph_arw{width:42px;height:42px;margin-top:0;top:clamp(140px,38vw,220px)}
 .pg-profile .ph_cta{margin-top:24px}
 }
+
+/* Waist-up portraits (Dec 15): some SSO members would rather not be shown full-length. A waist crop is sized to the
+   hero's height, like a full-length, so the head lands in the same place and the crop line sits on the hero's bottom
+   edge; its sides feather into the hero and run under the text column, which stays on top. */
+.pg-profile .ph_cut.is-waist .ph_img{left:50%;right:auto;width:auto;max-width:none;translate:-50% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.pg-profile .ph_fig:has(.is-waist)+.ph_txt{position:relative;z-index:2}

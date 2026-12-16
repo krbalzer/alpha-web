@@ -24,6 +24,8 @@ import { DEPT_EXTRA } from './content/departments'
 import { url } from './data'
 import { opt } from './img'
 import { nameEm } from './name-fit'
+/** A portrait cropped at the waist (Dec 15): wider than ~1:1.6, where a full-length runs 1:2 or taller. Sized to the hero's height, not its width. */
+const isWaist = (m: unknown) => { const x = m as { width?: number | null; height?: number | null } | null; return !!(x && typeof x === 'object' && x.width && x.height && x.height / x.width < 1.6) }
 import { metricOf } from './metrics'
 import { NOTES } from './content/notes'
 
@@ -162,7 +164,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
       linkedin: /^https?:\/\//.test((r.linkedin || '').trim()) ? r.linkedin!.trim() : (r.linkedin || '').trim() ? 'https://' + r.linkedin!.trim().replace(/^\/+/, '') : '',
       fitLine: r.fitLine || '',
       own: r.quote?.text || '', noteHref: NOTES[m.slug] ? `${m.href}/${NOTES[m.slug].slug}` : '', noteT: NOTES[m.slug]?.label || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), nw: nameEm(m.name), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
-      img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
+      img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, waist: isWaist(r.portrait), line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: stats[mi],
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
       yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim(), home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
