@@ -73,6 +73,8 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/alexandra-fitzpatrick-full-length.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { portrait: id }) },
   { file: 'team/robyn-palazzolo.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { headshot: id }) },
   { file: 'team/robyn-palazzolo-full-length.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { portrait: id }) },
+  { file: 'team/karlee-fleury.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { headshot: id }) },
+  { file: 'team/karlee-fleury-full-length.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { portrait: id }) },
   // Waist-up test (Dec 15): Karin's full-length cropped at the waist, to try the waist layout on a live profile
   { file: 'team/karin-durham-waist.jpg', alt: 'Karin Durham', apply: async (p, id) => {
     const m = (await p.find({ collection: 'team', where: { slug: { in: ['karin-durham', 'karen-durham'] } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
