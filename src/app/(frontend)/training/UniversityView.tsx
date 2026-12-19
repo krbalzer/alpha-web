@@ -247,7 +247,7 @@ export default function UniversityView(props: any) {
 <div>
 <p className="cd_k">Curriculum lead</p>
 <h2 className="cd_name">Sebastian<br />Cotofana</h2>
-<p className="cd_cred">Clinical Director · Founder, Cotofana Anatomy</p>
+<p className="cd_cred">Chief Medical Officer · Founder, Cotofana Anatomy</p>
 <p className="cd_lede">Every course in the University starts from the same anatomy. Sebastian signs off the curriculum, from a first Loop question to a hands-on Lab, so what an injector learns in Denver is what they learn in Boston.</p>
 <span className="cd_draft">Draft copy</span>
 <blockquote className="cd_q">[Verbatim line on teaching anatomy]<cite>Sebastian Cotofana</cite></blockquote>

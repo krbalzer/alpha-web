@@ -56,7 +56,7 @@ export const getTeamAll = cache(async () => {
 
 /** Faces on a timeline bar: the department's live team from the CMS, leads first, four shown, then +N. */
 type Person = { dept: string; img: string; init: string; title: string; executive: boolean }
-const EXEC_ORDER = ['CEO', 'COO', 'CFO', 'CHIEF PEOPLE OFFICER', 'CHRO']
+const EXEC_ORDER = ['CEO', 'CHIEF MEDICAL OFFICER', 'COO', 'CFO', 'CHIEF PEOPLE OFFICER', 'CHRO']
 const facesOf = (people: Person[], slug: string) => {
   const rank = (m: Person) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
   const ex = people.some((m) => m.executive) ? people.filter((m) => m.executive) : people.filter((m) => EXEC_ORDER.includes(m.title.trim().toUpperCase()))

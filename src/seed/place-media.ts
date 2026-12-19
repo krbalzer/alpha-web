@@ -75,6 +75,9 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/robyn-palazzolo-full-length.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { portrait: id }) },
   { file: 'team/karlee-fleury.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { headshot: id }) },
   { file: 'team/karlee-fleury-full-length.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { portrait: id }) },
+  // Sebastian Cotofana, Chief Medical Officer (Dec 18 shoot)
+  { file: 'team/sebastian-cotofana.jpg', alt: 'Sebastian Cotofana', apply: (p, id) => teamByName(p, 'Sebastian Cotofana', { headshot: id }) },
+  { file: 'team/sebastian-cotofana-full-length.jpg', alt: 'Sebastian Cotofana', apply: (p, id) => teamByName(p, 'Sebastian Cotofana', { portrait: id }) },
   // Waist-up test (Dec 15): Karin's full-length cropped at the waist, to try the waist layout on a live profile
   { file: 'team/karin-durham-waist.jpg', alt: 'Karin Durham', apply: async (p, id) => {
     const m = (await p.find({ collection: 'team', where: { slug: { in: ['karin-durham', 'karen-durham'] } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
@@ -684,6 +687,7 @@ async function orderLocations(p: Payload) {
 export async function placeMedia(p: Payload) {
   await ensureLocations(p)
   await ensureJulia(p)
+  await ensureCotofana(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -718,6 +722,24 @@ async function lateTeamShots(p: Payload) {
     }
     if (Object.keys(data).length) { await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never }); p.logger.info(`media: ${name} shoot photos attached`) }
   }
+}
+
+/**
+ * Sebastian Cotofana joins Leadership as Chief Medical Officer (Kevin, Dec 18 2026). Added once; his full bio and
+ * accolades come from his interview transcript later. The bio states only what Kevin has said about the role.
+ */
+async function ensureCotofana(p: Payload) {
+  const have = await p.find({ collection: 'team', where: { name: { equals: 'Sebastian Cotofana' } }, limit: 1, depth: 0, overrideAccess: true })
+  if (have.docs.length) return
+  const dept = (await p.find({ collection: 'departments', where: { slug: { equals: 'leadership' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  if (!dept) return
+  const { htmlToLexical } = await import('./webflow')
+  await p.create({ collection: 'team', overrideAccess: true, data: {
+    name: 'Sebastian Cotofana', slug: 'sebastian-cotofana', title: 'Chief Medical Officer', department: dept.id, order: 2, leader: false, executive: true,
+    bio: htmlToLexical('<p>Sebastian Cotofana is Alpha’s Chief Medical Officer. He oversees clinical expertise and education across Alpha, Alpha University and Practice, and is the founder of Cotofana Anatomy.</p>'),
+    live: true,
+  } as never })
+  p.logger.info('team: added Sebastian Cotofana')
 }
 
 /**
