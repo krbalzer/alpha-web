@@ -250,7 +250,7 @@ export default function UniversityView(props: any) {
 <p className="cd_cred">Chief Medical Officer · Founder, Cotofana Anatomy</p>
 <p className="cd_lede">Every course in the University starts from the same anatomy. Sebastian signs off the curriculum, from a first Loop question to a hands-on Lab, so what an injector learns in Denver is what they learn in Boston.</p>
 <span className="cd_draft">Draft copy</span>
-<blockquote className="cd_q">[Verbatim line on teaching anatomy]<cite>Sebastian Cotofana</cite></blockquote>
+<blockquote className="cd_q">Anatomy is a very precise science about the human body which everyone in the medical field needs to know.<cite>Sebastian Cotofana</cite></blockquote>
 <ul className="cd_scope">
 <li><span>01</span><b>Labs</b><em>Hands-on, anatomy-first</em></li>
 <li><span>02</span><b>AIM</b><em>Masters of the specialty</em></li>

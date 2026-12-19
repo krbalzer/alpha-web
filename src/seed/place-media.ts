@@ -689,6 +689,7 @@ export async function placeMedia(p: Payload) {
   await ensureLocations(p)
   await ensureJulia(p)
   await ensureCotofana(p)
+  await cotofanaProfile(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -741,6 +742,52 @@ async function ensureCotofana(p: Payload) {
     live: true,
   } as never })
   p.logger.info('team: added Sebastian Cotofana')
+}
+
+/**
+ * Sebastian Cotofana's profile from his CMO interview and launch video (Kevin's shoot, Dec 18 2026; transcripts
+ * MIXPRE-1162 and -1163). Bio, line and "what he owns" are drafted from what he said; his quote and John's line are
+ * verbatim. Replaces the one-line placeholder bio only while it is still there, so CMS edits win.
+ * Transcript spellings corrected: Pirogov (Moscow), UCIMED (Costa Rica), Comenius University (Bratislava).
+ */
+async function cotofanaProfile(p: Payload) {
+  const m = (await p.find({ collection: 'team', where: { name: { equals: 'Sebastian Cotofana' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; bio?: unknown } | undefined
+  if (!m || !JSON.stringify(m.bio || '').includes('He oversees clinical expertise and education across Alpha')) return
+  const john = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  const { htmlToLexical } = await import('./webflow')
+  const bio = [
+    'Sebastian Cotofana, MD, PhD, PhD, is Alpha’s Chief Medical Officer and a professor of anatomy. His research groups study the face through dissection, MRI, CT, ultrasound, 3D surface scanning, electromyography and eye tracking, and every project comes back to one question: how does this benefit the patient?',
+    'He finished medical school and his first PhD in Germany, did his postdoc in anatomy at Paracelsus Medical University in Salzburg, then trained in trauma surgery before returning to research to complete his second PhD and his habilitation. He taught anatomy in Dominica and at Albany Medical College, and joined Mayo Clinic in 2019, where he was made a full professor of anatomy in 2023.',
+    'He is an adjunct clinical professor of plastic surgery at Vanderbilt University. He holds honorary professorships at Pirogov University in Moscow, UCIMED in Costa Rica, the Second Provincial Hospital in Guangzhou and Queen Mary University of London, and visiting professorships at Comenius University in Bratislava and the Faculty of Medicine in Belgrade. He founded Cotofana Anatomy.',
+    'He came to aesthetics as the newest member of an anatomy department, handed a facial injection course no one else wanted to run. The dissections took him to congress stages and into research; one of his first papers mapped where the labial arteries run in the lips. His aim now is to move aesthetic medicine from opinion to evidence, and at Alpha he can put years of research to work, starting with levels of competency for injectors.',
+  ].map((x) => `<p>${x}</p>`).join('')
+  await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: {
+    line: 'Evidence behind every treatment, not opinion.',
+    bio: htmlToLexical(bio),
+    ownsForYou: [
+      { item: 'Evidence to rely on: an answer to your clinical questions, so you never have to turn to social media' },
+      { item: 'Levels of competency for injectors, with milestones, assessment and a path to progress' },
+      { item: 'The anatomy behind every course in Alpha University and Practice' },
+    ],
+    metrics: [
+      { value: '4', label: 'Honorary professorships' },
+      { value: '2', label: 'Visiting professorships' },
+      { value: '3', label: 'Degrees: MD, PhD, PhD' },
+    ],
+    background: [
+      { org: 'Cotofana Anatomy', role: 'Founder', years: '' },
+      { org: 'Vanderbilt University', role: 'Adjunct clinical professor, plastic surgery', years: '' },
+      { org: 'Mayo Clinic', role: 'Professor of anatomy', years: 'From 2019' },
+      { org: 'Albany Medical College', role: 'Associate professor of anatomy', years: '3 years' },
+      { org: 'Paracelsus Medical University, Salzburg', role: 'Postdoc in anatomy', years: '' },
+    ],
+    // MIXPRE-1162 00:19:42, verbatim
+    quote: { text: 'We have to move away from eminence based to evidence based medicine.', source: 'Sebastian Cotofana, CMO interview (MIXPRE-1162) 00:19:42' },
+    // MIXPRE-1163 00:10:06, John Wheeler; leading "And so" trimmed
+    praise: [{ text: 'When it came time to choose our chief medical officer, we couldn’t think of anybody in the entire world better than the one and only Doctor Sebastian Cotofana.', ...(john ? { member: john.id } : {}), name: 'John Wheeler', role: 'CEO', source: 'CMO launch video (MIXPRE-1163) 00:10:06' }],
+    linkedin: 'https://www.linkedin.com/in/professorsebastiancotofana/',
+  } as never })
+  p.logger.info('team: Sebastian Cotofana profile filled from his interview')
 }
 
 /**
