@@ -78,6 +78,7 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   // Sebastian Cotofana, Chief Medical Officer (Dec 18 shoot)
   { file: 'team/sebastian-cotofana.jpg', alt: 'Sebastian Cotofana', apply: (p, id) => teamByName(p, 'Sebastian Cotofana', { headshot: id }) },
   { file: 'team/sebastian-cotofana-full-length.jpg', alt: 'Sebastian Cotofana', apply: (p, id) => teamByName(p, 'Sebastian Cotofana', { portrait: id }) },
+  { file: 'team/henry-neely-full-length.jpg', alt: 'Henry Neely', apply: async (p, id) => { const m = (await p.find({ collection: 'team', where: { slug: { equals: 'henry-neely' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]; if (m) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { portrait: id } as never }) } }, // seated, knees cropped: shows in the waist-up layout
   // Waist-up test (Dec 15): Karin's full-length cropped at the waist, to try the waist layout on a live profile
   { file: 'team/karin-durham-waist.jpg', alt: 'Karin Durham', apply: async (p, id) => {
     const m = (await p.find({ collection: 'team', where: { slug: { in: ['karin-durham', 'karen-durham'] } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]

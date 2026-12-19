@@ -927,7 +927,7 @@ async function johnProfile(p: Payload) {
     quote: JOHN_HERO.quote,
     background: [{ org: 'Esthetics Center', role: 'Co-founder', years: '' }],
     linkedin: j.linkedin || 'https://www.linkedin.com/in/wheelerjohn/',
-    yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Skiing, the lake, Notre Dame football' },
+    yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Trail running, skiing, the lake, Notre Dame football' },
   } as never })
   p.logger.info('copy: John Wheeler profile filled from the current site')
 }
@@ -936,8 +936,16 @@ async function johnProfile(p: Payload) {
 async function johnYearbook(p: Payload) {
   const j = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
   if (!j || (j.yearbook?.quote || '').trim()) return
-  await p.update({ collection: 'team', id: j.id, overrideAccess: true, data: { yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Skiing, the lake, Notre Dame football' } } as never })
+  await p.update({ collection: 'team', id: j.id, overrideAccess: true, data: { yearbook: { ...(j.yearbook || {}), quote: 'Don’t go where the path may lead, go instead where there is no path… and leave a trail. (Ralph Waldo Emerson)', hometown: 'Red Bluff, CA', coffee: 'Cold brew. The Vanilla Sweet Cream Nitro at Starbucks, if we’re talking Starbucks.', animal: 'Komodo dragon', hobbies: 'Trail running, skiing, the lake, Notre Dame football' } } as never })
   p.logger.info('copy: John Wheeler yearbook card filled')
+}
+
+/** John's off the clock (Kevin, Dec 18): trail running first, then skiing. Only while the card still has the earlier line. */
+async function johnHobbies(p: Payload) {
+  const j = (await p.find({ collection: 'team', where: { name: { equals: 'John Wheeler' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined
+  if (!j || j.yearbook?.hobbies !== 'Skiing, the lake, Notre Dame football') return
+  await p.update({ collection: 'team', id: j.id, overrideAccess: true, data: { yearbook: { ...j.yearbook, hobbies: 'Trail running, skiing, the lake, Notre Dame football' } } as never })
+  p.logger.info('copy: John Wheeler off the clock updated')
 }
 
 /**
@@ -1166,6 +1174,8 @@ export async function applyCopyPasses(p: Payload) {
   await johnProfile(p).catch((e) => p.logger.warn(`copy: John profile failed (${(e as Error).message})`))
   await johnHero(p).catch((e) => p.logger.warn(`copy: John hero failed (${(e as Error).message})`))
   await johnYearbook(p).catch((e) => p.logger.warn(`copy: John yearbook failed (${(e as Error).message})`))
+
+  await johnHobbies(p).catch((e) => p.logger.warn(`copy: John hobbies failed (${(e as Error).message})`))
   await loopCounts(p).catch((e) => p.logger.warn(`copy: Loop counts failed (${(e as Error).message})`))
   await deptPasses(p).catch((e) => p.logger.warn(`copy: department pass failed (${(e as Error).message})`))
   await teamMoves(p).catch((e) => p.logger.warn(`copy: team moves failed (${(e as Error).message})`))
