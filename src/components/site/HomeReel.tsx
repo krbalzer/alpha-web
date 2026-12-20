@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-export type ReelSrc = { av1?: string; h264: string; poster: string }
+export type ReelSrc = { av1?: string; h264: string; poster: string; label?: string }
 
 /**
  * Home "Network reel": muted autoplay loop, desktop (16:9) or mobile (9:16) cut chosen by screen width.
@@ -42,7 +42,7 @@ export function HomeReel({ desktop, mobile }: { desktop?: ReelSrc | null; mobile
 
   if (!desktop && !mobile) return null
   return (
-    <section className={'reel reel_v' + (on ? ' is-on' : '')} aria-label="Alpha 2025 in numbers">
+    <section className={'reel reel_v' + (on ? ' is-on' : '')} aria-label={src?.label || 'Alpha 2025 in numbers'}>
       {src && (
         <video ref={vid} className="reel_video" poster={src.poster} muted={muted} loop playsInline preload="metadata" onPlaying={() => setOn(true)} aria-hidden={muted}>
           {src.av1 && <source src={src.av1} type='video/mp4; codecs="av01.0.08M.08"' />}

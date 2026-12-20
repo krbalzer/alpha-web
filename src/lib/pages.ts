@@ -454,7 +454,9 @@ export const getShows = cache(async () => {
 
 /** Home reel: Alpha 2025 film, desktop 16:9 (from the 4K master) and mobile 9:16 cut. AV1 first, H.264 fallback. Files in Blob under home/. */
 const HOME_REEL = {
-  d: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-d-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-d-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-d-poster.jpg' },
+  // Desktop, for now (Dec 20 2026): John and Sebastian's CMO welcome. The 2025 film's desktop cut, to restore:
+  // { av1: '…/home/alpha-2025-d-av1.mp4', h264: '…/home/alpha-2025-d-h264.mp4', poster: '…/home/alpha-2025-d-poster.jpg' } on the same Blob host
+  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer' },
   m: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-poster.jpg' },
 }
 
