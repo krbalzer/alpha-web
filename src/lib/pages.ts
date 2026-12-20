@@ -456,7 +456,7 @@ export const getShows = cache(async () => {
 const HOME_REEL = {
   // Desktop, for now (Dec 20 2026): John and Sebastian's CMO welcome. The 2025 film's desktop cut, to restore:
   // { av1: '…/home/alpha-2025-d-av1.mp4', h264: '…/home/alpha-2025-d-h264.mp4', poster: '…/home/alpha-2025-d-poster.jpg' } on the same Blob host
-  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer' },
+  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' }, // crops from the bottom, never their heads
   m: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-poster.jpg' },
 }
 
