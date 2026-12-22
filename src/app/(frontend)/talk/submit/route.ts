@@ -1,5 +1,5 @@
 import { db } from '@/lib/data'
-import { leadCard, slack } from '@/lib/slack'
+import { newLead } from '@/lib/lead-alert'
 
 const s = (v: unknown, n = 500) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 
@@ -40,7 +40,6 @@ export async function POST(req: Request) {
     },
   })
   // Link to the admin on the host that took the lead (vercel.app now, partnerwithalpha.com after the move)
-  const c = leadCard(new URL(req.url).origin, { id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic, message: s(f['o-m'], 4000), answers })
-  await slack('site', c.text, c.blocks)
+  await newLead(new URL(req.url).origin, { id: lead.id, kind, email, name: s(f['f-name'] || f['o-n'], 120), practice: s(f['f-practice'], 160), phone: s(f['f-phone'], 40), topic, message: s(f['o-m'], 4000), answers })
   return Response.json({ ok: true })
 }

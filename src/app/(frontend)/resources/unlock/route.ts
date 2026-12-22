@@ -1,7 +1,7 @@
 import { db } from '@/lib/data'
 import { COOKIE, sign } from '@/lib/goods'
+import { newLead } from '@/lib/lead-alert'
 import { QUALIFIER } from '@/lib/qualifier'
-import { leadCard, slack } from '@/lib/slack'
 
 const s = (v: unknown, n = 300) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 const hits = new Map<string, number[]>()
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const lead = await p.create({ collection: 'leads', overrideAccess: true, data: {
       kind, email, name, practice, topic, answers, page: '/resources', screen: kind === 'partner' ? 'web' : 'approved',
     } as never })
-    if (kind === 'partner') { const c = leadCard(new URL(req.url).origin, { id: lead.id, kind, email, name, practice, topic, answers }); await slack('site', c.text, c.blocks) }
+    if (kind === 'partner') await newLead(new URL(req.url).origin, { id: lead.id, kind, email, name, practice, topic, answers })
   }
   return grant()
 }
