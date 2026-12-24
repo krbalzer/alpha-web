@@ -73,6 +73,8 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/alexandra-fitzpatrick-full-length.jpg', alt: 'Alexandra FitzPatrick', apply: (p, id) => teamByName(p, 'Alexandra FitzPatrick', { portrait: id }) },
   { file: 'team/robyn-palazzolo.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { headshot: id }) },
   { file: 'team/robyn-palazzolo-full-length.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { portrait: id }) },
+  { file: 'team/kevin-balzer.jpg', alt: 'Kevin Balzer', apply: (p, id) => teamByName(p, 'Kevin Balzer', { headshot: id }) },
+  { file: 'team/kevin-balzer-full-length.jpg', alt: 'Kevin Balzer', apply: (p, id) => teamByName(p, 'Kevin Balzer', { portrait: id }) },
   { file: 'team/karlee-fleury.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { headshot: id }) },
   { file: 'team/karlee-fleury-full-length.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { portrait: id }) },
   // Sebastian Cotofana, Chief Medical Officer (Dec 18 shoot)
