@@ -74,7 +74,7 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'team/robyn-palazzolo.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { headshot: id }) },
   { file: 'team/robyn-palazzolo-full-length.jpg', alt: 'Robyn Palazzolo', apply: (p, id) => teamByName(p, 'Robyn Palazzolo', { portrait: id }) },
   { file: 'team/kevin-balzer.jpg', alt: 'Kevin Balzer', apply: (p, id) => teamByName(p, 'Kevin Balzer', { headshot: id }) },
-  { file: 'team/kevin-balzer-full-length.jpg', alt: 'Kevin Balzer', apply: (p, id) => teamByName(p, 'Kevin Balzer', { portrait: id }) },
+  { file: 'team/kevin-balzer-full-length-2.webp', alt: 'Kevin Balzer', apply: (p, id) => teamByName(p, 'Kevin Balzer', { portrait: id }) },
   { file: 'team/karlee-fleury.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { headshot: id }) },
   { file: 'team/karlee-fleury-full-length.jpg', alt: 'Karlee Fleury', apply: (p, id) => teamByName(p, 'Karlee Fleury', { portrait: id }) },
   // Sebastian Cotofana, Chief Medical Officer (Dec 18 shoot)
@@ -699,7 +699,7 @@ export async function placeMedia(p: Payload) {
     if (have.docs.length) continue
     try {
       const data = fs.readFileSync(path.join(dir, x.file))
-      const m = await p.create({ collection: 'media', data: { alt: x.alt }, file: { data, mimetype: 'image/jpeg', name, size: data.length } })
+      const m = await p.create({ collection: 'media', data: { alt: x.alt }, file: { data, mimetype: x.file.endsWith('.webp') ? 'image/webp' : x.file.endsWith('.png') ? 'image/png' : 'image/jpeg', name, size: data.length } })
       await x.apply(p, m.id as number)
       p.logger.info(`media: placed ${x.file}`)
     } catch (e) { p.logger.warn(`media: ${x.file} skipped (${(e as Error).message})`) }
