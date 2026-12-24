@@ -820,7 +820,6 @@ async function cotofanaFacts(p: Payload) {
   if ((m.metrics || []).some((x) => x.label === 'Degrees: MD, PhD, PhD')) data.metrics = [
     { value: '300+', label: 'Publications and book chapters' },
     { value: '4', label: 'Honorary professorships' },
-    { value: '2', label: 'Visiting professorships' },
     { value: '2', label: 'Books on facial anatomy' },
   ]
   if (!(m.background || []).some((x) => (x.org || '').includes('Ross'))) data.background = [
