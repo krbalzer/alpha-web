@@ -692,6 +692,7 @@ export async function placeMedia(p: Payload) {
   await ensureJulia(p)
   await ensureCotofana(p)
   await cotofanaProfile(p)
+  await cotofanaFacts(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -790,6 +791,49 @@ async function cotofanaProfile(p: Payload) {
     linkedin: 'https://www.linkedin.com/in/professorsebastiancotofana/',
   } as never })
   p.logger.info('team: Sebastian Cotofana profile filled from his interview')
+}
+
+/**
+ * Sebastian Cotofana, Dec 23: public facts layered onto the interview profile. Each part runs only while it still
+ * matches what cotofanaProfile wrote, so CMS edits win.
+ * Sources: cotofanaanatomy.com/meet-professor-cotofana (300+ publications, honorary/visiting list, Vanderbilt 2023,
+ * 24 lip compartments, 2020 Line of Convergence); aestheticextendersymposium.com and swiftbeauty.com faculty bios
+ * (Munich, Ross Dominica, Albany 2017, Mayo full professor 2023, Erasmus MC dermatology); medspaproevent.com (Erasmus);
+ * oeofirenze.com, archidemia.com, elsevierhealth.com (books).
+ */
+async function cotofanaFacts(p: Payload) {
+  const m = (await p.find({ collection: 'team', where: { name: { equals: 'Sebastian Cotofana' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as
+    { id: number; bio?: unknown; metrics?: { label?: string }[]; background?: { org?: string }[] } | undefined
+  if (!m) return
+  const data: Record<string, unknown> = {}
+  const bioText = JSON.stringify(m.bio || '')
+  if (bioText.includes('every project comes back to one question') && !bioText.includes('compartments')) {
+    const { htmlToLexical } = await import('./webflow')
+    data.bio = htmlToLexical([
+      'Sebastian Cotofana, MD, PhD, PhD, is Alpha’s Chief Medical Officer and a professor of anatomy. His research groups study the face through dissection, MRI, CT, ultrasound, 3D surface scanning, electromyography and eye tracking, and every project comes back to one question: how does this benefit the patient?',
+      'He studied medicine and earned his first PhD, in medical sciences, in Munich. He did his postdoc in anatomy at Paracelsus Medical University in Salzburg, trained in trauma surgery, then returned to research to complete his second PhD, in anatomy, and his habilitation. He taught anatomy at Ross University School of Medicine in Dominica and at Albany Medical College, and joined Mayo Clinic in 2019, where he was made a full professor of anatomy in 2023.',
+      'He is a clinical professor of plastic surgery at Vanderbilt University and a member of the Department of Dermatology at Erasmus University Medical Center in Rotterdam. He holds honorary professorships at Queen Mary University of London, Pirogov University in Moscow, Guangdong Second Provincial General Hospital in China and the University of Medical Sciences in San José, Costa Rica, and visiting professorships at Comenius University in Bratislava and the University of Belgrade. He founded Cotofana Anatomy.',
+      'His work runs to more than 300 peer-reviewed publications, book chapters and educational resources. His cadaver research identified 24 compartments of the lips, and a 2020 study described the Line of Convergence, the horizontal line in the forehead where the forehead muscles’ movements meet. He wrote Facial Anatomy: Layer by Layer (2025) and The Anatomy of Beauty (2026), and was guest editor of the Facial and Nasal Anatomy issue of Facial Plastic Surgery Clinics of North America (2022).',
+      'He came to aesthetics as the newest member of an anatomy department, handed a facial injection course no one else wanted to run. The dissections took him to congress stages and into research; one of his first papers mapped where the labial arteries run in the lips. His aim now is to move aesthetic medicine from opinion to evidence, and at Alpha he can put years of research to work, starting with levels of competency for injectors.',
+    ].map((x) => `<p>${x}</p>`).join(''))
+  }
+  if ((m.metrics || []).some((x) => x.label === 'Degrees: MD, PhD, PhD')) data.metrics = [
+    { value: '300+', label: 'Publications and book chapters' },
+    { value: '4', label: 'Honorary professorships' },
+    { value: '2', label: 'Visiting professorships' },
+    { value: '2', label: 'Books on facial anatomy' },
+  ]
+  if (!(m.background || []).some((x) => (x.org || '').includes('Ross'))) data.background = [
+    { org: 'Cotofana Anatomy', role: 'Founder and CEO', years: '' },
+    { org: 'Vanderbilt University', role: 'Clinical professor, plastic surgery', years: 'From 2023' },
+    { org: 'Mayo Clinic', role: 'Professor of anatomy', years: 'From 2019' },
+    { org: 'Albany Medical College', role: 'Associate professor of anatomy', years: 'From 2017' },
+    { org: 'Ross University School of Medicine, Dominica', role: 'Associate professor of anatomy', years: '' },
+    { org: 'Paracelsus Medical University, Salzburg', role: 'Postdoc in anatomy', years: '' },
+  ]
+  if (!Object.keys(data).length) return
+  await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })
+  p.logger.info('team: Sebastian Cotofana public facts added')
 }
 
 /**
