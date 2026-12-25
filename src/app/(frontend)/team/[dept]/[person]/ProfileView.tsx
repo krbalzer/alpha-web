@@ -6,10 +6,13 @@ import { useDC } from '@/lib/dc'
 import { ProfileEngine } from './engine'
 import { FitBuilding } from '@/components/site/FitBuilding'
 import './page.css'
+import { PROFILE_EXTRAS } from '@/lib/content/profile-extras'
+import { XAnswers, XIntro, XPortrait, XRecord } from './ProfileExtras'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function ProfileView(props: any) {
   const v = useDC(ProfileEngine, props)
+  const x = PROFILE_EXTRAS[v.p?.slug as string] // editorial sections, for leaders who have them
   return (
     <div className="pg-profile">
 
@@ -43,14 +46,15 @@ export default function ProfileView(props: any) {
 <div className="wrap pr_intro">
 <p className="eyebrow">01 / What {v.p.first} owns</p>
 <div>
-<div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />{v.p.own ? (<><figure className="own_q"><blockquote>“{v.p.own}”</blockquote><figcaption className="mono">In {v.p.first}&#39;s words</figcaption></figure></>) : null}{v.p.noteHref ? (<><a className="note_lnk mono" href={v.p.noteHref}>{v.p.noteT} →</a></>) : null}
+{x ? <XIntro x={x} bioHtml={v.p.bioHtml} /> : <div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />}{v.p.own && !x ? (<><figure className="own_q"><blockquote>“{v.p.own}”</blockquote><figcaption className="mono">In {v.p.first}&#39;s words</figcaption></figure></>) : null}{v.p.noteHref ? (<><a className="note_lnk mono" href={v.p.noteHref}>{v.p.noteT} →</a></>) : null}
 {v.hasAttrs ? (<><div className="attrs"><span className="mono attrs_k">How partners describe {v.p.first}</span>{(v.attrs || []).map((a: any, a_i: number) => (<React.Fragment key={a_i}><button className={a.cls} onClick={a.go}>{a.t}</button></React.Fragment>))}</div>
 <p className="attr_d">{v.attrLine}</p></>) : null}
 </div>
 </div>
 </section>
 
-{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord ? (<>
+{x ? <><XPortrait x={x} quote={v.p.own} first={v.p.first} /><XRecord key={v.p.slug} x={x} posts={v.p.before || []} /><XAnswers x={x} /></> : null}
+{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord && !x ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
 <p className="eyebrow">02 / Track record</p>
@@ -90,7 +94,7 @@ export default function ProfileView(props: any) {
 </section>
 
 {/* ============ 04 / WHAT PEOPLE SAY ============ */}{v.hasQuotes ? (<>
-<section className="sec dark kudos">
+<section className={x?.praisePhoto ? 'sec dark kudos has-photo' : 'sec dark kudos'}>
 <div className="wrap says">
 <p className="eyebrow">04 / What people say about {v.p.first}</p>
 <figure className="say">
@@ -99,6 +103,7 @@ export default function ProfileView(props: any) {
 </figure>
 <div className={v.qNavCls}><button className="arw_d" onClick={v.qPrev} aria-label="Previous quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H1M5 1L1 5l4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button><span>{v.qCount}</span><button className="arw_d" onClick={v.qNext} aria-label="Next quote"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h10M7 1l4 4-4 4" stroke="currentColor" fill="none" strokeWidth="1.2"></path></svg></button></div>
 </div>
+{x?.praisePhoto ? <img src={x.praisePhoto.src} alt={x.praisePhoto.alt} width={x.praisePhoto.w} height={x.praisePhoto.h} loading="lazy" /> : null}
 </section>
 
 </>) : null}
@@ -107,7 +112,7 @@ export default function ProfileView(props: any) {
 <section className="fit">
 <div className="fit_band dark"><div className="wrap">
 <p className="eyebrow">05 / Where {v.p.first} fits</p>
-<div className="fit_top"><div className="fit_head"><h2 className="display h2">{v.fitH}</h2><p className="lede">{v.fitLede}</p></div><div className="fit_bld"><FitBuilding b={v.fitB} /></div></div>
+<div className="fit_top"><div className="fit_head"><h2 className="display h2">{v.fitH}</h2><p className="lede">{x?.fitLede || v.fitLede}</p></div><div className="fit_bld"><FitBuilding b={v.fitB} /></div></div>
 </div></div>
 <div className="wrap fit_body">
 <div className="fit_ctl"><span className="mono">Open a stage to see who&#39;s in it</span><button className="btn" onClick={v.fitAll}>{v.fitAllT}</button></div>

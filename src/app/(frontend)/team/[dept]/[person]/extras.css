@@ -1,0 +1,52 @@
+/* Editorial sections on a leader's profile (ProfileExtras.tsx). Written by hand: the porter does not touch this file. */
+.pg-profile [hidden]{display:none!important}
+.pg-profile .px_bio summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin-top:clamp(22px,2.4vw,34px);font-family:var(--h3);font-weight:700;font-size:17px}
+.pg-profile .px_bio summary::-webkit-details-marker{display:none}
+.pg-profile .px_bio summary::after{content:"+"}
+.pg-profile .px_bio[open] summary::after{content:"\2212"}
+.pg-profile .px_bio .body{display:block;columns:2;column-gap:clamp(20px,2.6vw,40px);padding-top:24px}
+.pg-profile .px_bio .body p{margin:0 0 14px;break-inside:avoid}
+.pg-profile .px_full{position:relative;overflow:hidden;background:#8F8D87}
+.pg-profile .px_full img{display:block;width:100%;height:clamp(480px,56.25vw,900px);object-fit:cover}
+.pg-profile .px_full figure{position:absolute;right:clamp(16px,4vw,64px);top:43%;width:28%;max-width:440px;margin:0}
+.pg-profile .px_full blockquote{margin:0;font-family:var(--h3);font-weight:700;font-size:clamp(20px,2.6vw,44px);line-height:1.1;letter-spacing:-.012em}
+.pg-profile .px_full figcaption{margin-top:16px;font-size:11px}
+.pg-profile .px_list{border-top:1px solid var(--line)}
+.pg-profile .px_led{display:grid;grid-template-columns:108px 50px 104px minmax(0,1fr) 230px;gap:22px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;transition:padding .3s var(--ease),background .3s}
+.pg-profile a.px_led:hover{opacity:1;padding-left:14px;background:rgba(14,14,13,.035)}
+.pg-profile a.px_led:hover b{text-decoration:underline;text-underline-offset:3px}
+.pg-profile .px_led .mono{font-size:10.5px;letter-spacing:.05em;color:var(--muted)}
+.pg-profile .px_t b{display:block;font-family:var(--mono);font-weight:700;font-size:13px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
+.pg-profile .px_t small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:#2E2C28}
+.pg-profile .px_o{text-align:right}
+.pg-profile .px_i{width:108px;height:56px;box-sizing:border-box;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.35);overflow:hidden}
+.pg-profile .px_i i{font-style:normal;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.04em}
+.pg-profile .px_i img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+.pg-profile .px_i.has-logo{padding:10px 12px;background:transparent}
+.pg-profile .px_i.has-cover img{object-fit:cover}
+.pg-profile .px_i.has-book{height:156px;border:0;box-shadow:0 6px 14px rgba(14,14,13,.18)}
+.pg-profile .px_i.has-book img{object-fit:cover}
+.pg-profile .px_all{display:inline-block;margin-top:22px}
+.pg-profile .px_qa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4.5vw,64px)}
+.pg-profile .px_q{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:32px;border-top:1px solid var(--line);padding:22px 0 26px}
+.pg-profile .px_q h3{margin:0;font-family:var(--h3);font-weight:700;font-size:18px;line-height:1.25}
+.pg-profile .px_q p{margin:0;font-size:17px;line-height:1.55}
+.pg-profile .px_own{background:#D3CFC5;padding:clamp(48px,6vw,88px) 0}
+.pg-profile .px_own .wrap{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:flex-end}
+.pg-profile .px_own .lead{margin:0;max-width:24ch}
+.pg-profile .px_btns{display:flex;flex-wrap:wrap;gap:10px}
+.pg-profile .kudos.has-photo{padding:0}
+.pg-profile .kudos.has-photo{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.pg-profile .kudos.has-photo .says{justify-content:center;padding-top:64px;padding-bottom:64px}
+.pg-profile .kudos.has-photo>img{display:block;width:100%;height:100%;max-height:1000px;object-fit:cover;object-position:50% 0}
+@media (max-width:860px){.pg-profile .px_led{grid-template-columns:76px auto minmax(0,1fr);gap:6px 14px;align-items:start}
+.pg-profile .px_i{width:76px;height:44px;grid-row:1 / span 3}
+.pg-profile .px_i.has-logo{padding:6px 8px}
+.pg-profile .px_i.has-book{height:112px}
+.pg-profile .px_t,.pg-profile .px_o{grid-column:2 / -1;text-align:left}
+.pg-profile .px_qa,.pg-profile .px_q{grid-template-columns:minmax(0,1fr);gap:12px}
+.pg-profile .px_bio .body{columns:1}}
+@media (max-width:640px){.pg-profile .px_full img{height:120vw;object-position:38% 50%}
+.pg-profile .px_full figure{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-width:none;padding:14px;background:rgba(222,218,209,.9)}
+.pg-profile .kudos.has-photo{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.pg-profile .px_led{transition:none}}

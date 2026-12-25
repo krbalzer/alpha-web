@@ -1,6 +1,7 @@
 import { getEpisodes, getShows } from '@/lib/pages'
 import { getNewsIndex } from '@/lib/news'
 import { SITE } from '@/lib/site'
+import { PROFILE_EXTRAS } from '@/lib/content/profile-extras'
 import { cleanTitle } from '@/lib/episode-title'
 import type { Show } from '@/payload-types'
 
@@ -21,6 +22,7 @@ export async function GET() {
     line('About Alpha', '/about'),
     line('Partner practices and locations', '/locations'),
     line('The team', '/team'),
+    line('Dr. Sebastian Cotofana, Chief Medical Officer', '/team/leadership/sebastian-cotofana', PROFILE_EXTRAS['sebastian-cotofana'].seo.description),
     line('News', '/news', 'new partners, openings, rebrands and Labs, with official releases attached'),
     '',
     '## Podcasts',

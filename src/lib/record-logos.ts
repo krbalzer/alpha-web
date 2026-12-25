@@ -37,7 +37,7 @@ const LOGOS: Record<string, string> = {
 const COVERS: Record<string, string> = {
   'journal of cosmetic dermatology': '/record/journal-of-cosmetic-dermatology.jpg',
 }
-const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg']]
+const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg'], [/^Facial and Nasal Anatomy/i, '/record/facial-and-nasal-anatomy.jpg']]
 
 /** A book cover keeps the tile's width and runs its own full height. */
 export function isBook(title = ''): boolean {

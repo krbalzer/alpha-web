@@ -693,6 +693,7 @@ export async function placeMedia(p: Payload) {
   await ensureCotofana(p)
   await cotofanaProfile(p)
   await cotofanaFacts(p)
+  await cotofanaLine(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -833,6 +834,14 @@ async function cotofanaFacts(p: Payload) {
   if (!Object.keys(data).length) return
   await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })
   p.logger.info('team: Sebastian Cotofana public facts added')
+}
+
+/** Sebastian Cotofana's hero line says what the role is for a partner, like John's (Kevin, Dec 25 2026). Only while the first draft is still there. */
+async function cotofanaLine(p: Payload) {
+  const m = (await p.find({ collection: 'team', where: { name: { equals: 'Sebastian Cotofana' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; line?: string } | undefined
+  if (!m || m.line !== 'Evidence behind every treatment, not opinion.') return
+  await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { line: 'Setting the clinical standard for every partner.' } as never })
+  p.logger.info('team: Sebastian Cotofana hero line updated')
 }
 
 /**
