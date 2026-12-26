@@ -39,7 +39,7 @@ export function XRecord({ x, posts }: { x: ProfileExtra; posts: { y: string; rol
         </div>
         <div className="px_list">
           {x.record.map((r) => {
-            const cover = recordCover(r.org, r.title), logo = recordLogo(r.org), book = isBook(r.title)
+            const cover = recordCover(r.org, r.title, r.kind), logo = recordLogo(r.org, r.title), book = isBook(r.title)
             return (
               <a key={r.url} className="px_led" href={r.url} target="_blank" rel="noopener" hidden={tab !== 'All' && tab !== r.group}>
                 <span className={'px_i' + (cover ? (book ? ' has-book' : ' has-cover') : logo ? ' has-logo' : '')} aria-hidden="true">{cover || logo ? <img src={cover || logo} alt="" loading="lazy" /> : <i>{monogram(r.org, r.title)}</i>}</span>
@@ -48,11 +48,14 @@ export function XRecord({ x, posts }: { x: ProfileExtra; posts: { y: string; rol
               </a>
             )
           })}
-          {posts.map((b) => (
+          {posts.map((b) => {
+            const logo = recordLogo(b.org), cover = recordCover(b.org, b.role, 'Post')
+            return (
             <div key={b.role + b.org} className="px_led" hidden={tab !== 'Posts'}>
-              <span className="px_i" aria-hidden="true"><i>{monogram(b.org || b.role)}</i></span><span className="mono">{b.y}</span><span className="mono">Post</span><span className="px_t"><b>{b.role}</b></span><span className="mono px_o">{b.org}</span>
+              <span className={'px_i' + (cover ? ' has-cover' : logo ? ' has-logo' : '')} aria-hidden="true">{cover || logo ? <img src={cover || logo} alt="" loading="lazy" /> : <i>{monogram(b.org || b.role)}</i>}</span><span className="mono">{b.y}</span><span className="mono">Post</span><span className="px_t"><b>{b.role}</b></span><span className="mono px_o">{b.org}</span>
             </div>
-          ))}
+            )
+          })}
         </div>
         {x.recordAll ? <a className="ulink px_all" href={x.recordAll.url} target="_blank" rel="noopener">{x.recordAll.label} ↗</a> : null}
       </div>
