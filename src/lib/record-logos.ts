@@ -139,6 +139,7 @@ const LOGOS_BY_TITLE: [RegExp, string][] = [
   [/^Board certified anesthesiologist/i, '/record/american-board-of-anesthesiology.png'],
   [/^Top 40 Under 40/i, '/record/dbt40.png'],
   [/^Women in Aesthetic Leadership Award/i, '/record/walc.png'], // the award is WALC's (Dec 26)
+  [/^MSN, APRN, BC, CANS/i, '/record/psncb.png'], // one mark for the row: the CANS board (Dec 26)
 ]
 
 /** Pictures rather than marks (a cover, a journal tile): shown full-bleed in the tile, no ink treatment. By org, or by the row's title. */
