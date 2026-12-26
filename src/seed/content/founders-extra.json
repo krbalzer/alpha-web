@@ -129,10 +129,12 @@
     "milestonesWas": "2013 First Best of the North Shore.",
     "record": [
       { "year": "2026", "kind": "Faculty", "title": "Faculty, cadaver lab", "org": "Modern Beauty Con" },
+      { "year": "2026", "kind": "Award", "title": "Editors' Choice", "org": "Best of the North Shore", "url": "https://www.nshoremag.com/bons/26renew/" },
       { "year": "2025", "kind": "Award", "title": "Women in Aesthetic Leadership Award", "org": "" },
+      { "year": "2025", "kind": "Award", "title": "Hall of Fame", "org": "Best of the North Shore" },
+      { "year": "2013 to 2025", "kind": "Award", "title": "Best Med Spa", "org": "Best of the North Shore" },
       { "year": "Since 2021", "kind": "Trainer", "title": "Clinical faculty", "org": "Academy for Injection Anatomy" },
       { "year": "Since 2015", "kind": "Trainer", "title": "National trainer", "org": "Allergan Medical Aesthetics" },
-      { "year": "", "kind": "Award", "title": "Hall of Fame", "org": "Best of the North Shore" },
       { "year": "", "kind": "Credentials", "title": "MSN, APRN, BC, CANS", "org": "" }
     ]
   },
