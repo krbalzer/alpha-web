@@ -518,12 +518,12 @@ def profile_extras(j):
     def r(j, a, b):
         assert j.count(a) == 1, a[:60]
         return j.replace(a, b)
-    j = r(j, "import './page.css'\n", "import './page.css'\nimport { PROFILE_EXTRAS } from '@/lib/content/profile-extras'\nimport { XAnswers, XIntro, XPortrait, XRecord } from './ProfileExtras'\n")
+    j = r(j, "import './page.css'\n", "import './page.css'\nimport { PROFILE_EXTRAS } from '@/lib/content/profile-extras'\nimport { XAnswers, XIntro, XPortrait, XRecord } from './ProfileExtras'\nimport { ResearchFlow } from './ResearchFlow'\n")
     j = r(j, 'const v = useDC(ProfileEngine, props)\n', 'const v = useDC(ProfileEngine, props)\n  const x = PROFILE_EXTRAS[v.p?.slug as string] // editorial sections, for leaders who have them\n')
     j = r(j, '<div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />{v.p.own ?', '{x ? <XIntro x={x} bioHtml={v.p.bioHtml} /> : <div className="body cols" dangerouslySetInnerHTML={{ __html: v.p.bioHtml }} />}{v.p.own && !x ?')
-    j = r(j, '{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord ? (<>', '{x ? <><XPortrait x={x} quote={v.p.own} first={v.p.first} /><XRecord key={v.p.slug} x={x} posts={v.p.before || []} /><XAnswers x={x} /></> : null}\n{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord && !x ? (<>')
+    j = r(j, '{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord ? (<>', '{x ? <><XPortrait x={x} quote={v.p.own} first={v.p.first} /><XRecord key={v.p.slug} x={x} posts={v.p.before || []} />{x.flow ? <ResearchFlow key={v.p.slug + \'-flow\'} flow={x.flow} face={v.p.head} partners={v.fitB.partners} /> : null}<XAnswers x={x} /></> : null}\n{/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord && !x ? (<>')
     j = r(j, '<section className="sec dark kudos">', "<section className={x?.praisePhoto ? 'sec dark kudos has-photo' : 'sec dark kudos'}>")
-    j = r(j, '<p className="lede">{v.fitLede}</p>', '<p className="lede">{x?.fitLede || v.fitLede}</p>')
+    j = r(j, '{v.hasFit ? (<>', '{v.hasFit && !x?.flow ? (<>')  # his own visual takes the building's place
     i = j.index('kudos has-photo'); k = j.index('</section>', i)
     return j[:k] + '{x?.praisePhoto ? <img src={x.praisePhoto.src} alt={x.praisePhoto.alt} width={x.praisePhoto.w} height={x.praisePhoto.h} loading="lazy" /> : null}\n' + j[k:]
 

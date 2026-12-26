@@ -31,7 +31,7 @@ const TABS = ['All', 'Studies', 'Books', 'Press and stages', 'Posts'] as const
 export function XRecord({ x, posts }: { x: ProfileExtra; posts: { y: string; role: string; org: string }[] }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('All')
   return (
-    <section className="sec">
+    <section className="sec" id="record">
       <div className="wrap">
         <p className="eyebrow">02 / On the record</p>
         <div className="split_head"><h2 className="display h2">Studies, books,<br />stages and press</h2>

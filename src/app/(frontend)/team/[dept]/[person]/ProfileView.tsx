@@ -8,6 +8,7 @@ import { FitBuilding } from '@/components/site/FitBuilding'
 import './page.css'
 import { PROFILE_EXTRAS } from '@/lib/content/profile-extras'
 import { XAnswers, XIntro, XPortrait, XRecord } from './ProfileExtras'
+import { ResearchFlow } from './ResearchFlow'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function ProfileView(props: any) {
@@ -53,7 +54,7 @@ export default function ProfileView(props: any) {
 </div>
 </section>
 
-{x ? <><XPortrait x={x} quote={v.p.own} first={v.p.first} /><XRecord key={v.p.slug} x={x} posts={v.p.before || []} /><XAnswers x={x} /></> : null}
+{x ? <><XPortrait x={x} quote={v.p.own} first={v.p.first} /><XRecord key={v.p.slug} x={x} posts={v.p.before || []} />{x.flow ? <ResearchFlow key={v.p.slug + '-flow'} flow={x.flow} face={v.p.head} partners={v.fitB.partners} /> : null}<XAnswers x={x} /></> : null}
 {/* ============ 02 / TRACK RECORD ============ */}{v.hasRecord && !x ? (<>
 <section style={{"paddingBottom": "clamp(90px, 10vw, 150px)"} as React.CSSProperties}>
 <div className="wrap">
@@ -108,11 +109,11 @@ export default function ProfileView(props: any) {
 
 </>) : null}
 {/* ============ 05 / WHERE THEY FIT (the partner's first 90 days; src/lib/content/fit.ts) ============ */}
-{v.hasFit ? (<>
+{v.hasFit && !x?.flow ? (<>
 <section className="fit">
 <div className="fit_band dark"><div className="wrap">
 <p className="eyebrow">05 / Where {v.p.first} fits</p>
-<div className="fit_top"><div className="fit_head"><h2 className="display h2">{v.fitH}</h2><p className="lede">{x?.fitLede || v.fitLede}</p></div><div className="fit_bld"><FitBuilding b={v.fitB} /></div></div>
+<div className="fit_top"><div className="fit_head"><h2 className="display h2">{v.fitH}</h2><p className="lede">{v.fitLede}</p></div><div className="fit_bld"><FitBuilding b={v.fitB} /></div></div>
 </div></div>
 <div className="wrap fit_body">
 <div className="fit_ctl"><span className="mono">Open a stage to see who&#39;s in it</span><button className="btn" onClick={v.fitAll}>{v.fitAllT}</button></div>

@@ -31,13 +31,39 @@ const LOGOS: Record<string, string> = {
   'galderma gain business': '/record/galderma-gain.svg',
   'galderma aesthetic injector network': '/record/galderma-gain.svg',
   'modern aesthetics': '/record/modern-aesthetics.svg',
+  // third batch (Dec 25): pulled from each organization's own site, white versions turned to ink. Plain Galderma is separate from GAIN.
+  'galderma': '/record/galderma.svg',
+  'zo skin health': '/record/zo-skin-health.svg',
+  'zo skin health by zein obagi': '/record/zo-skin-health.svg',
+  'sciton': '/record/sciton.svg',
+  'sciton, dr. christopher robb': '/record/sciton.svg',
+  'mtf biologics': '/record/mtf-biologics.png',
+  'ariessence': '/record/ariessence.png',
+  'alma lasers': '/record/alma.svg',
+  'cynosure': '/record/cynosure.svg',
+  'aesthetic intel': '/record/aesthetic-intel.svg',
+  'ami': '/record/allergan-aesthetics.png',
+  'modern beauty con': '/record/modern-beauty-con.png',
+  'modern mom magazine': '/record/modern-mom.png',
+  'the new york times': '/record/nyt.svg',
+  'glamour': '/record/glamour.svg',
+  'newbeauty': '/record/newbeauty.png',
+  'plastic surgery products': '/record/psp.png',
+  'local newschannel 13': '/record/wnyt.png',
+  'vogue': '/record/vogue.svg',
+  'harper’s bazaar': '/record/harpers-bazaar.png',
+  "harper's bazaar": '/record/harpers-bazaar.png',
+  'extra': '/record/extra.png',
+  'us weekly': '/record/us-weekly.svg',
+  'the pmfa journal': '/record/pmfa.png',
+  'pubmed': '/record/pubmed.svg',
 }
 
 /** Pictures rather than marks (a cover, a journal tile): shown full-bleed in the tile, no ink treatment. By org, or by the row's title. */
 const COVERS: Record<string, string> = {
   'journal of cosmetic dermatology': '/record/journal-of-cosmetic-dermatology.jpg',
 }
-const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg'], [/^Facial and Nasal Anatomy/i, '/record/facial-and-nasal-anatomy.jpg']]
+const COVERS_BY_TITLE: [RegExp, string][] = [[/^Hold Time Back/i, '/record/hold-time-back.jpg'], [/^Facial and Nasal Anatomy/i, '/record/facial-and-nasal-anatomy.jpg'], [/^Facial Anatomy: Layer by Layer/i, '/record/facial-anatomy-layer-by-layer.jpg']]
 
 /** A book cover keeps the tile's width and runs its own full height. */
 export function isBook(title = ''): boolean {
