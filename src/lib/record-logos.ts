@@ -95,6 +95,8 @@ const LOGOS: Record<string, string> = {
   'best of windham': '/record/best-of-windham.png',
   // schools and hospitals
   'albany medical college': '/record/albany-medical-college.png',
+  'cotofana anatomy': '/record/cotofana-anatomy.png',
+  'paracelsus medical university, salzburg': '/record/paracelsus-medical-university.png',
   'cleveland clinic': '/record/cleveland-clinic.png',
   'university of north carolina': '/record/unc-chapel-hill.png',
   'university of texas health science center, san antonio': '/record/ut-health-san-antonio.png',
@@ -162,12 +164,12 @@ const WIDE_BY_TITLE: [RegExp, string][] = [
 const PLATES: [RegExp, string][] = [
   [/anesthesi/i, 'breath'], // the capnograph trace
   [/emergency medicine/i, 'rhythm'], // the heart strip
-  [/facial plastic and reconstructive|Boston University|Cotofana Anatomy/i, 'profile'], // the face in thirds
+  [/facial plastic and reconstructive|Boston University/i, 'profile'], // the face in thirds
   [/medical witness/i, 'transcript'],
   [/five additional practices/i, 'doors'],
   [/Kundalini/i, 'coil'],
   [/roundtable/i, 'table'],
-  [/Sculptra|Paracelsus/i, 'layers'],
+  [/Sculptra/i, 'layers'],
 ]
 const PLATES_BY_KIND: Record<string, string> = {
   award: 'rosette', board: 'table', credentials: 'layers', community: 'strands', member: 'strands', education: 'profile', expert: 'transcript', faculty: 'needle',
