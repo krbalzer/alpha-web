@@ -115,6 +115,8 @@ const LOGOS: Record<string, string> = {
   // industry, and trainers by their own practice or course
   'revance': '/record/revance.png',
   'skinmedica': '/record/skinmedica.png',
+  'medicis': '/record/medicis.png', // its own mark, from the back cover of its 2010 annual report; Valeant bought it in 2012
+  'titan aesthetics training': '/record/titan-aesthetic.png', // TITAN Aesthetic, whose video library carries her webinar
   'md owned surgery centers': '/record/md-owned-surgery-centers.png',
   'academy for injection anatomy': '/record/amspa.png', // AmSpa's academy; it has no logo of its own on AmSpa's site today
   'dr. chris surek': '/record/amspa.png', // the row is the academy's cadaver lab
@@ -138,7 +140,7 @@ const LOGOS_BY_TITLE: [RegExp, string][] = [
   [/^Board certified, otolaryngology/i, '/record/abohns.png'],
   [/^Board certified anesthesiologist/i, '/record/american-board-of-anesthesiology.png'],
   [/^Top 40 Under 40/i, '/record/dbt40.png'],
-  [/^Women in Aesthetic Leadership Award/i, '/record/walc.png'], // the award is WALC's (Dec 26)
+  [/^Distinguished Women in Medical Aesthetics/i, '/record/walc.png'], // given at WALC; a row that names AmSpa takes AmSpa's mark (Dec 26)
   [/^MSN, APRN, BC, CANS/i, '/record/psncb.png'], // one mark for the row: the CANS board (Dec 26)
 ]
 
