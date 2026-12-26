@@ -171,8 +171,10 @@
 .pg-founder .fhero_img{position:relative;background:radial-gradient(60% 60% at 45% 45%,#9A8F7E,rgba(154,143,126,0) 70%),linear-gradient(160deg,#6E665A,#3A352E);display:flex;align-items:flex-end;padding:24px clamp(16px,2vw,28px)}
 .pg-founder .fhero_txt{display:flex;flex-direction:column;padding:clamp(28px,3vw,48px) clamp(16px,4.5vw,64px) clamp(28px,3vw,44px) clamp(24px,2.6vw,40px)}
 .pg-founder .fhero_main{margin:auto 0}
+/* a long name (McDonald) comes down to what its column holds; --nw is its longest word in ems. Names that fit keep --fs */
+@supports (width:1cqi){.pg-founder .fhero_main{container-type:inline-size}.pg-founder h1.fname{font-size:min(var(--fs),calc(99cqi/var(--nw,1)))}}
 .pg-founder .fhero .pill{border-color:rgba(14,14,13,.6)}
-.pg-founder .fname{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(50px,5.6vw,104px);line-height:.86;letter-spacing:-.005em;margin:clamp(16px,1.5vw,22px) 0 0}
+.pg-founder .fname{--fs:clamp(50px,5.6vw,104px);font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:var(--fs);line-height:.86;letter-spacing:-.005em;margin:clamp(16px,1.5vw,22px) 0 0}
 .pg-founder .fcred{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(20px,2vw,34px);line-height:1;margin:clamp(10px,1vw,16px) 0 clamp(16px,1.4vw,22px)}
 .pg-founder .fmeta{font-family:var(--mono);font-size:11px;line-height:1.5;text-transform:uppercase;letter-spacing:.03em;margin:0}
 .pg-founder .fhero .logo_slot{border-color:rgba(14,14,13,.35)}
@@ -417,7 +419,7 @@
 .pg-founder .fhero:has(.fhero_pic) .fhero_img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(216,211,198,0) 0%,rgba(216,211,198,.6) 40%,#D8D3C6 82%)}
 .pg-founder .fhero:has(.fhero_pic) .fhero_pic{object-position:50% 15%}
 .pg-founder .fhero:has(.fhero_pic) .fhero_txt{position:relative;z-index:3;margin-top:-24svh;padding-top:0}
-.pg-founder .fhero:has(.fhero_pic) .fname{font-size:clamp(52px,16.5vw,84px)}
+.pg-founder .fhero:has(.fhero_pic) .fname{--fs:clamp(52px,16.5vw,84px)}
 @supports (animation-timeline:scroll()){
 .pg-founder .fhero:has(.fhero_pic) .fhero_pic{animation:fhDrift linear both;animation-timeline:scroll(root);animation-range:0 100svh}
 @keyframes fhDrift{to{transform:translateY(22%)}}

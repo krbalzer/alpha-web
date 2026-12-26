@@ -36,7 +36,7 @@ export default function FounderView(props: any) {
 <div className="fhero_txt">
 <div className="fhero_main">
 <span className="pill ink">{v.b.ptr}</span>
-<h1 className="fname">{v.f.first}{v.f.mid ? `\u00a0${v.f.mid}` : ''}<br />{v.f.last}</h1>
+<h1 className="fname" style={{"--nw": v.f.nw} as React.CSSProperties}>{v.f.first}{v.f.mid ? `\u00a0${v.f.mid}` : ''}<br />{v.f.last}</h1>
 <p className="fcred">{v.f.cred}</p>
 <p className="fmeta">{v.f.role}, {v.b.name}<br />{v.f.markets}</p>
 <div className="marks" style={{"marginTop": "clamp(22px, 2.2vw, 34px)"} as React.CSSProperties}>

@@ -221,6 +221,12 @@ import { placeFromDoc, pickReviews } from './reviews'
 
 /** The last-name line of a big name, with any middle initial ("F.") split off so it stays up on the first line */
 const surname = (words: string[]) => { const at = words.findIndex((w) => !/^[A-Z]\.$/.test(w)); return { mid: words.slice(0, Math.max(at, 0)).join('\u00a0'), last: words.slice(Math.max(at, 0)).join(' ') } }
+/**
+ * How wide a big name's longest unbroken word runs, in ems of the display face set in capitals, so the page can cap the
+ * size at what fits ("McDonald" is 5.9). Advance widths of Neue Haas Display Black; anything else counts as an average capital.
+ */
+const CAPS: Record<string, number> = { A: 0.746, B: 0.697, C: 0.731, D: 0.749, E: 0.649, F: 0.622, G: 0.752, H: 0.736, I: 0.307, J: 0.586, K: 0.731, L: 0.582, M: 0.866, N: 0.745, O: 0.768, P: 0.678, Q: 0.768, R: 0.703, S: 0.67, T: 0.658, U: 0.726, V: 0.695, W: 0.976, X: 0.747, Y: 0.708, Z: 0.681, '.': 0.263, '-': 0.343, "'": 0.256, '\u2019': 0.256, '\u00a0': 0.3 }
+export const nameEms = (...lines: string[]) => Math.max(1, ...lines.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/ +/).map((w) => [...w].reduce((n, c) => n + (CAPS[c] ?? 0.75), 0)))
 const pad3 = (n?: number | null) => String(n ?? 0).padStart(3, '0')
 const monthYear = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 const ORIGIN: Record<string, string> = { 'de-novo': 'De novo', 'tuck-in': 'Joined' }
@@ -365,7 +371,7 @@ export const getFounder = cache(async (slug: string) => {
     b: { n, ptr: `PTR ${n}`, name: tk ? tkName : b.name, short: b.short || b.name, since: monthYear(tk?.closed || b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
       states: [...new Set(locs.map((l) => l.state))], href: `/brands/${b.slug}`, cta: cta?.src || '', ctaSet: cta?.srcSet || '',
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },
-    f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), ...surname(first === 'Dr.' ? rest.slice(1) : rest), cred: fd.credentials || '',
+    f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), ...surname(first === 'Dr.' ? rest.slice(1) : rest), cred: fd.credentials || '', nw: nameEms(fd.name.replace(/^Dr\. /, '').replace(/ ([A-Z]\.)(?= )/g, '\u00a0$1')),
       role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
       portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || ''), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       headline: fd.headline || '', bioHtml: html(fd.bio) },
