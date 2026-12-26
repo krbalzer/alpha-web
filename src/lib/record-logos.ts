@@ -115,6 +115,8 @@ const LOGOS: Record<string, string> = {
   // industry, and trainers by their own practice or course
   'revance': '/record/revance.png',
   'skinmedica': '/record/skinmedica.png',
+  'medicis': '/record/medicis.png', // its own mark, from the back cover of its 2010 annual report; Valeant bought it in 2012
+  'titan aesthetics training': '/record/titan-aesthetic.png', // TITAN Aesthetic, whose video library carries her webinar
   'md owned surgery centers': '/record/md-owned-surgery-centers.png',
   'academy for injection anatomy': '/record/amspa.png', // AmSpa's academy; it has no logo of its own on AmSpa's site today
   'dr. chris surek': '/record/amspa.png', // the row is the academy's cadaver lab

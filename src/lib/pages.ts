@@ -1,5 +1,6 @@
 import { cleanTitle } from './episode-title'
 import { recordLogo, recordCover, isBook, monogram } from '@/lib/record-logos'
+import { recordLink } from '@/lib/record-links'
 import 'server-only'
 import { cache } from 'react'
 import { db, html, getCtaImages } from './data'
@@ -373,7 +374,7 @@ export const getFounder = cache(async (slug: string) => {
     // In action: the founder at work, one height, width from each photo (the brand page's Experience strip)
     action: (fd.action || []).map((x) => { const me = typeof x.image === 'object' ? x.image : null; return { src: url(me, 'wide') || '', w: Number(me?.width) || 4, h: Number(me?.height) || 3, caption: x.caption || '' } }).filter((x) => x.src),
     // On the record: the founder's own credentials, stages and press. Joining Alpha is never a row here, the path carries it
-    record: (fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '', lg: recordLogo(r.org || '', r.title), cv: recordCover(r.org || '', r.title, r.kind || ''), bk: isBook(r.title), mn: monogram(r.org || '', r.title), u: /^https?:\/\//.test(r.url || '') ? r.url : '' })),
+    record: (fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '', lg: recordLogo(r.org || '', r.title), cv: recordCover(r.org || '', r.title, r.kind || ''), bk: isBook(r.title), mn: monogram(r.org || '', r.title), u: /^https?:\/\//.test(r.url || '') ? r.url : recordLink(fd.slug || '', r.title, r.org || '') })),
     quotes: (fd.quotes || []).map((q) => ({ text: q.text, source: q.source })), peers: others,
   }
 })
