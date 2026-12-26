@@ -10,7 +10,7 @@ const WILLIAMS = 'https://www.williamsfacialsurgery.com/our_team/dr-edwin-willia
 
 const LINKS: Record<string, [title: string, org: string, url: string][]> = {
   'waseem-garbia': [
-    ['Aesthetic Training Institute of the Year', 'Aesthetic Intel', 'https://aesthetic-intel.com/about-us/'],
+    ['Top Training Institute of the Year', 'Aesthetic Intel', 'https://aesthetic-intel.com/about-us/'],
   ],
   'michelle-paty': [
     ['Featured', 'Extra', 'https://extratv.com/2024/06/17/a-less-is-more-approach-to-injectables-can-deliver-naturally-stunning-results/'],
@@ -47,13 +47,12 @@ const LINKS: Record<string, [title: string, org: string, url: string][]> = {
     ['Featured', 'Plastic Surgery Products', 'https://plasticsurgerypractice.com/client-objectives/rejuvenation/injectibles/botox/face-edwin-williams-md-good-bad-ugly-selfie-generation/'],
   ],
   'sarah-safa': [
-    ['Board member', 'Aesthetic Masterminds', 'https://aestheticmasterminds.com/'], // its board is listed on that page
     ['Lecturer', 'Titan Aesthetics Training', 'https://www.titanaesthetic.com/training-videos/creating-the-loyal-patient'],
     ['Lecturer', 'American Med Spa Association', AMSPA_MSS24],
     ['Lecturer', 'Modern Beauty Con', 'https://modernbeautycon.com/sarah-safa-the-evolution-of-the-face/'],
   ],
   'michelle-doran': [
-    ['Women in Aesthetic Leadership Award', '', AMSPA_2025],
+    ['Distinguished Women in Medical Aesthetics', '', AMSPA_2025],
     ['Hall of Fame', 'Best of the North Shore', 'https://www.nshoremag.com/shop-renew/25renew/'],
   ],
   'heather-badal': [

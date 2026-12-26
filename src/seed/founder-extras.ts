@@ -58,6 +58,7 @@ export async function applyFounderExtras(p: Payload) {
   await bioFixes(p)
   await nameFixes(p)
   await michelleRecord(p)
+  await recordTitles(p)
   await recordLinks(p)
 }
 
@@ -98,6 +99,22 @@ async function michelleRecord(p: Payload) {
   const record = [...kept.filter((r) => at(r.year)), ...ours].sort((a, z) => at(z.year) - at(a.year)).concat(kept.filter((r) => !at(r.year)) as typeof ours)
   await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record } as never })
   p.logger.info('founders: Michelle Doran Best of the North Shore dates')
+}
+
+/** Awards named the way their own page names them (Dec 26): only the title changes, only while it is the old one, and only from the production build. */
+const RECORD_TITLES: Record<string, [was: string, now: string]> = {
+  'waseem-garbia': ['Aesthetic Training Institute of the Year', 'Top Training Institute of the Year'],
+  'michelle-doran': ['Women in Aesthetic Leadership Award', 'Distinguished Women in Medical Aesthetics'],
+}
+
+async function recordTitles(p: Payload) {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return
+  for (const [slug, [was, now]] of Object.entries(RECORD_TITLES)) {
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; record?: { title?: string }[] | null } | undefined
+    if (!f?.record?.some((r) => r.title === was)) continue
+    await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record: f.record.map((r) => (r.title === was ? { ...r, title: now } : r)) } as never })
+    p.logger.info(`founders: ${slug} "${now}"`)
+  }
 }
 
 /** Names spelled one way across every founder's bio, path and record (Kevin, Dec 11): the Academy is "for" Injection Anatomy. */

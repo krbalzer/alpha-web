@@ -140,7 +140,7 @@ const LOGOS_BY_TITLE: [RegExp, string][] = [
   [/^Board certified, otolaryngology/i, '/record/abohns.png'],
   [/^Board certified anesthesiologist/i, '/record/american-board-of-anesthesiology.png'],
   [/^Top 40 Under 40/i, '/record/dbt40.png'],
-  [/^Women in Aesthetic Leadership Award/i, '/record/walc.png'], // the award is WALC's (Dec 26)
+  [/^Distinguished Women in Medical Aesthetics/i, '/record/walc.png'], // given at WALC; a row that names AmSpa takes AmSpa's mark (Dec 26)
   [/^MSN, APRN, BC, CANS/i, '/record/psncb.png'], // one mark for the row: the CANS board (Dec 26)
 ]
 
