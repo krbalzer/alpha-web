@@ -1,11 +1,7 @@
 /* Editorial sections on a leader's profile (ProfileExtras.tsx). Written by hand: the porter does not touch this file. */
 .pg-profile [hidden]{display:none!important}
-.pg-profile .px_bio summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin-top:clamp(22px,2.4vw,34px);font-family:var(--h3);font-weight:700;font-size:17px}
-.pg-profile .px_bio summary::-webkit-details-marker{display:none}
-.pg-profile .px_bio summary::after{content:"+"}
-.pg-profile .px_bio[open] summary::after{content:"\2212"}
-.pg-profile .px_bio .body{display:block;columns:2;column-gap:clamp(20px,2.6vw,40px);padding-top:24px}
-.pg-profile .px_bio .body p{margin:0 0 14px;break-inside:avoid}
+.pg-profile .px_bio{columns:2;column-gap:clamp(20px,2.6vw,40px);max-width:none}
+.pg-profile .px_bio p{margin:0 0 14px;break-inside:avoid}
 .pg-profile .px_full{position:relative;overflow:hidden;background:#8F8D87}
 .pg-profile .px_full img{display:block;width:100%;height:clamp(480px,56.25vw,900px);object-fit:cover}
 .pg-profile .px_full figure{position:absolute;right:clamp(16px,4vw,64px);top:43%;width:28%;max-width:440px;margin:0}
@@ -44,7 +40,7 @@
 .pg-profile .px_i.has-logo{padding:6px 8px}
 .pg-profile .px_t,.pg-profile .px_o{grid-column:2 / -1;text-align:left}
 .pg-profile .px_qa,.pg-profile .px_q{grid-template-columns:minmax(0,1fr);gap:12px}
-.pg-profile .px_bio .body{columns:1}}
+.pg-profile .px_bio{columns:1}}
 @media (max-width:640px){.pg-profile .px_full img{height:120vw;object-position:38% 50%}
 .pg-profile .px_full figure{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-width:none;padding:14px;background:rgba(222,218,209,.9)}
 .pg-profile .kudos.has-photo{grid-template-columns:minmax(0,1fr)}}

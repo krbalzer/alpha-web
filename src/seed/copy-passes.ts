@@ -1126,8 +1126,8 @@ const PRAISE: Record<string, { text: string; member?: string; founder?: string; 
   ],
 }
 
-/** People who have left Alpha: hidden from the site (live off), record kept. Kevin, Dec 8 2026. */
-const DEPARTED = ['Katie Blaschak']
+/** People who have left Alpha: hidden from the site (live off), record kept. Kevin, Dec 8 2026; Andrea Dec 26. */
+const DEPARTED = ['Katie Blaschak', 'Andrea Beck']
 /** Titles as they are in Slack (Kevin, Dec 8 2026: Slack is right). Changed only while the site still shows the old one. */
 const TITLES: Record<string, [string, string]> = {
   'Karin Durham': ['CHRO', 'Chief People Officer'],

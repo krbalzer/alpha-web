@@ -49,18 +49,20 @@ export const getTeamAll = cache(async () => {
       ask: (m as { askAbout?: string | null }).askAbout || '', raw: m,
     }
   })
-  // leaders first inside each department, then CMS order
-  people.sort((a, b) => Number(b.leader) - Number(a.leader))
+  // CMS order across the company; a department's own list puts its lead first (inDept)
   return { depts, people }
 })
 
+/** One department's people: its lead first, then CMS order. Being a department lead does not move someone up in company-wide lists. */
+const inDept = <T extends { dept: string; leader: boolean }>(people: T[], slug: string): T[] => people.filter((m) => m.dept === slug).sort((a, b) => Number(b.leader) - Number(a.leader))
+
 /** Faces on a timeline bar: the department's live team from the CMS, leads first, four shown, then +N. */
-type Person = { dept: string; img: string; init: string; title: string; executive: boolean }
+type Person = { dept: string; img: string; init: string; title: string; executive: boolean; leader: boolean }
 const EXEC_ORDER = ['CEO', 'CHIEF MEDICAL OFFICER', 'COO', 'CFO', 'CHIEF PEOPLE OFFICER', 'CHRO']
 const facesOf = (people: Person[], slug: string) => {
   const rank = (m: Person) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
   const ex = people.some((m) => m.executive) ? people.filter((m) => m.executive) : people.filter((m) => EXEC_ORDER.includes(m.title.trim().toUpperCase()))
-  const mine = slug === 'leadership' ? ex.sort((a, b) => rank(a) - rank(b)) : people.filter((m) => m.dept === slug)
+  const mine = slug === 'leadership' ? ex.sort((a, b) => rank(a) - rank(b)) : inDept(people, slug)
   const f = mine.slice(0, 4).map((m) => ({ img: m.img, t: m.img ? '' : m.init, cls: '' }))
   return mine.length > 4 ? f.concat([{ img: '', t: '+' + (mine.length - 4), cls: 'more' }]) : f
 }
@@ -94,8 +96,9 @@ export const getTeamIndex = cache(async () => {
   const D = depts.map((d) => ({ k: d.slug, t: d.name, line: lineOf(d), link: d.slug !== 'leadership', href: `/team/${d.slug}` }))
   const row = (k: string, m: (typeof people)[number]) => [k, m.name, m.title, m.ask, m.href, m.img]
   const T = [
-    ...people.filter((m) => m.dept === 'leadership' || m.leader).map((m) => row(lead?.slug || 'leadership', m)),
-    ...depts.filter((d) => d.slug !== 'leadership').flatMap((d) => people.filter((m) => m.dept === d.slug).map((m) => row(d.slug, m))),
+    // the executive team, as on /team/leadership and About; a department lead is not an executive
+    ...execs(people).map((m) => row(lead?.slug || 'leadership', m)),
+    ...depts.filter((d) => d.slug !== 'leadership').flatMap((d) => inDept(people, d.slug).map((m) => row(d.slug, m))),
   ]
   return { D, T }
 })
@@ -108,7 +111,7 @@ const execs = (people: Awaited<ReturnType<typeof getTeamAll>>['people']) => {
   const rank = (m: { title: string }) => { const i = EXEC_ORDER.indexOf(m.title.trim().toUpperCase()); return i < 0 ? 99 : i }
   return people.filter((m) => m.executive).sort((a, b) => rank(a) - rank(b))
 }
-const membersOf = (people: Awaited<ReturnType<typeof getTeamAll>>['people'], slug: string) => (slug === 'leadership' ? execs(people) : people.filter((m) => m.dept === slug))
+const membersOf = (people: Awaited<ReturnType<typeof getTeamAll>>['people'], slug: string) => (slug === 'leadership' ? execs(people) : inDept(people, slug))
 
 export const getDept = cache(async (slug: string) => {
   const { depts, people } = await getTeamAll()
@@ -485,7 +488,7 @@ export const getHome = cache(async () => {
     }
   })
   const depts = depAll.depts.filter((d) => d.slug !== 'leadership').map((d) => {
-    const m = depAll.people.filter((x) => x.dept === d.slug)
+    const m = inDept(depAll.people, d.slug)
     return { name: d.name, line: d.line || '', href: `/team/${d.slug}`, avs: m.map((x) => ({ img: x.img, iOnly: x.img ? '' : x.init, href: x.href, name: x.name })) }
   })
   const p = await db()
@@ -539,7 +542,7 @@ export const getSpeakers = cache(async () => {
     m.set(sp.id, { id: sp.id, name: sp.name, init: initialsOf(sp.name), role: sp.role || t?.title || '', bio: bioShort(sp.bio),
       // a speaker on the Alpha team wears their team headshot (a partner founder, their founder headshot), so a new studio photo updates both at once
       img: url(t?.headshot as Media, 'card') || url(f?.headshot as Media, 'card') || url(sp.headshot as Media, 'card') || '',
-      href: t && dept ? `/team/${dept.slug}/${t.slug}` : f?.slug ? `/founders/${f.slug}` : '' })
+      href: t && t.live && dept ? `/team/${dept.slug}/${t.slug}` : f?.slug ? `/founders/${f.slug}` : '' })
   }
   return m
 })

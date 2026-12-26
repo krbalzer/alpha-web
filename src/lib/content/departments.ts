@@ -47,7 +47,6 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
       'A two-week audit of your brand, site, social, reviews and agencies, then a plan agreed with you before anything ships. Your booking system and CRM get connected and the first campaigns go live.',
       'Campaigns planned at least a month ahead, site changes within two weeks, and a monthly readout of what ran, what it cost and what it booked.',
     ],
-    quote: { q: '“Marketing’s goal is to keep that relationship alive in perpetuity.”', who: 'Andrea Beck / CMO' }, // Andrea, Dec 3 2026, verbatim
     stats: [{ n: '8', l: 'Rebrands' }, { n: '11', l: 'Sites built' }, { n: '8', l: 'States' }],
     plate: [{ stop: 'Briefing and managing agencies', get: 'A team that only does aesthetics' }, { stop: 'Writing campaigns at 10pm', get: 'Campaigns planned at least a month ahead' }, { stop: 'Chasing a developer for a small change', get: 'Site changes, typically within two weeks' }, { stop: 'Guessing what works in other markets', get: 'What’s working across every partner' }],
     scope: [
@@ -71,10 +70,10 @@ export const DEPT_EXTRA: Record<string, DeptExtra> = {
     faqWhen: 'Dec 3, 2026',
     faq: [
       { q: 'Do I keep my brand?', a: 'Yes. Some partners relaunch, some refine, some keep everything as it is. The grid above shows where each one landed.', hl: 'Some partners relaunch, some refine, some keep everything as it is.' },
-      { q: 'How fast do website changes happen?', a: 'Typically within two weeks.', by: 'Andrea Beck' }, // Andrea: SLA is a 2-week turnaround
-      { q: 'Who approves what goes out?', a: 'You do. We steward your brand with you, so nothing goes out without your eyes on it, unless you choose to hand some of it to us.', by: 'Andrea Beck', hl: 'nothing goes out without your eyes on it' }, // Andrea, Dec 3; avoid "ownership"
-      { q: 'Can I keep my current agency?', a: 'Maybe. We vet every agency of record for fit. Some work consolidates across the network, which keeps standards and costs in line, so we decide together what stays.', by: 'Andrea Beck' }, // Andrea, Dec 3
-      { q: 'How will I know what marketing is booking?', a: 'Your booking system and CRM are connected from the start, so online bookings are tied back to the ad or channel that brought them in. You see it in your monthly readout.', by: 'Andrea Beck' }, // Andrea: EMR + CRM integration, end to end
+      { q: 'How fast do website changes happen?', a: 'Typically within two weeks.' }, // Andrea: SLA is a 2-week turnaround
+      { q: 'Who approves what goes out?', a: 'You do. We steward your brand with you, so nothing goes out without your eyes on it, unless you choose to hand some of it to us.', hl: 'nothing goes out without your eyes on it' }, // Andrea, Dec 3; avoid "ownership"
+      { q: 'Can I keep my current agency?', a: 'Maybe. We vet every agency of record for fit. Some work consolidates across the network, which keeps standards and costs in line, so we decide together what stays.' }, // Andrea, Dec 3
+      { q: 'How will I know what marketing is booking?', a: 'Your booking system and CRM are connected from the start, so online bookings are tied back to the ad or channel that brought them in. You see it in your monthly readout.' }, // Andrea: EMR + CRM integration, end to end
     ],
     partners: [['001', 'Esthetics Center', 'r'], ['002', 'HTB Aesthetics', 'r'], ['003', 'Refined Aesthetics', 'p'], ['005', 'Laser Center of Marin', 'r'], ['006', 'Williams Center', 'p'], ['007', 'Anne Therese Aesthetics', 'k'], ['008', 'RN Esthetics', 'r'], ['009', 'Dontage', 'p'], ['010', 'CAMI Aesthetics', 'r'], ['011', 'InBloom', 'p', '/img/p-inbloom.webp'], ['012', 'Flawless', 'p', '/img/p-flawless.webp'], ['013', 'Mint + Needle', 'r', '/img/p-mint.webp'], ['014', 'Privé Med Spa', 'r', '/img/p-prive.webp'], ['015', 'LexRx', 'r', '/img/p-lexrx.webp'], ['016', 'Preva Aesthetics', 'k', '/img/p-preva.webp']],
   },

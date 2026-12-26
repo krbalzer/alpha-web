@@ -9,11 +9,10 @@ import './extras.css'
 
 export function XIntro({ x, bioHtml }: { x: ProfileExtra; bioHtml: string }) {
   return (
-    <>
-      <h2 className="lead">{x.lead}</h2>
-      <div className="body cols">{x.intro.map((t) => <p key={t}>{t}</p>)}</div>
-      {bioHtml ? <details className="px_bio"><summary>Read the full bio</summary><div className="body cols" dangerouslySetInnerHTML={{ __html: bioHtml }} /></details> : null}
-    </>
+    <div className="body px_bio">
+      {x.intro.map((t) => <p key={t}>{t}</p>)}
+      {bioHtml ? <div dangerouslySetInnerHTML={{ __html: bioHtml }} /> : null}
+    </div>
   )
 }
 

@@ -74,7 +74,9 @@ export async function ensureInvites(p: Payload) {
   }
   // IT (Dec 8): Eric Herrera, IT Manager, leads the team; Alexandra FitzPatrick and Juliet Rosales report to him
   for (const [slug, leader] of [['eric-herrera', true], ['alexandra-fitzpatrick', false]] as const) {
-    const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; leader?: boolean | null } | undefined
-    if (m && !!m.leader !== leader) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { leader, ...(leader ? { order: 1 } : {}) } as never })
+    const m = (await p.find({ collection: 'team', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; leader?: boolean | null; order?: number | null } | undefined
+    if (m && !!m.leader !== leader) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { leader } as never })
+    // Dec 26: first in IT, but below the directors (6 to 16) company-wide. Only while he still has the 1 this block used to set.
+    if (m && leader && m.order === 1) await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { order: 16.5 } as never })
   }
 }

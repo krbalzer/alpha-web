@@ -694,6 +694,7 @@ export async function placeMedia(p: Payload) {
   await cotofanaProfile(p)
   await cotofanaFacts(p)
   await cotofanaLine(p)
+  await cotofanaQuote(p)
   await htbSanDiego(p)
   for (const x of PLACEMENTS) {
     const name = 'placed-' + x.file.replace(/\//g, '-')
@@ -834,6 +835,16 @@ async function cotofanaFacts(p: Payload) {
   if (!Object.keys(data).length) return
   await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: data as never })
   p.logger.info('team: Sebastian Cotofana public facts added')
+}
+
+/**
+ * Sebastian Cotofana's quote, tidied (Kevin, Dec 26 2026): "medicine" after "eminence-based", plus hyphens. As said, MIXPRE-1162
+ * 00:19:42: "We have to move away from eminence based to evidence based medicine." Edited, so he signs off before launch.
+ */
+async function cotofanaQuote(p: Payload) {
+  const m = (await p.find({ collection: 'team', where: { slug: { equals: 'sebastian-cotofana' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as { id: number; quote?: { text?: string | null; source?: string | null } | null } | undefined
+  if (m?.quote?.text !== 'We have to move away from eminence based to evidence based medicine.') return
+  await p.update({ collection: 'team', id: m.id, overrideAccess: true, data: { quote: { ...m.quote, text: 'We have to move away from eminence-based medicine to evidence-based medicine.', source: (m.quote.source || '') + ' (edited)' } } as never })
 }
 
 /** Sebastian Cotofana's hero line says what the role is for a partner, like John's (Kevin, Dec 25 2026). Only while the first draft is still there. */

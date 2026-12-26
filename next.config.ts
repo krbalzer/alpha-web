@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/newswire', destination: '/news', permanent: true },
       { source: '/newswire/:slug', destination: '/news/:slug', permanent: true },
+      { source: '/team/marketing/andrea-beck-2', destination: '/team/marketing', permanent: true }, // left Alpha, Dec 2026
     ]
   },
   webpack: (webpackConfig) => {

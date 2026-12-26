@@ -557,7 +557,7 @@ def profile_engine(e):
       if (l.end) return { end: true, cls: 'fl_lane is-end', big: '', bigInit: '', hasTag: false, tag: '', role: l.role, who: l.who || '', hasTeam: false, team: [], more: '', act: l.act };
       const on = l.d === myDept, ps = on ? [me].concat(teamOf(l.d).filter((o) => o.slug !== p.slug)) : teamOf(l.d), lead = ps[0] || {};
       return { end: false, cls: 'fl_lane' + (on ? ' is-on' : ''), big: lead.img || '', bigInit: lead.img ? '' : (lead.init || ''), hasTag: on, tag: p.first, role: l.role,
-        who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? 'Led by ' + lead.first + ' ' + lead.last : '',
+        who: on ? me.first + ' ' + me.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '') : lead.first ? (lead.slug === FIT.leads[l.d] ? 'Led by ' + lead.first + ' ' + lead.last : lead.first + ' ' + lead.last + (ps.length > 1 ? ' + ' + (ps.length - 1) : '')) : '',
         hasTeam: ps.length > 1, team: ps.slice(1, 6).map(face), more: ps.length > 6 ? '+' + (ps.length - 6) : '', act: on ? (p.fitLine || p.line || l.act) : l.act };
     };
     const stage = (k, lanes, base, rail, from) => {

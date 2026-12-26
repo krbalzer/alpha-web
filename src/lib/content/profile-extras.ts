@@ -6,7 +6,6 @@
  * Record rows use the same logo tiles and book covers as the founders' "On the record" (lib/record-logos.ts).
  */
 export type ProfileExtra = {
-  lead: string
   intro: string[]
   portrait: { src: string; alt: string; w: number; h: number }
   record: { year: string; group: 'Studies' | 'Books' | 'Press and stages'; kind: string; title: string; note: string; org: string; url: string }[]
@@ -22,9 +21,8 @@ export type ProfileExtra = {
 
 export const PROFILE_EXTRAS: Record<string, ProfileExtra> = {
   'sebastian-cotofana': {
-    lead: 'Evidence, not opinion.',
     intro: [
-      'Dr. Sebastian Cotofana is the Chief Medical Officer of Alpha Aesthetics Partners and a professor of anatomy. He gives partners an answer to their clinical questions, so they never have to turn to social media.',
+      'As Chief Medical Officer of Alpha Aesthetics Partners, Dr. Sebastian Cotofana gives partners an answer to their clinical questions, so they never have to turn to social media.',
       'He is building levels of competency for injectors, with milestones, assessment and a path to progress, and the anatomy behind every course in Alpha University and Practice.',
     ],
     portrait: { src: '/team/cotofana/portrait.jpg', alt: 'Dr. Sebastian Cotofana, Chief Medical Officer of Alpha Aesthetics Partners', w: 2000, h: 1125 },
