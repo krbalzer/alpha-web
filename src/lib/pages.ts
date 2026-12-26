@@ -222,6 +222,8 @@ import type { Founder, Location } from '@/payload-types'
 import { NO_MEDIA, RATINGS } from './content/ratings'
 import { placeFromDoc, pickReviews } from './reviews'
 
+/** The last-name line of a big name, with any middle initial ("F.") split off so it stays up on the first line */
+const surname = (words: string[]) => { const at = words.findIndex((w) => !/^[A-Z]\.$/.test(w)); return { mid: words.slice(0, Math.max(at, 0)).join('\u00a0'), last: words.slice(Math.max(at, 0)).join(' ') } }
 const pad3 = (n?: number | null) => String(n ?? 0).padStart(3, '0')
 const monthYear = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 const ORIGIN: Record<string, string> = { 'de-novo': 'De novo', 'tuck-in': 'Joined' }
@@ -366,16 +368,15 @@ export const getFounder = cache(async (slug: string) => {
     b: { n, ptr: `PTR ${n}`, name: tk ? tkName : b.name, short: b.short || b.name, since: monthYear(tk?.closed || b.since), est: b.established ? String(b.established) : '', book: fd.status === 'former' ? '' : b.website || locs.find((l) => l.bookingUrl)?.bookingUrl || '',
       states: [...new Set(locs.map((l) => l.state))], href: `/brands/${b.slug}`, cta: cta?.src || '', ctaSet: cta?.srcSet || '',
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },
-    f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), last: first === 'Dr.' ? rest.slice(1).join(' ') : rest.join(' '), cred: fd.credentials || '',
+    f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), ...surname(first === 'Dr.' ? rest.slice(1) : rest), cred: fd.credentials || '',
       role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
       portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || ''), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
-    // On the record: the founder's dated credentials, then the partnership row (only when there is a list to end)
     // In action: the founder at work, one height, width from each photo (the brand page's Experience strip)
     action: (fd.action || []).map((x) => { const me = typeof x.image === 'object' ? x.image : null; return { src: url(me, 'wide') || '', w: Number(me?.width) || 4, h: Number(me?.height) || 3, caption: x.caption || '' } }).filter((x) => x.src),
-    record: (fd.record || []).length ? [...(fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '', lg: recordLogo(r.org || ''), cv: recordCover(r.org || '', r.title), bk: isBook(r.title), mn: monogram(r.org || '', r.title), u: /^https?:\/\//.test(r.url || '') ? r.url : '' })),
-      { y: String(tkYear || sinceYear || ''), k: 'Network', t: `Partner ${n}, Alpha Aesthetics Partners`, o: 'Alpha', lg: recordLogo('Alpha'), mn: 'A' }] : [],
+    // On the record: the founder's own credentials, stages and press. Joining Alpha is never a row here, the path carries it
+    record: (fd.record || []).map((r) => ({ y: r.year || '', k: r.kind || '', t: r.title, o: r.org || '', lg: recordLogo(r.org || '', r.title), cv: recordCover(r.org || '', r.title, r.kind || ''), bk: isBook(r.title), mn: monogram(r.org || '', r.title), u: /^https?:\/\//.test(r.url || '') ? r.url : '' })),
     quotes: (fd.quotes || []).map((q) => ({ text: q.text, source: q.source })), peers: others,
   }
 })

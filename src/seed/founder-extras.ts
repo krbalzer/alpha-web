@@ -6,7 +6,7 @@
 import type { Payload } from 'payload'
 import extra from './content/founders-extra.json'
 
-type X = { milestonesWas?: string; pathBio?: boolean; record?: { year: string; kind: string; title: string; org: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
+type X = { milestonesWas?: string; pathBio?: boolean; record?: { year: string; kind: string; title: string; org: string; url?: string }[]; bioWas?: string | string[]; headline?: string; credentials?: string; brandEstablished?: [string, number]; bio?: string[]; traits?: { label: string; line: string }[]; quotes?: { text: string; source: string }[]; milestones?: [number, string][] }
 const t = (s: string) => ({ type: 'text', text: s, format: 0, detail: 0, mode: 'normal', style: '', version: 1 })
 const rich = (ps: string[]) => ({ root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: ps.map((p) => ({ type: 'paragraph', direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0, children: [t(p)] })) } })
 
@@ -57,6 +57,7 @@ export async function applyFounderExtras(p: Payload) {
   await williamsFixes(p)
   await bioFixes(p)
   await nameFixes(p)
+  await michelleRecord(p)
   await recordLinks(p)
 }
 
@@ -79,6 +80,24 @@ async function recordLinks(p: Payload) {
     const record = f.record.map((r) => { const hit = !r.url && links.find(([t]) => (r.title || '').startsWith(t)); if (hit) n++; return hit ? { ...r, url: hit[1] } : r })
     if (n) { await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record } as never }); p.logger.info(`founders: ${slug} ${n} record links`) }
   }
+}
+
+/**
+ * Michelle Doran (Dec 26): Best of the North Shore gets its dates. The undated Hall of Fame row gives way to the 2025
+ * Hall of Fame, Best Med Spa 2013 to 2025 and the 2026 Editors' Choice. Once, only while that undated row is still there,
+ * and only from the production build, so a preview never writes them.
+ */
+async function michelleRecord(p: Payload) {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return
+  const f = (await p.find({ collection: 'founders', where: { slug: { equals: 'michelle-doran' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; record?: { year?: string | null; title?: string; org?: string | null }[] | null } | undefined
+  const rec = f?.record || [], x = (extra as unknown as Record<string, X>)['michelle-doran'].record || []
+  if (!f || !rec.some((r) => r.title === 'Hall of Fame' && !r.year)) return
+  // rows edited or added in the CMS keep their own copy; only the North Shore rows come from here
+  const ours = x.filter((r) => r.org === 'Best of the North Shore'), kept = rec.filter((r) => !(r.title === 'Hall of Fame' && !r.year))
+  const at = (y?: string | null) => Number(/^Since/.test(y || '') ? 0 : (y || '').match(/\d{4}(?!.*\d{4})/)?.[0] || 0)
+  const record = [...kept.filter((r) => at(r.year)), ...ours].sort((a, z) => at(z.year) - at(a.year)).concat(kept.filter((r) => !at(r.year)) as typeof ours)
+  await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record } as never })
+  p.logger.info('founders: Michelle Doran Best of the North Shore dates')
 }
 
 /** Names spelled one way across every founder's bio, path and record (Kevin, Dec 11): the Academy is "for" Injection Anatomy. */

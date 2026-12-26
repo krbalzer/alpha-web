@@ -188,7 +188,7 @@ export const Founders: CollectionConfig = {
       img('image', undefined, true),
       { name: 'caption', type: 'text' },
     ] },
-    { name: 'record', label: 'On the record', type: 'array', admin: { description: 'Credentials, stages and press, newest first. Shown as a dated list; the Alpha partnership row is added automatically.' }, fields: [
+    { name: 'record', label: 'On the record', type: 'array', admin: { description: 'Credentials, stages and press, newest first. Shown as a dated list. Leave out joining Alpha; the path carries it.' }, fields: [
       { type: 'row', fields: [
         { name: 'year', type: 'text', admin: { description: 'e.g. 2019, or Since 2009 for ongoing' } },
         { name: 'kind', type: 'text', admin: { description: 'Credentials, Education, Trainer, Faculty, Stage, Board, Press or Award' } },
