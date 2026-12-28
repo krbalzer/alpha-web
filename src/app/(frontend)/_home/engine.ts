@@ -5,8 +5,6 @@ import { QUALIFIER } from '@/lib/qualifier'
 
 /** Your practice, on the 1200 x 720 map. */
 const YOU = { x: 622, y: 322 }
-/** Snapshots and moments on the map still hold "[Photo]" stand-ins, and the board leaves them out. Turn on once there are real pictures. */
-const MAP_PHOTOS = false
 
 export class MainEngine extends DCLogic {
   componentDidMount() {
@@ -22,13 +20,13 @@ export class MainEngine extends DCLogic {
      fill 0 = the pin alone, 1 = the whole network (also the default, so phones and no-script get the full map) */
   setFill(f) {
     const S = this.sim0(), was = S.fill; f = Math.max(0, Math.min(1, f)); if (Math.abs(f - was) < .004 && f !== 1 && f !== 0) return; if (f === was) return;
-    S.fill = f; if (f < 1) { S.chips.forEach((c) => { c.on = false; c.rect = null; }); S.snaps.forEach((c) => { c.on = false; c.rect = null; }); S.moment.on = false; S.moment.rect = null; S.lines = []; S.rings = []; S.jobs = []; S.sso = {}; }
+    S.fill = f; if (f < 1) { S.chips.forEach((c) => { c.on = false; c.rect = null; }); S.snaps.forEach((c) => { c.on = false; c.rect = null; }); S.moment.on = false; S.moment.rect = null; S.lines = []; S.rings = []; S.jobs = []; S.sso = {}; S.hot = false; }
     this.bump();
   }
   rank() {
     if (this.RK) return this.RK;
     const N = this.data().NODES, o = N.map((_, i) => i).sort((a, b) => Math.hypot(N[a].x - YOU.x, N[a].y - YOU.y) - Math.hypot(N[b].x - YOU.x, N[b].y - YOU.y)), r = []; o.forEach((i, k) => { r[i] = k; });
-    return (this.RK = { r, near: o.slice(0, 3) });
+    return (this.RK = { r });
   }
   joined(i) { const f = this.S.fill; return f >= 1 || (f > 0 && this.rank().r[i] < f * this.data().NODES.length); }
   bump() { this.setState({ n: ((this.state || {}).n || 0) + 1 }); }
@@ -79,16 +77,6 @@ export class MainEngine extends DCLogic {
       AS: ['We did in March. Worth it, happy to walk you through.','Sending you our checklist now.','Call me after 5, happy to share what worked.','We tested three. DMing you the winner.','Our script is in the shared drive, tagging you.','Two names coming your way.'],
       TEAM: ['Three hiring candidates sent to {to} today.','New campaign assets delivered to {to}.','Payroll question from {to}, solved before lunch.','Vendor rep visit booked for {to} next week.'],
       TEAM_ALL: ['New vendor pricing is live for every practice.','Next Practice cohort opens Monday. Six seats per brand.','Spring campaign kit is ready for everyone.','Benefits enrollment opens today, every practice.'],
-      MOMENTS: [
-        { day: 0, hour: 11, type: 'Launch', line: 'A new laser, launched to a full room in Marin.', at: 1, from: [0] },
-        { day: 1, hour: 15, type: 'Shadow day', line: 'Dr. Holden spends the day learning from Michelle Paty’s team.', at: 2, from: [3] },
-        { day: 2, hour: 10, type: 'Team day', line: 'New hires, first week, one very good photo.', at: 9, from: [] },
-        { day: 3, hour: 14, type: 'On the podium', line: 'A partner surgeon teaching fat transfer at AAFPRS.', pt: [770, 230], from: [7, 12, 5] },
-        { day: 4, hour: 12, type: 'Team day', line: 'The whole CAMI team, together for once.', at: 8, from: [] },
-        { day: 5, hour: 12, type: 'Founders dinner', line: 'Four founders, one table, nobody talking about the weather.', at: 5, from: [0, 7] },
-        { day: 6, hour: 13, type: 'All hands', line: 'Sunday reset before a big week.', at: 12, from: [] }
-      ],
-      SNAPS: [['Front desk · Encinitas',3],['Launch night · Marin',1],['The door · San Diego',2],['New hires · Leesburg',9],['Team hats · Huntersville',8],['Dinner · Denver',5],['Lobby · Boston',15],['Treatment room · Albuquerque',4]],
       DAYS: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
       HUES: [18,28,34,40,22,12,30,26],
       CAPS: ['[Caption line from the film]','[Burned-in captions run along the bottom]','[The founder, in their own words]']
@@ -99,10 +87,10 @@ export class MainEngine extends DCLogic {
   /* ---------- network simulation ---------- */
   sim0() {
     if (this.S) return this.S;
-    const S = { tk: 0, min: 9 * 60, c1: 0, ans: 0, rt: [], fired: {}, lines: [], rings: [], sso: {}, chips: [], snaps: [], moment: { on: false, until: 0 }, flash: {}, jobs: [], feed: [], lastSnap: [], inView: true,
+    const S = { tk: 0, min: 9 * 60, c1: 0, ans: 0, rt: [], lines: [], rings: [], sso: {}, chips: [], snaps: [], moment: { on: false, until: 0 }, flash: {}, jobs: [], feed: [], inView: true,
       pi: Math.max(0, (this.data().P || []).length - 1), pvFrom: -99, fill: 1, th: false, thPlay: false, tt: 0, thG: 0 };
     for (let i = 0; i < 3; i++) S.chips.push({ on: false, until: 0, d: null, rect: null });
-    for (let i = 0; i < 2; i++) S.snaps.push({ on: false, until: 0, label: '', bg: '', rect: null });
+    for (let i = 0; i < 2; i++) S.snaps.push({ on: false, until: 0, label: '', img: '', rect: null });
     this.S = S;
     return S;
   }
@@ -152,13 +140,13 @@ export class MainEngine extends DCLogic {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(k, 0, 0, H / 720, 0, 0);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     /* the standing web: always there, quiet */
-    ctx.strokeStyle = 'rgba(201,162,107,.14)'; ctx.lineWidth = .7 * px; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = .7 * px; ctx.beginPath();
     D.EDGES.forEach(([i, j]) => { if (!this.joined(i) || !this.joined(j)) return; ctx.moveTo(N[i].x, N[i].y); ctx.lineTo(N[j].x, N[j].y); }); ctx.stroke();
-    /* your practice, tied to the partners nearest it once they are in */
-    ctx.strokeStyle = 'rgba(201,162,107,.8)'; ctx.lineWidth = 1.3 * px; ctx.beginPath();
-    this.rank().near.forEach((i) => { if (this.joined(i)) { ctx.moveTo(YOU.x, YOU.y); ctx.lineTo(N[i].x, N[i].y); } }); ctx.stroke();
+    /* your practice, tied to every partner as they come in, nearest first */
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.1 * px; ctx.beginPath();
+    N.forEach((_, i) => { if (this.joined(i)) { ctx.moveTo(YOU.x, YOU.y); ctx.lineTo(N[i].x, N[i].y); } }); ctx.stroke();
     /* [r, g, b, alpha, width, draw ms, life ms] */
-    const K = { hum: [232, 228, 218, .3, .8, 1100, 4200], msg: [232, 228, 218, .85, 1.2, 1200, 5500], big: [232, 228, 218, 1, 1.5, 1400, 7000], web: [201, 162, 107, .95, 1.5, 340, 2600] };
+    const K = { hum: [232, 228, 218, .3, .8, 1100, 4200], msg: [232, 228, 218, .85, 1.2, 1200, 5500], big: [232, 228, 218, 1, 1.5, 1400, 7000], web: [255, 255, 255, 1, 2.2, 340, 2600] };
     S.lines = S.lines.filter((l) => t < l.t0 + K[l.kind][6]);
     S.lines.forEach((l) => {
       const [r, g, b, al, w, grow, life] = K[l.kind], e = t - l.t0; if (e < 0) return;
@@ -173,7 +161,7 @@ export class MainEngine extends DCLogic {
     S.rings = S.rings.filter((q) => t < q.t0 + 1900);
     S.rings.forEach((q) => {
       const e = t - q.t0; if (e < 0) return; const p = e / 1900, u = 1 - Math.pow(1 - p, 3);
-      ctx.strokeStyle = (q.gold ? 'rgba(201,162,107,' : 'rgba(232,228,218,') + (.85 * (1 - p)).toFixed(3) + ')'; ctx.lineWidth = 1.1 * px;
+      ctx.strokeStyle = (q.gold ? 'rgba(255,255,255,' : 'rgba(232,228,218,') + (.85 * (1 - p)).toFixed(3) + ')'; ctx.lineWidth = 1.1 * px;
       ctx.setLineDash(q.q ? [3 * px, 3 * px] : []); ctx.beginPath(); ctx.arc(q.x, q.y, 3 + u * 24, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
     });
   }
@@ -183,7 +171,7 @@ export class MainEngine extends DCLogic {
     return { init: name.slice(0, 1), cls: 'mav' + (team ? ' team' : ''), bg: 'radial-gradient(70% 70% at 35% 30%, hsl(' + h + ',38%,82%), hsl(' + h + ',26%,58%))' };
   }
   rects() {
-    const S = this.S, out = [];
+    const S = this.S, out = [{ l: YOU.x / 12 - 6, t: YOU.y / 7.2 - 2.5, w: 12, h: 9 }]; // nothing lands on your pin
     S.chips.forEach((c) => { if (c.on && c.rect) out.push(c.rect); });
     S.snaps.forEach((c) => { if (c.on && c.rect) out.push(c.rect); });
     if (S.moment.on && S.moment.rect) out.push(S.moment.rect);
@@ -191,7 +179,7 @@ export class MainEngine extends DCLogic {
   }
   place(pt, w, h) {
     const x = pt.x / 12, y = pt.y / 7.2, act = this.rects();
-    const C = [[x + 1.4, y - h - 2], [x + 1.4, y + 2], [x - w - 1.4, y - h - 2], [x - w - 1.4, y + 2], [x - w / 2, y - h - 3], [x - w / 2, y + 3]];
+    const C = [[x + 1.4, y - h - 2], [x + 1.4, y + 2], [x - w - 1.4, y - h - 2], [x - w - 1.4, y + 2], [x - w / 2, y - h - 3], [x - w / 2, y + 3], [x + 1.4, y - h / 2], [x - w - 1.4, y - h / 2], [x + 1.4, y - h * .75], [x - w - 1.4, y - h * .75], [x + 1.4, y - h * .25], [x - w - 1.4, y - h * .25]];
     for (const c of C) {
       const l = c[0], t = c[1];
       if (l < 0 || t < -2 || l + w > 100 || t + h > 102) continue;
@@ -202,9 +190,9 @@ export class MainEngine extends DCLogic {
   tlabel() { const m = this.S.min % 1440, h = Math.floor(m / 60), mm = Math.floor(m % 60), ap = h >= 12 ? 'PM' : 'AM', hh = h % 12 || 12; return hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap; }
   chip(d, node, h, life) {
     const S = this.S; const slot = S.chips.find((c) => !c.on);
-    const fd = Object.assign({}, d); S.feed.unshift(fd); S.feed = S.feed.slice(0, 3);
+    const fd = Object.assign({}, d); S.feed.unshift(fd); S.feed = S.feed.slice(0, 5);
     if (!slot) return fd;
-    const r = this.place(node, 23, h); if (!r) return fd;
+    const r = this.place(node, 27, h); if (!r) return fd;
     slot.on = true; slot.until = S.tk + life; slot.d = fd; slot.rect = r;
     return fd;
   }
@@ -212,13 +200,13 @@ export class MainEngine extends DCLogic {
     const D = this.data(), N = D.NODES, a = this.pick([]), b = this.pick([a]);
     this.arc(N[a], N[b], 'msg'); this.flash(a); this.flash(b);
     const f = this.rnd(D.FIRST);
-    this.chip({ kind: 'props', mk: 'mk', label: 'Props', time: this.tlabel(), text: this.rnd(D.PROPS).replace('{to}', N[b].city), name: f, rest: this.rnd(D.ROLES) + ' · ' + N[a].city, avs: [this.av(f)] }, N[b], 18, 24);
+    this.chip({ kind: 'props', mk: 'mk', label: 'Props', time: this.tlabel(), text: this.rnd(D.PROPS).replace('{to}', N[b].city), name: f, rest: this.rnd(D.ROLES) + ' · ' + N[a].city, avs: [this.av(f)] }, N[b], 26, 24);
   }
   spawnQuestion() {
     const D = this.data(), N = D.NODES, S = this.S, a = this.pick([]);
     this.ring(N[a], true); this.flash(a);
     const qf = this.rnd(D.FIRST);
-    const fd = this.chip({ kind: 'question', mk: 'mk q', label: 'Question', time: this.tlabel(), text: this.rnd(D.QS), name: qf, rest: this.rnd(D.ROLES) + ' · ' + N[a].city, avs: [this.av(qf)] }, N[a], 32, 40);
+    const fd = this.chip({ kind: 'question', mk: 'mk q', label: 'Question', time: this.tlabel(), text: this.rnd(D.QS), name: qf, rest: this.rnd(D.ROLES) + ' · ' + N[a].city, avs: [this.av(qf)] }, N[a], 44, 40);
     const n = Math.random() < .55 ? 2 : 1, who = [], ex = [a];
     for (let i = 0; i < n; i++) { const b = this.pick(ex); ex.push(b); who.push(b); }
     const mins = 4 + Math.floor(Math.random() * 22);
@@ -241,37 +229,35 @@ export class MainEngine extends DCLogic {
     let text, at;
     if (Math.random() < .45) { this.broadcast(o); text = this.rnd(D.TEAM_ALL); at = N[o]; }
     else { const t = this.pick([o]); this.route(o, t, 0); text = this.rnd(D.TEAM).replace('{to}', N[t].city); at = N[t]; }
-    this.chip({ kind: 'team', mk: 'mk t', label: 'Alpha team', time: this.tlabel(), text, name: tf, rest: 'Alpha ' + this.rnd(['Marketing','People','Finance','Clinical','Operations']), avs: [this.av(tf, true)] }, at, 18, 24);
+    this.chip({ kind: 'team', mk: 'mk t', label: 'Alpha team', time: this.tlabel(), text, name: tf, rest: 'Alpha ' + this.rnd(['Marketing','People','Finance','Clinical','Operations']), avs: [this.av(tf, true)] }, at, 26, 24);
   }
-  snap() {
-    const D = this.data(), S = this.S; const slot = S.snaps.find((s) => !s.on); if (!slot) return;
-    const pool = D.SNAPS.filter((s) => S.lastSnap.indexOf(s[0]) < 0), sn = this.rnd(pool);
-    S.lastSnap.push(sn[0]); if (S.lastSnap.length > 4) S.lastSnap.shift();
-    const pt = D.NODES[sn[1]]; const r = this.place(pt, 10.5, 22); if (!r) return;
-    this.ring(pt); this.flash(sn[1]);
-    const h = D.HUES[sn[0].length % D.HUES.length];
-    Object.assign(slot, { on: true, until: S.tk + 20, label: sn[0], rect: r, bg: 'linear-gradient(160deg, hsl(' + h + ',18%,34%), hsl(' + h + ',14%,18%))' });
-  }
-  showMoment(m) {
-    const D = this.data(), S = this.S; const pt = m.pt ? { x: m.pt[0], y: m.pt[1] } : D.NODES[m.at];
-    m.from.forEach((f) => { this.arc(D.NODES[f], pt, 'big'); this.flash(f); });
-    this.ring(pt);
-    const r = this.place(pt, 21, 40); if (!r) return;
-    const h = D.HUES[m.type.length % D.HUES.length];
-    Object.assign(S.moment, { on: true, until: S.tk + 34, rect: r, type: m.type, line: m.line, bg: 'linear-gradient(160deg, hsl(' + h + ',20%,38%), hsl(' + h + ',14%,16%))' });
+  /* real photos from the library (NET_PHOTOS in lib/pages.ts), dealt like a deck. big: from an Alpha Lab, with a line in from whoever came to teach */
+  photo() {
+    const S = this.S, all = (this.props.data || {}).netPics || []; if (!all.length) return;
+    if (!S.deck || !S.deck.length) S.deck = all.map((_, i) => i).sort(() => Math.random() - .5);
+    for (let k = 0; k < S.deck.length; k++) {
+      const p = all[S.deck[k]], N = this.data().NODES, pt = N[p.at], slot = p.big ? (S.moment.on ? null : S.moment) : S.snaps.find((x) => !x.on);
+      const r = slot && (p.big ? this.place(pt, 25, 46) : this.place(pt, 15, 33)); if (!r) continue;
+      S.deck.splice(k, 1);
+      (p.from || []).forEach((q) => { this.arc(N[q], pt, 'big'); this.flash(q); });
+      this.ring(pt); this.flash(p.at);
+      Object.assign(slot, { on: true, until: S.tk + (p.big ? 34 : 26), rect: r, img: p.img, pos: p.pos, label: p.label, type: p.type, line: p.line });
+      S.feed.unshift({ kind: 'photo', img: p.img, pos: p.pos, label: p.big ? p.type : 'Photo', time: this.tlabel(), text: p.line || p.label, avs: [] }); S.feed = S.feed.slice(0, 5);
+      const nx = all[S.deck[0]]; if (nx && typeof Image !== 'undefined') new Image().src = nx.img; // the next one is ready before it lands
+      return;
+    }
   }
   rate(d, h) { const we = d >= 5; if (h < 7 || h >= 22) return we ? .02 : .05; if (h < 9 || h >= 19) return we ? .12 : .35; return we ? .28 : .9; }
   netTick() {
     const S = this.S, D = this.data(), N = D.NODES;
-    S.min += 20;
-    if (S.min >= 7 * 1440) { S.min = 9 * 60; S.c1 = 0; S.ans = 0; S.rt = []; S.fired = {}; }
-    const d = Math.floor(S.min / 1440) % 7, h = Math.floor((S.min % 1440) / 60), r = this.rate(d, h);
-    const n = Math.random() < r ? (Math.random() < r * .6 ? 2 : 1) : 0;
+    /* a snapshot of the network in full swing: working hours only, nights are skipped */
+    S.min += 10; if (S.min % 1440 >= 20 * 60) S.min += 11 * 60;
+    if (!S.hot) { S.hot = true; for (let k = 0; k < 6; k++) { const a = this.pick([]); this.arc(N[a], N[this.pick([a])], 'hum', k * 130); } this.spawnQuestion(); this.photo(); }
+    if (S.min >= 7 * 1440) { S.min = 9 * 60; S.c1 = 0; S.ans = 0; S.rt = []; }
+    const d = Math.floor(S.min / 1440) % 7, h = Math.floor((S.min % 1440) / 60), r = Math.max(.9, this.rate(d, h));
+    const n = Math.random() < r ? (Math.random() < r * .6 ? 2 : 1) : 0; if (S.tk % 26 === 0) this.photo();
     for (let k = 0; k < n; k++) { const a = this.pick([]), b = this.pick([a]); this.arc(N[a], N[b], 'hum'); this.flash(a); this.flash(b); S.c1 += 1 + Math.floor(Math.random() * 4); }
-    if (Math.random() < r * .16) { const roll = Math.random(), wk = d < 5 && h >= 9 && h < 18; if (roll < .4) this.spawnProps(); else if (roll < .78) this.spawnQuestion(); else if (wk) this.spawnTeam(); else this.spawnProps(); }
-    if (!MAP_PHOTOS) return;
-    if (h >= 8 && h < 21 && Math.random() < (d < 5 ? .07 : .035)) this.snap();
-    D.MOMENTS.forEach((m, i) => { if (!S.fired[i] && d === m.day && h >= m.hour) { S.fired[i] = 1; this.showMoment(m); } });
+    if (Math.random() < r * .22) { const roll = Math.random(), wk = h >= 9 && h < 18; if (roll < .4) this.spawnProps(); else if (roll < .78) this.spawnQuestion(); else if (wk) this.spawnTeam(); else this.spawnProps(); }
   }
   step() {
     const S = this.sim0(); S.tk++;
@@ -318,9 +304,9 @@ export class MainEngine extends DCLogic {
     const nodes = D.NODES.map((n, i) => ({ px: (n.x / 12).toFixed(2), py: (n.y / 7.2).toFixed(2), cls: (S.sso[i] || 0) > S.tk ? 'node sso' : ((S.flash[i] || 0) > S.tk ? 'node flash' : 'node') + (this.joined(i) ? '' : ' is-out') }));
     const chipView = (c, on) => Object.assign({ hasThread: false, thAvs: [] }, c.d || c, { cls: 'chip ' + ((c.d || c).kind || '') + (on ? ' is-on' : '') });
     const chips = S.chips.map((c) => Object.assign(chipView(c, c.on), { left: c.rect ? c.rect.l.toFixed(2) : 0, top: c.rect ? c.rect.t.toFixed(2) : 0, avs: (c.d && c.d.avs) || [], text: (c.d && c.d.text) || '' }));
-    const snaps = S.snaps.map((c) => ({ cls: 'snap' + (c.on ? ' is-on' : ''), left: c.rect ? c.rect.l.toFixed(2) : 0, top: c.rect ? c.rect.t.toFixed(2) : 0, label: c.label, bg: c.bg || '#2a2824' }));
+    const snaps = S.snaps.map((c) => ({ cls: 'snap' + (c.on ? ' is-on' : ''), left: c.rect ? c.rect.l.toFixed(2) : 0, top: c.rect ? c.rect.t.toFixed(2) : 0, label: c.label, img: c.img || '', pos: c.pos || '50% 30%' }));
     const M = S.moment;
-    const moment = { cls: 'moment' + (M.on ? ' is-on' : ''), left: M.rect ? M.rect.l.toFixed(2) : 0, top: M.rect ? M.rect.t.toFixed(2) : 0, type: M.type || '', line: M.line || '', bg: M.bg || '#2a2824' };
+    const moment = { cls: 'moment' + (M.on ? ' is-on' : ''), left: M.rect ? M.rect.l.toFixed(2) : 0, top: M.rect ? M.rect.t.toFixed(2) : 0, type: M.type || '', line: M.line || '', img: M.img || '', pos: M.pos || '50% 30%' };
     const feed = S.feed.map((f) => chipView(f, true));
     const hh = Math.floor((S.min % 1440) / 60), mm = Math.floor((S.min % 60) / 10) * 10;
     const clock = D.DAYS[d] + ' ' + (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh >= 12 ? 'PM' : 'AM');

@@ -84,7 +84,7 @@ export default function MainView(props: any) {
 
 <HomeReel desktop={v.reelVid.d} mobile={v.reelVid.m}></HomeReel>
 
-{/* ============ NETWORK: last week, replayed ============ */}
+{/* ============ NETWORK: a snapshot of it at work ============ */}
 <section id="network" className="net on-dark">
 <div className={'net_scroll' + (netB ? ' is-b' : '')} ref={nRef}>
 <div className="net_pin">
@@ -93,18 +93,18 @@ export default function MainView(props: any) {
 <div className="net_b">
 <p className="eyebrow">The network</p>
 <h2 className="display h2">Our partners<br />talk to each<br />other every day.</h2>
-<p className="lede">Each dot is a partner practice. Each gold line is our team at work inside one of them. This is last week, replayed. Ask a question here and it goes to founders, injectors and managers who do the same job you do.</p>
+<p className="lede">Each dot is a partner practice. The bright lines are our team, moving between them. This is a snapshot of the network at work. Ask a question here and it goes to founders, injectors and managers who do the same job you do.</p>
 <div style={{ marginTop: 30 }}><a className="btn" href="/founders">Meet the founders</a></div>
 </div>
 <div className="net_r">
 <div className="net_stats">
-<div className="net_stat clk"><span className="net_num">{v.clock}</span><span className="net_lab">Last week, replayed</span><div className="net_days">{(v.days || []).map((d: any, d_i: number) => (<React.Fragment key={d_i}><i className={d.cls}></i></React.Fragment>))}</div></div>
+<div className="net_stat clk"><span className="net_num">{v.clock}</span><span className="net_lab">A week in the network</span><div className="net_days">{(v.days || []).map((d: any, d_i: number) => (<React.Fragment key={d_i}><i className={d.cls}></i></React.Fragment>))}</div></div>
 <div className="net_stat"><span className="net_num">{v.c1}</span><span className="net_lab">Conversations between practices</span></div>
 <div className="net_stat"><span className="net_num">{v.c2}</span><span className="net_lab">Questions answered</span></div>
 <div className="net_stat"><span className="net_num">{v.c3}</span><span className="net_lab">Typical time to first answer</span></div>
 </div>
 
-<div className="net_stage" ref={v.setStage} role="img" aria-label="Conversations between partner practices over the last week">
+<div className="net_stage" ref={v.setStage} role="img" aria-label="A snapshot of partner practices talking to each other">
 <img className="net_dots" src="/boards/e237efa3c5f927fb28e8e1cda7a49ea0.svg" alt="" />
 <canvas className="net_cv" ref={v.setCanvas} aria-hidden="true"></canvas>
 <i className="you_pin" style={v.you}></i><span className="you_tag" style={v.you}>Your practice</span>
@@ -124,16 +124,16 @@ export default function MainView(props: any) {
 </React.Fragment>))}
 
 {(v.snaps || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}>
-<div className={s.cls} style={{"left": `${s.left}%`, "top": `${s.top}%`} as React.CSSProperties}><div className="snap_img ph" style={{"background": `${s.bg}`} as React.CSSProperties}>[Photo]</div><span className="snap_cap">{s.label}</span></div>
+<div className={s.cls} style={{"left": `${s.left}%`, "top": `${s.top}%`} as React.CSSProperties}>{s.img ? <img className="snap_img" src={s.img} alt="" style={{ objectPosition: s.pos }} /> : null}<span className="snap_cap">{s.label}</span></div>
 </React.Fragment>))}
-<div className={v.moment.cls} style={{"left": `${v.moment.left}%`, "top": `${v.moment.top}%`} as React.CSSProperties}><div className="moment_img ph" style={{"background": `${v.moment.bg}`} as React.CSSProperties}>[Team photo]</div><div className="moment_cap"><b>{v.moment.type}</b><span>{v.moment.line}</span></div></div>
+<div className={v.moment.cls} style={{"left": `${v.moment.left}%`, "top": `${v.moment.top}%`} as React.CSSProperties}>{v.moment.img ? <img className="moment_img" src={v.moment.img} alt="" style={{ objectPosition: v.moment.pos }} /> : null}<div className="moment_cap"><b>{v.moment.type}</b><span>{v.moment.line}</span></div></div>
 </div>
 
 <div className="net_stack" aria-hidden="true">
 {(v.feed || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}>
 <div className={c.cls}>
 <div className="chip_t"><b><i className={c.mk}></i>{c.label}</b><span>{c.time}</span></div>
-<div className="chip_row"><span className="pile">{(c.avs || []).map((v: any, v_i: number) => (<React.Fragment key={v_i}><span className={v.cls} style={{"background": `${v.bg}`} as React.CSSProperties}>{v.init}</span></React.Fragment>))}</span><div><p>{c.text}</p><div className="chip_who"><b>{c.name}</b> · {c.rest}</div></div></div>
+{c.img ? <><img className="feed_img" src={c.img} alt="" style={{ objectPosition: c.pos }} /><p className="feed_cap">{c.text}</p></> : <div className="chip_row"><span className="pile">{(c.avs || []).map((v: any, v_i: number) => (<React.Fragment key={v_i}><span className={v.cls} style={{"background": `${v.bg}`} as React.CSSProperties}>{v.init}</span></React.Fragment>))}</span><div><p>{c.text}</p><div className="chip_who"><b>{c.name}</b> · {c.rest}</div></div></div>}
 {c.hasThread ? (<>
 <div className="chip_thread"><div className="chip_t"><b><i className="mk a"></i>{c.thLabel}</b><span className="fast">{c.thTime}</span></div><div className="chip_row"><span className="pile">{(c.thAvs || []).map((v: any, v_i: number) => (<React.Fragment key={v_i}><span className={v.cls} style={{"background": `${v.bg}`} as React.CSSProperties}>{v.init}</span></React.Fragment>))}</span><div><p>{c.thText}</p><div className="chip_who"><b>{c.thName}</b> · {c.thRest}</div></div></div></div>
 </>) : null}

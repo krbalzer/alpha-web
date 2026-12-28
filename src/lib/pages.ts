@@ -313,7 +313,10 @@ const byOrder = (a: Location, z: Location) => (a.order ?? 99) - (z.order ?? 99) 
 const firstLoc = (b: Brand, locations: Location[]) => locations.filter((l) => (typeof l.brand === 'object' ? l.brand?.id : l.brand) === b.id)
 
 /** Studio portraits on the hero tone (Dec 12): shown whole, standing on the hero's floor, never cropped at the head. */
-const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa', 'waseem-garbia', 'edwin-f-williams', 'lynn-nieman', 'reginald-rice-md-facs', 'brandice-harrison', 'alexa-nicholls-costa'])
+const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa', 'waseem-garbia', 'edwin-f-williams', 'lynn-nieman', 'reginald-rice-md-facs', 'brandice-harrison', 'alexa-nicholls-costa', 'anne-therese-stubbs'])
+
+/** The studio layout only suits an upright portrait; a wide photo keeps the full-bleed hero. */
+const tall = (x: unknown) => { const m = x as Media | null; return !!m && typeof m === 'object' && (m.height || 0) > (m.width || 0) }
 
 /** Founder hero: the portrait, unless it's a small Webflow-era crop and the headshot is the real photo (larger wins). */
 const heroOf = (fd: Founder) => {
@@ -371,7 +374,7 @@ export const getFounder = cache(async (slug: string) => {
       locations: locs.map((l) => { const img = NO_MEDIA.has(`${b.ptr}|${l.city}`) ? '' : url(l.photo as Media, 'card') || ''; return { city: l.city, st: l.state, label: l.name || `${l.city}, ${l.state}`, img, noImg: !img, a1: l.address1 || '', tone: 'linear-gradient(160deg,#8C7F6B,#4D463C)', href: `/locations/${l.slug}` } }) },
     f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), ...surname(first === 'Dr.' ? rest.slice(1) : rest), cred: fd.credentials || '',
       role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
-      portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || ''), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
+      portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || '') && tall(fd.portrait), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
       board: CAB_ROLE[fd.slug || ''] ? (CAB_ROLE[fd.slug || ''] === 'Board chair' ? 'Chair, Clinical Advisory Board' : 'Clinical Advisory Board') : '',
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
@@ -474,6 +477,27 @@ const HOME_EPISODES = [
   '044-brian-colao-choosing-the-right-partner-entering-the-next-era-of-ae-717f18', // GF 044, Brian Colao: choosing the right partner
 ]
 
+/** Photos that land on the homepage map: real ones only, from the training Labs and the practices. at/from = node index in _home/engine.ts NODES. A missing file is skipped. */
+const NET_PHOTOS: { f: string; at: number; from?: number[]; big?: boolean; type?: string; line?: string; label?: string; pos?: string }[] = [
+  { f: 'placed-rne-lab-salem-lexrx-lips', at: 13, from: [15], big: true, type: 'Lab in Salem', line: 'LexRx teaching lip filler at RN Esthetics.' },
+  { f: 'placed-lcm-lab-corte-madera-ec-team', at: 1, from: [0], big: true, type: 'Lab in Corte Madera', line: 'Esthetics Center with Laser Center of Marin.', pos: '50% 48%' },
+  { f: 'placed-rne-lab-salem-atam-skincare-selfie', at: 13, from: [7], big: true, type: 'Lab in Salem', line: 'Kim of Anne Therese, at RN Esthetics.', pos: '50% 45%' },
+  { f: 'placed-mn-lab-middletown-refined-demo', at: 11, from: [9], big: true, type: 'Lab in Middletown', line: 'Sarah Safa demonstrating at Mint + Needle.', pos: '50% 52%' },
+  { f: 'placed-dontage-lab-fairfax-ami-team', at: 10, big: true, type: 'Lab in Fairfax', line: 'The Lab team at Dontage.', pos: '50% 42%' },
+  { f: 'placed-preva-lab-encinitas-ma-group', at: 3, big: true, type: 'Lab in Encinitas', line: 'The whole group at Preva.', pos: '50% 62%' },
+  { f: 'placed-rne-lab-salem-lexrx-visia', at: 13, label: 'Skin analysis · Salem' },
+  { f: 'placed-lcm-lab-corte-madera-ec-selfie', at: 1, label: 'Lab selfie · Corte Madera', pos: '50% 45%' },
+  { f: 'placed-rne-lab-salem-atam-skincare-pair', at: 13, label: 'Skincare Lab · Salem', pos: '50% 20%' },
+  { f: 'placed-mn-lab-middletown-refined-team', at: 11, label: 'Lab day · Middletown', pos: '50% 62%' },
+  { f: 'placed-preva-lab-encinitas-ma-talk', at: 3, label: 'Between sessions · Encinitas', pos: '50% 35%' },
+  { f: 'placed-preva-practice-team', at: 3, label: 'The team · Encinitas' },
+  { f: 'placed-lexrx-practice-team', at: 15, label: 'Front bar · Boston' },
+  { f: 'placed-cami-why-launch-hug', at: 8, label: 'Launch party · CAMI', pos: '50% 62%' },
+  { f: 'placed-mn-inside-training', at: 11, label: 'Team training · Middletown', pos: '60% 50%' },
+  { f: 'placed-atam-practice-front-desk', at: 7, label: 'Front desk · Lewis Center' },
+  { f: 'placed-ra-why-partnercon', at: 9, label: 'Refined at PartnerCon', pos: '50% 22%' },
+]
+
 /** Clinical Advisory Board seats, by founder slug: the homepage list and the subline in each founder's hero read from here. */
 const CAB_ROLE: Record<string, string> = { 'edwin-f-williams': 'Board chair', 'amanda-holden-md': 'Board member', 'sarah-safa': 'Board member' }
 
@@ -510,6 +534,8 @@ export const getHome = cache(async () => {
   const p = await db()
   const lab = (await p.find({ collection: 'media', where: { filename: { contains: 'lab-middletown-refined-demo' } }, limit: 1, depth: 0 })).docs[0]
   const pics = { cmo: (cmo && (url(cmo.raw.portrait as Media, 'wide') || cmo.img)) || '', lab: url(lab as Media, 'wide') || '' }
+  const nm = (await p.find({ collection: 'media', where: { or: NET_PHOTOS.map((x) => ({ filename: { contains: x.f } })) }, limit: 60, depth: 0 })).docs as Media[]
+  const netPics = NET_PHOTOS.map(({ f, ...x }) => ({ ...x, img: opt(url(nm.find((m) => (m.filename || '').startsWith(f)), 'card') || '', 384) })).filter((x) => x.img)
   const [er, SPK, SHW] = await Promise.all([p.find({ collection: 'episodes', where: { and: [LIVE, { slug: { in: HOME_EPISODES } }] }, limit: HOME_EPISODES.length, depth: 1 }), getSpeakers(), getShows()])
   const picked = HOME_EPISODES.map((sl) => (er.docs as Episode[]).find((e) => e.slug === sl)).filter(Boolean) as Episode[]
   const eps = picked.map((e) => {
@@ -521,7 +547,7 @@ export const getHome = cache(async () => {
   return {
     reel: HOME_REEL,
     net: { brands: String(net.brands), locations: String(net.locations), states: String(net.states) },
-    P, lead, cab, said, pics, eps, shows: shows.map((s) => showCard(s, 0)),
+    P, lead, cab, said, pics, netPics, eps, shows: shows.map((s) => showCard(s, 0)),
     // live from the training log, same figures as /training
     train: training ? { labs: String(training.labsN), aim: String(training.aimN), loop: training.members.injector ? String(training.members.injector) : '' } : null,
     // podcast stats beside Shows (Jeff's review note #1): live episodes and hours of conversation, from the episode durations
