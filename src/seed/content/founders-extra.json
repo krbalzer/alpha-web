@@ -412,5 +412,57 @@
       { "year": "1994", "kind": "Education", "title": "MBA, Marketing and Spanish", "org": "Thunderbird School of Global Management" },
       { "year": "1991", "kind": "Education", "title": "BA, Art History", "org": "Boston University" }
     ]
+  },
+  "alexa-nicholls-costa": {
+    "credentials": "MSN, FNP-C",
+    "milestonesWas": "2018 Starts Inject With Lex.",
+    "milestones": [
+      [2010, "Bachelor of Science in Health Science, Boston University. Joins the Division of Plastic and Reconstructive Surgery at Massachusetts General Hospital as a research technologist under Dr. William Gerald Austen, Jr., through 2012."],
+      [2012, "Co-authors “The Effect of Pressure and Shear on Autologous Fat Grafting,” accepted by Plastic and Reconstructive Surgery."],
+      [2014, "Bachelor of Science in Nursing, Regis College."],
+      [2015, "Master of Science in Nursing, Family Nurse Practitioner, Regis College. Founds TheLexNPs, later LexRx, as a concierge injectables practice, and begins the EMPED emergency medicine fellowship at Brown University’s Alpert Medical School."],
+      [2016, "Opens the first Boston LexRx on Newbury Street. Emergency department nurse practitioner at Massachusetts General Hospital until 2021, and per diem at Rhode Island Hospital until 2018."],
+      [2017, "Opens the LexRx flagship on Charles Street in Beacon Hill."],
+      [2018, "Founds Inject With Lex, an aesthetic medicine education and training platform."],
+      [2019, "Opens LexRx South Boston."],
+      [2021, "Opens LexRx Nantucket."],
+      [2023, "Opens LexRx Charlestown and a Seaport pop-up. Starts the nation’s first university-based training partnership for clinical aesthetics, with Boston College."],
+      [2024, "Starts the second, with Columbia University. Founds LexLab, a pharmacy distribution and clinician-support organization."],
+      [2025, "Starts the third, with UNC Chapel Hill. Partners with Alpha, and Inject With Lex expands into Practice Aesthetics."],
+      [2026, "Starts the fourth, with the University of Pennsylvania."]
+    ],
+    "record": [
+      { "year": "2026", "kind": "Faculty", "title": "Course Director, Clinical Aesthetics Injectables Program", "org": "University of Pennsylvania School of Nursing" },
+      { "year": "2025", "kind": "Faculty", "title": "Course Director, Clinical Aesthetics Injectables Program", "org": "UNC Chapel Hill School of Nursing" },
+      { "year": "Since 2025", "kind": "Trainer", "title": "Founding Faculty, National Trainer and Consultant", "org": "Evolus Academy" },
+      { "year": "2025", "kind": "Press", "title": "Segment correspondent", "org": "ABC News Live" },
+      { "year": "2024 to 2026", "kind": "Stage", "title": "National speaker series", "org": "Evolus Academy" },
+      { "year": "2024", "kind": "Award", "title": "Distinguished Women in Medical Aesthetics", "org": "American Med Spa Association" },
+      { "year": "2024", "kind": "Faculty", "title": "Course Director, Clinical Aesthetics Injectables Program", "org": "Columbia University School of Nursing" },
+      { "year": "2024", "kind": "Press", "title": "Professional recognition and university-based education", "org": "AmSpa/QP Magazine and Medical Spa Insider" },
+      { "year": "2023 to 2026", "kind": "Award", "title": "Best Places to Work, 1st place, four years running", "org": "Boston Business Journal" },
+      { "year": "2023", "kind": "Faculty", "title": "Course Director, Clinical Aesthetics Injectables Program", "org": "Boston College Connell School of Nursing" },
+      { "year": "2023", "kind": "Stage", "title": "Inaugural keynote, Women Who Inspire", "org": "Regis College" },
+      { "year": "2023", "kind": "Press", "title": "Boston College aesthetic injectables training partnership", "org": "CBS Boston/WBZ" },
+      { "year": "2022 and 2023", "kind": "Award", "title": "Best of the City", "org": "LexRx" },
+      { "year": "Since 2022", "kind": "Trainer", "title": "National Trainer, Faculty and Consultant", "org": "Galderma GAIN Business" },
+      { "year": "2019 and 2020", "kind": "Stage", "title": "Speaker and panelist", "org": "The MedSpa Show" },
+      { "year": "2019", "kind": "Stage", "title": "Speaker, panelist and injection demonstration", "org": "The Aesthetic Show" },
+      { "year": "2019", "kind": "Stage", "title": "Injection demonstration", "org": "The Aesthetic Academy" },
+      { "year": "2017, 2019 and 2020", "kind": "Award", "title": "Best of Boston", "org": "LexRx" },
+      { "year": "2018", "kind": "Stage", "title": "Speaker and panelist, Nurse Practitioner Entrepreneurship Conference", "org": "Northeastern University" },
+      { "year": "2018", "kind": "Press", "title": "Entrepreneurship and founder profiles", "org": "Innovate@BU and Boston Voyager" },
+      { "year": "2017", "kind": "Press", "title": "Entrepreneurial alumni feature", "org": "Regis Today" },
+      { "year": "Since 2015", "kind": "Board", "title": "Alumni Board of Directors", "org": "Regis College" },
+      { "year": "2015", "kind": "Award", "title": "Graduate Award for Excellence in Nursing", "org": "Regis College" },
+      { "year": "2015", "kind": "Award", "title": "Graduate Student Star Award, FNP Leadership", "org": "Regis College" },
+      { "year": "2015 to 2016", "kind": "Education", "title": "EMPED postgraduate emergency medicine fellowship", "org": "Brown University" },
+      { "year": "2015", "kind": "Education", "title": "MSN, Family Nurse Practitioner", "org": "Regis College" },
+      { "year": "2014", "kind": "Member", "title": "Sigma Theta Tau International Honor Society of Nursing", "org": "Sigma Theta Tau" },
+      { "year": "2014", "kind": "Education", "title": "BSN", "org": "Regis College" },
+      { "year": "2012", "kind": "Press", "title": "“The Effect of Pressure and Shear on Autologous Fat Grafting” (co-author)", "org": "Plastic and Reconstructive Surgery" },
+      { "year": "2010", "kind": "Education", "title": "BS, Health Science", "org": "Boston University" },
+      { "year": "Board certified", "kind": "Credentials", "title": "Family Nurse Practitioner (FNP-C)", "org": "American Academy of Nurse Practitioners" }
+    ]
   }
 }
