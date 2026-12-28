@@ -130,10 +130,31 @@ const LOGOS: Record<string, string> = {
   'dr. rachel rubin': '/record/rachel-rubin.png',
   'zack ally': '/record/sculpt.png',
   'sarah safa': '/record/refined-aesthetics.svg',
+  // fifth batch (Dec 28): Alexa Nicholls Costa's record, from each organization's own site. White versions turned to ink.
+  'regis college': '/record/regis-college.png',
+  'regis today': '/record/regis-college.png',
+  'brown university': '/record/brown.svg',
+  'boston university': '/record/boston-university.png',
+  'innovate@bu and boston voyager': '/record/boston-university.png',
+  'boston college connell school of nursing': '/record/boston-college.svg',
+  'columbia university school of nursing': '/record/columbia-nursing.svg',
+  'unc chapel hill school of nursing': '/record/unc-chapel-hill.png',
+  'university of pennsylvania school of nursing': '/record/penn.svg',
+  'northeastern university': '/record/northeastern.svg',
+  'evolus academy': '/record/evolus.svg',
+  'abc news live': '/record/abc-news.svg',
+  'cbs boston/wbz': '/record/cbs-boston.svg',
+  'amspa/qp magazine and medical spa insider': '/record/amspa.png',
+  'the medspa show': '/record/medical-spa-show.png',
+  'the aesthetic academy': '/record/the-aesthetic-show.png', // its own address opens The Aesthetic Show
+  'sigma theta tau': '/record/sigma.svg',
+  'american academy of nurse practitioners': '/record/aanpcb.svg', // the certification board, which issues the FNP-C
 }
 
 /** Rows whose org is empty, or a place, so only the title says whose mark it is. */
 const LOGOS_BY_TITLE: [RegExp, string][] = [
+  [/^Best of Boston$/i, '/record/best-of-boston.png'],
+  [/^Best of the City$/i, '/record/boston-common.png'], // Boston Common magazine's award
   [/^The White Coat Entrepreneur/i, '/record/white-coat-entrepreneur.svg'],
   [/^Board certified, otolaryngology/i, '/record/abohns.png'],
   [/^Board certified anesthesiologist/i, '/record/american-board-of-anesthesiology.png'],

@@ -1,5 +1,6 @@
 'use client'
-/* Generated from design/boards/Main.dc.html by tools/port/port_pages.py. Edit the board or the porter, not this file. */
+/* First ported from design/boards/Main.dc.html. Since Dec 28 2026 it follows the "New homepage" page of the StoryBrand board and is edited by hand:
+   running tools/port/port_pages.py on Main would undo that. New sections are in Sections.tsx, their styles in sections.css. */
 import React from 'react'
 import { Arrow } from '@/components/site/Arrow'
 import { StoryVideo } from '@/components/site/StoryVideo'
@@ -8,7 +9,9 @@ import { useDC } from '@/lib/dc'
 import { MainEngine } from './engine'
 import { EpisodeRow } from '@/components/site/EpisodeRow'
 import { HomeReel } from '@/components/site/HomeReel'
+import { Guide, Lead, Pain, Plan, Plate } from './Sections'
 import './page.css'
+import './sections.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function MainView(props: any) {
@@ -28,6 +31,22 @@ export default function MainView(props: any) {
     }
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(f) }
     addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [])
+  /* desktop: the map holds while you scroll, opening on your one pin and filling in; the copy turns over once the partners are in */
+  const nRef = React.useRef<HTMLDivElement | null>(null)
+  const [netB, setNetB] = React.useState(false)
+  React.useEffect(() => {
+    let raf = 0
+    const f = () => {
+      const el = nRef.current; if (!el) return
+      if (window.innerWidth <= 1000) { vRef.current.setFill(1); setNetB(true); return }
+      const r = el.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - window.innerHeight)))
+      vRef.current.setFill((p - .22) / .4)
+      setNetB(p > .5)
+    }
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(f) }
+    f(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
   }, [])
   /* lightbox: drag or swipe sideways for the next / previous film */
@@ -67,24 +86,28 @@ export default function MainView(props: any) {
 
 {/* ============ NETWORK: last week, replayed ============ */}
 <section id="network" className="net on-dark">
+<div className={'net_scroll' + (netB ? ' is-b' : '')} ref={nRef}>
+<div className="net_pin">
 <div className="wrap">
-<div className="net_head">
-<div>
-<p className="eyebrow" style={{"color": "#9B978E"} as React.CSSProperties}>The network</p>
-<h2 className="display h2">Our partners talk<br />to each other every day.</h2>
-<p className="lede">Each dot is a partner practice. Each gold line is our team at work inside one of them. This is last week, replayed.</p>
+<Pain v={v} />
+<div className="net_b">
+<p className="eyebrow">The network</p>
+<h2 className="display h2">Our partners<br />talk to each<br />other every day.</h2>
+<p className="lede">Each dot is a partner practice. Each gold line is our team at work inside one of them. This is last week, replayed. Ask a question here and it goes to founders, injectors and managers who do the same job you do.</p>
+<div style={{ marginTop: 30 }}><a className="btn" href="/founders">Meet the founders</a></div>
 </div>
+<div className="net_r">
 <div className="net_stats">
 <div className="net_stat clk"><span className="net_num">{v.clock}</span><span className="net_lab">Last week, replayed</span><div className="net_days">{(v.days || []).map((d: any, d_i: number) => (<React.Fragment key={d_i}><i className={d.cls}></i></React.Fragment>))}</div></div>
 <div className="net_stat"><span className="net_num">{v.c1}</span><span className="net_lab">Conversations between practices</span></div>
 <div className="net_stat"><span className="net_num">{v.c2}</span><span className="net_lab">Questions answered</span></div>
 <div className="net_stat"><span className="net_num">{v.c3}</span><span className="net_lab">Typical time to first answer</span></div>
 </div>
-</div>
 
 <div className="net_stage" ref={v.setStage} role="img" aria-label="Conversations between partner practices over the last week">
 <img className="net_dots" src="/boards/e237efa3c5f927fb28e8e1cda7a49ea0.svg" alt="" />
 <canvas className="net_cv" ref={v.setCanvas} aria-hidden="true"></canvas>
+<i className="you_pin" style={v.you}></i><span className="you_tag" style={v.you}>Your practice</span>
 {(v.nodes || []).map((n: any, n_i: number) => (<React.Fragment key={n_i}><i className={n.cls} style={{"left": `${n.px}%`, "top": `${n.py}%`} as React.CSSProperties}></i></React.Fragment>))}
 
 {(v.chips || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}>
@@ -122,12 +145,26 @@ export default function MainView(props: any) {
 <div className="legend"><span><i className="mk"></i>Props</span><span><i className="mk q"></i>Question</span><span><i className="mk a"></i>Answer</span><span><i className="mk t"></i>Alpha team</span></div>
 </div>
 </div>
+</div>
+</div>
+</div>
 </section>
+
+
+
+
+
+
+
+<Guide v={v} />
+<Lead v={v} />
+<Plate />
+<Plan v={v} />
 
 {/* ============ PARTNERS: roster + theater ============ */}
 <section id="partners" className="partners">
 <div className="wrap">
-<h2 className="display h2">The partners raising<br />the standard</h2>
+<h2 className="display h2">The founders<br className="only_m" /> you’d be<br className="only_d" /> standing<br className="only_m" /> next to</h2>
 <p className="lede">Newest first, with the founder who built each one. Open a brand for its story, or a founder for theirs.</p>
 <div className="p_grid">
 <div className="p_list" role="list">
@@ -156,39 +193,16 @@ export default function MainView(props: any) {
 </div>
 </div>
 </div>
-<hr className="rule" style={{"marginTop": "88px"} as React.CSSProperties} />
-</div>
-</section>
-
-{/* ============ PEOPLE ============ */}
-<section id="team" className="people" style={{"paddingTop": "0"} as React.CSSProperties}>
-<div className="wrap">
-<div className="sec_head">
-<div>
-<h2 className="display h2">The team behind<br />our partners</h2>
-<p className="lede">You keep your brand, your team and your clinical judgment. We take the back office, the marketing and the training. These are the people who do it.</p>
-</div>
-<a className="btn" href="/team">Meet the whole team</a>
-</div>
-<div className="ldg">
-{(v.depts || []).map((d: any, d_i: number) => { const all = d.avs || [], cap = 6, shown = all.length > cap ? all.slice(0, cap - 1) : all, more = all.length - shown.length; return (<div className="ldg_row" key={d_i}>
-<a className="ldg_name" href={d.href}>{d.name}</a>
-<p className="ldg_line">{d.line}</p>
-<div className="ldg_avs">{shown.map((a: any, a_i: number) => (<a key={a_i} className="av" href={a.href} title={a.name} aria-label={a.name}>{a.img ? <img className="ph_img" src={a.img} alt="" loading="lazy" /> : null}{a.iOnly}</a>))}{more > 0 ? <a className="ldg_more" href={d.href} aria-label={`${more} more in ${d.name}`}>+{more}</a> : null}</div>
-<span className="ldg_go" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8M5.5 1.5L9 5l-3.5 3.5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></span>
-</div>) })}
-</div>
-<hr className="rule" style={{"marginTop": "72px"} as React.CSSProperties} />
 </div>
 </section>
 
 {/* ============ STORIES ============ */}
-<section id="stories" className="stories" style={{"paddingTop": "0"} as React.CSSProperties}>
+<section id="stories" className="stories">
 <div className="wrap">
 <div className="sec_head">
 <div>
-<h2 className="display h2">&ldquo;Will I lose<br />my team?&rdquo;</h2>
-<p className="lede">Providers, managers and founders from across the network, on what they were worried about going in and what partnership has actually been like.</p>
+<h2 className="display h2">“What happens<br />to my people?”</h2>
+<p className="lede">They don’t get absorbed. They get a bigger stage. Hear it from providers and founders across the network.</p>
 </div>
 <div className="arrows"><button className="arrow" aria-label="Previous story" onClick={v.storyPrev} disabled={v.storyAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next story" onClick={v.storyNext} disabled={v.storyAtEnd}><Arrow dir="r" /></button></div>
 </div>
@@ -196,64 +210,15 @@ export default function MainView(props: any) {
 <div className="track" style={{"gap": "10px", "transform": `translateX(${v.storyShift})`} as React.CSSProperties}>
 {(v.stories || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}>
 <article className="story">
-{s.video ? (<StoryVideo src={s.video} preview={s.preview} poster={s.poster} quote={s.quote} />) : (<div className="story_media">
-<span className="story_play" aria-hidden="true"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M1 .8v8.4L8.3 5z" fill="currentColor"></path></svg></span>
-<p className="story_quote">{s.quote}</p>
+{s.video ? (<StoryVideo src={s.video} preview={s.preview} poster={s.poster} quote={s.quote} />) : s.still ? (<a className="story_media has-still" href={s.href} aria-label={s.name}><img src={s.still} alt="" loading="lazy" /><p className="story_quote">{s.quote}</p></a>) : (<div className="story_media is-type">
+{s.mark ? (<span className="story_mark" aria-hidden="true" style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.brand}</span>)}
+<p>{s.quote}</p>
 </div>)}
-<div className="story_meta"><div><div className="story_name">{s.name}</div><div className="story_role">{s.role}</div></div>{s.mark ? (<span className="story_mark" role="img" aria-label={s.brand} style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.brand}</span>)}</div>
+<div className="story_meta"><div><div className="story_name">{s.name}</div><div className="story_role">{s.role}</div></div>{s.mark ? (<span className="story_mark" role="img" aria-label={s.brand} style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.video || s.still ? s.brand : null}</span>)}</div>
 </article>
 </React.Fragment>))}
 </div>
 </div>
-
-</div>
-</section>
-
-{/* ============ PRACTICE ============ */}
-<section id="practice" className="practice" aria-label="Practice Aesthetics Training">
-<img className="practice_bg" src="/home/practice-bg.jpg" alt="" loading="lazy" aria-hidden="true" />
-<div className="wrap" style={{"width": "100%"} as React.CSSProperties}>
-<div className="practice_grid">
-<span className="practice_logo" role="img" aria-label="Practice Aesthetics Training"></span>
-<div className="practice_r"><p className="practice_tag">University-Backed<br />Injector Training</p><a className="practice_cta" href="/training#practice">Learn more <span aria-hidden="true">→</span></a></div>
-</div>
-</div>
-<div className="practice_unis"><div className="pu_track"><img src="/university/uni-bc.png" alt="Boston College" /><img src="/university/uni-cuson.png" alt="Columbia University School of Nursing" className="pu_wide" /><img src="/university/uni-upenn.png" alt="University of Pennsylvania" /><img src="/university/uni-unc.png" alt="UNC Chapel Hill School of Nursing" className="pu_tall" /><img src="/university/uni-bc.png" aria-hidden="true" alt="Boston College" /><img src="/university/uni-cuson.png" aria-hidden="true" alt="Columbia University School of Nursing" className="pu_wide" /><img src="/university/uni-upenn.png" aria-hidden="true" alt="University of Pennsylvania" /><img src="/university/uni-unc.png" aria-hidden="true" alt="UNC Chapel Hill School of Nursing" className="pu_tall" /><img src="/university/uni-bc.png" aria-hidden="true" alt="Boston College" /><img src="/university/uni-cuson.png" aria-hidden="true" alt="Columbia University School of Nursing" className="pu_wide" /><img src="/university/uni-upenn.png" aria-hidden="true" alt="University of Pennsylvania" /><img src="/university/uni-unc.png" aria-hidden="true" alt="UNC Chapel Hill School of Nursing" className="pu_tall" /><img src="/university/uni-bc.png" aria-hidden="true" alt="Boston College" /><img src="/university/uni-cuson.png" aria-hidden="true" alt="Columbia University School of Nursing" className="pu_wide" /><img src="/university/uni-upenn.png" aria-hidden="true" alt="University of Pennsylvania" /><img src="/university/uni-unc.png" aria-hidden="true" alt="UNC Chapel Hill School of Nursing" className="pu_tall" /></div></div>
-</section>
-
-{/* ============ PODCASTS ============ */}
-<section id="podcasts" className="pods">
-<div className="wrap">
-<div className="sec_head">
-<div>
-<h2 className="display h2">The Alpha<br />podcast network</h2>
-<p className="lede">Seven shows hosted by founders, providers and our team, from the front desk to the balance sheet. New episodes each week.</p>
-</div>
-<div style={{"display": "flex", "flexDirection": "column", "alignItems": "flex-end", "gap": "28px"} as React.CSSProperties}>
-<div className="stats">
-<div className="stat"><div className="stat_num">{v.nShows}</div><div className="stat_label">Shows</div></div>
-{v.podEps ? (<><div className="stat"><div className="stat_num">{v.podEps}</div><div className="stat_label">Episodes</div></div><div className="stat"><div className="stat_num">{v.podHours}</div><div className="stat_label">Hours</div></div></>) : null}
-</div>
-<div className="arrows"><button className="arrow" aria-label="Previous show" onClick={v.podPrev} disabled={v.podAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next show" onClick={v.podNext} disabled={v.podAtEnd}><Arrow dir="r" /></button></div>
-</div>
-</div>
-<div className="rail pcar" style={{"marginTop": "28px"} as React.CSSProperties}>
-<div className="track" style={{"gap": "8px", "transform": `translateX(${v.podShift})`} as React.CSSProperties}>{(v.shows || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}><a className="cover" href={c.href} style={{"textDecoration": "none"} as React.CSSProperties}><div className="cover_art is-hero" style={{"background": `${c.bg}`, "color": `${c.fg}`, "padding": "0", "overflow": "hidden", "position": "relative"} as React.CSSProperties}>{c.hero ? (<><img className="cv_hero" src={c.hero} alt="" loading="lazy" style={{"objectPosition": `${c.heroPos}`} as React.CSSProperties} /></>) : null}{c.art ? (<><img className="ph_img" src={c.art} alt={c.name} loading="lazy" /></>) : null}{c.logo ? (<><span className="cv_logo" role="img" aria-label={c.name} style={{"--logo": `${c.logo}`, "--ar": `${c.ar}`} as React.CSSProperties}></span></>) : null}</div><div className="cover_meta"><span className="mono" style={{"fontSize": "10px"} as React.CSSProperties}>{c.name}</span></div></a></React.Fragment>))}</div>
-</div>
-
-
-{v.hasEps ? (<><div id="how" className="start">
-<div>
-<hr className="rule" style={{"marginBottom": "40px"} as React.CSSProperties} />
-<h2 className="display h2">Thinking about<br />partnership?<br />Start here.</h2>
-<p className="lede">Four episodes we'd send any owner thinking about partnering. Hit play and keep browsing. The player follows you.</p>
-</div>
-<div>
-<hr className="rule" />
-{(v.eps || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={e} />))}
-<div style={{"display": "flex", "justifyContent": "flex-end", "marginTop": "28px"} as React.CSSProperties}><a className="btn" href="/podcasts">All shows and episodes</a></div>
-</div>
-</div></>) : null}
 </div>
 </section>
 
@@ -262,9 +227,11 @@ export default function MainView(props: any) {
 <div className="wrap qual_grid">
 <div>
 <h2 className="display h2">Is your practice<br />qualified?</h2>
-<p className="lede">Five questions about your practice. If it's a fit, we'll set up a call with people who've made this decision themselves.</p>
+<p className="lede">We’re careful about who joins, because you’d be working alongside them. Answer a few questions about your practice. If it’s a fit, we’ll set up a call with people who’ve made this decision themselves.</p>
+<div className="sb_wait"><p className="lede">Your practice will probably be fine without us. The next location, the training and the say you want in this specialty may take a lot longer on your own.</p><a className="btn btn-fill" href="/talk">Let’s talk</a></div>
 
 </div>
+<div>
 <div className="form">
 {v.notDone ? (<>
 <div className="form_top"><span>{v.qLabel}</span><span>{v.qCount}</span></div>
@@ -301,6 +268,44 @@ export default function MainView(props: any) {
 </div>
 </>) : null}
 </div>
+<div className="sb_give"><h3>What you walk<br />away with</h3><p>Go through the process with us and you’ll get a benchmark analysis of your practice, showing where there’s room to grow.</p></div>
+</div>
+</div>
+</section>
+
+{/* ============ PODCASTS ============ */}
+<section id="podcasts" className="pods">
+<div className="wrap">
+<div className="sec_head">
+<div>
+<h2 className="display h2">The Alpha<br />podcast network</h2>
+<p className="lede">Seven shows hosted by founders, providers and our team, from the front desk to the balance sheet. New episodes each week.</p>
+</div>
+<div style={{"display": "flex", "flexDirection": "column", "alignItems": "flex-end", "gap": "28px"} as React.CSSProperties}>
+<div className="stats">
+<div className="stat"><div className="stat_num">{v.nShows}</div><div className="stat_label">Shows</div></div>
+{v.podEps ? (<><div className="stat"><div className="stat_num">{v.podEps}</div><div className="stat_label">Episodes</div></div><div className="stat"><div className="stat_num">{v.podHours}</div><div className="stat_label">Hours</div></div></>) : null}
+</div>
+<div className="arrows"><button className="arrow" aria-label="Previous show" onClick={v.podPrev} disabled={v.podAtStart}><Arrow dir="l" /></button><button className="arrow" aria-label="Next show" onClick={v.podNext} disabled={v.podAtEnd}><Arrow dir="r" /></button></div>
+</div>
+</div>
+<div className="rail pcar" style={{"marginTop": "28px"} as React.CSSProperties}>
+<div className="track" style={{"gap": "8px", "transform": `translateX(${v.podShift})`} as React.CSSProperties}>{(v.shows || []).map((c: any, c_i: number) => (<React.Fragment key={c_i}><a className="cover" href={c.href} style={{"textDecoration": "none"} as React.CSSProperties}><div className="cover_art is-hero" style={{"background": `${c.bg}`, "color": `${c.fg}`, "padding": "0", "overflow": "hidden", "position": "relative"} as React.CSSProperties}>{c.hero ? (<><img className="cv_hero" src={c.hero} alt="" loading="lazy" style={{"objectPosition": `${c.heroPos}`} as React.CSSProperties} /></>) : null}{c.art ? (<><img className="ph_img" src={c.art} alt={c.name} loading="lazy" /></>) : null}{c.logo ? (<><span className="cv_logo" role="img" aria-label={c.name} style={{"--logo": `${c.logo}`, "--ar": `${c.ar}`} as React.CSSProperties}></span></>) : null}</div><div className="cover_meta"><span className="mono" style={{"fontSize": "10px"} as React.CSSProperties}>{c.name}</span></div></a></React.Fragment>))}</div>
+</div>
+
+
+{v.hasEps ? (<><div id="how" className="start">
+<div>
+<hr className="rule" style={{"marginBottom": "40px"} as React.CSSProperties} />
+<h2 className="display h2">Thinking about<br />partnership?<br />Start here.</h2>
+<p className="lede">Four episodes we'd send any owner thinking about partnering. Hit play and keep browsing. The player follows you.</p>
+</div>
+<div>
+<hr className="rule" />
+{(v.eps || []).map((e: any, e_i: number) => (<EpisodeRow key={e_i} e={e} />))}
+<div style={{"display": "flex", "justifyContent": "flex-end", "marginTop": "28px"} as React.CSSProperties}><a className="btn" href="/podcasts">All shows and episodes</a></div>
+</div>
+</div></>) : null}
 </div>
 </section>
 

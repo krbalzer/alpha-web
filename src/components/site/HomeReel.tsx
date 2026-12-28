@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-export type ReelSrc = { av1?: string; h264: string; poster: string; label?: string; pos?: string }
+export type ReelSrc = { av1?: string; h264: string; poster: string; label?: string; pos?: string; cue?: string }
 
 /**
  * Home "Network reel": muted autoplay loop, desktop (16:9) or mobile (9:16) cut chosen by screen width.
@@ -37,7 +37,8 @@ export function HomeReel({ desktop, mobile }: { desktop?: ReelSrc | null; mobile
     const m = !muted
     v.muted = m
     setMuted(m)
-    if (!m) { window.dispatchEvent(new CustomEvent('alpha:pause')); v.play().catch(() => {}) }
+    // turning sound on starts the film from the top, so nobody joins mid-sentence
+    if (!m) { v.currentTime = 0; window.dispatchEvent(new CustomEvent('alpha:pause')); v.play().catch(() => {}) }
   }
 
   if (!desktop && !mobile) return null
@@ -49,7 +50,10 @@ export function HomeReel({ desktop, mobile }: { desktop?: ReelSrc | null; mobile
           <source src={src.h264} type="video/mp4" />
         </video>
       )}
-      <button className="btn btn-light reel_unmute" style={{ color: '#E8E4DA' }} onClick={sound} aria-pressed={!muted}>{muted ? 'Sound on' : 'Sound off'}</button>
+      <button className="reel_cue" onClick={sound} aria-pressed={!muted} aria-label={(muted ? 'Play with sound: ' : 'Sound off: ') + (src?.cue || 'Alpha 2025 in numbers')}>
+        <i aria-hidden="true">{muted ? <svg width="10" height="12" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor" /></svg> : <svg width="10" height="12" viewBox="0 0 10 12"><path d="M1 0h3v12H1zM6 0h3v12H6z" fill="currentColor" /></svg>}</i>
+        <span>{muted ? src?.cue || 'Alpha 2025 in numbers' : 'Sound off'}</span>
+      </button>
     </section>
   )
 }

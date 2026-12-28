@@ -3,6 +3,11 @@
 import { DCLogic } from '@/lib/dc'
 import { QUALIFIER } from '@/lib/qualifier'
 
+/** Your practice, on the 1200 x 720 map. */
+const YOU = { x: 622, y: 322 }
+/** Snapshots and moments on the map still hold "[Photo]" stand-ins, and the board leaves them out. Turn on once there are real pictures. */
+const MAP_PHOTOS = false
+
 export class MainEngine extends DCLogic {
   componentDidMount() {
     this.rm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,6 +18,19 @@ export class MainEngine extends DCLogic {
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.io) this.io.disconnect();
   }
+  /* "How far can your practice go on its own?": the map opens on one pin and the practices join it, nearest first, as the page scrolls.
+     fill 0 = the pin alone, 1 = the whole network (also the default, so phones and no-script get the full map) */
+  setFill(f) {
+    const S = this.sim0(), was = S.fill; f = Math.max(0, Math.min(1, f)); if (Math.abs(f - was) < .004 && f !== 1 && f !== 0) return; if (f === was) return;
+    S.fill = f; if (f < 1) { S.chips.forEach((c) => { c.on = false; c.rect = null; }); S.snaps.forEach((c) => { c.on = false; c.rect = null; }); S.moment.on = false; S.moment.rect = null; S.lines = []; S.rings = []; S.jobs = []; S.sso = {}; }
+    this.bump();
+  }
+  rank() {
+    if (this.RK) return this.RK;
+    const N = this.data().NODES, o = N.map((_, i) => i).sort((a, b) => Math.hypot(N[a].x - YOU.x, N[a].y - YOU.y) - Math.hypot(N[b].x - YOU.x, N[b].y - YOU.y)), r = []; o.forEach((i, k) => { r[i] = k; });
+    return (this.RK = { r, near: o.slice(0, 3) });
+  }
+  joined(i) { const f = this.S.fill; return f >= 1 || (f > 0 && this.rank().r[i] < f * this.data().NODES.length); }
   bump() { this.setState({ n: ((this.state || {}).n || 0) + 1 }); }
 
   /* ---------- static data ---------- */
@@ -82,7 +100,7 @@ export class MainEngine extends DCLogic {
   sim0() {
     if (this.S) return this.S;
     const S = { tk: 0, min: 9 * 60, c1: 0, ans: 0, rt: [], fired: {}, lines: [], rings: [], sso: {}, chips: [], snaps: [], moment: { on: false, until: 0 }, flash: {}, jobs: [], feed: [], lastSnap: [], inView: true,
-      pi: Math.max(0, (this.data().P || []).length - 1), pvFrom: -99, th: false, thPlay: false, tt: 0, thG: 0 };
+      pi: Math.max(0, (this.data().P || []).length - 1), pvFrom: -99, fill: 1, th: false, thPlay: false, tt: 0, thG: 0 };
     for (let i = 0; i < 3; i++) S.chips.push({ on: false, until: 0, d: null, rect: null });
     for (let i = 0; i < 2; i++) S.snaps.push({ on: false, until: 0, label: '', bg: '', rect: null });
     this.S = S;
@@ -135,7 +153,10 @@ export class MainEngine extends DCLogic {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     /* the standing web: always there, quiet */
     ctx.strokeStyle = 'rgba(201,162,107,.14)'; ctx.lineWidth = .7 * px; ctx.beginPath();
-    D.EDGES.forEach(([i, j]) => { ctx.moveTo(N[i].x, N[i].y); ctx.lineTo(N[j].x, N[j].y); }); ctx.stroke();
+    D.EDGES.forEach(([i, j]) => { if (!this.joined(i) || !this.joined(j)) return; ctx.moveTo(N[i].x, N[i].y); ctx.lineTo(N[j].x, N[j].y); }); ctx.stroke();
+    /* your practice, tied to the partners nearest it once they are in */
+    ctx.strokeStyle = 'rgba(201,162,107,.8)'; ctx.lineWidth = 1.3 * px; ctx.beginPath();
+    this.rank().near.forEach((i) => { if (this.joined(i)) { ctx.moveTo(YOU.x, YOU.y); ctx.lineTo(N[i].x, N[i].y); } }); ctx.stroke();
     /* [r, g, b, alpha, width, draw ms, life ms] */
     const K = { hum: [232, 228, 218, .3, .8, 1100, 4200], msg: [232, 228, 218, .85, 1.2, 1200, 5500], big: [232, 228, 218, 1, 1.5, 1400, 7000], web: [201, 162, 107, .95, 1.5, 340, 2600] };
     S.lines = S.lines.filter((l) => t < l.t0 + K[l.kind][6]);
@@ -248,6 +269,7 @@ export class MainEngine extends DCLogic {
     const n = Math.random() < r ? (Math.random() < r * .6 ? 2 : 1) : 0;
     for (let k = 0; k < n; k++) { const a = this.pick([]), b = this.pick([a]); this.arc(N[a], N[b], 'hum'); this.flash(a); this.flash(b); S.c1 += 1 + Math.floor(Math.random() * 4); }
     if (Math.random() < r * .16) { const roll = Math.random(), wk = d < 5 && h >= 9 && h < 18; if (roll < .4) this.spawnProps(); else if (roll < .78) this.spawnQuestion(); else if (wk) this.spawnTeam(); else this.spawnProps(); }
+    if (!MAP_PHOTOS) return;
     if (h >= 8 && h < 21 && Math.random() < (d < 5 ? .07 : .035)) this.snap();
     D.MOMENTS.forEach((m, i) => { if (!S.fired[i] && d === m.day && h >= m.hour) { S.fired[i] = 1; this.showMoment(m); } });
   }
@@ -262,7 +284,7 @@ export class MainEngine extends DCLogic {
     S.snaps.forEach((c) => { if (c.on && c.until <= S.tk) { c.on = false; c.rect = null; dirty = true; } });
     if (S.moment.on && S.moment.until <= S.tk) { S.moment.on = false; S.moment.rect = null; dirty = true; }
     const running = this.props.autoplay !== false && S.inView && !(typeof document !== 'undefined' && document.hidden) && !S.th;
-    if (running) { this.netTick(); dirty = true; }
+    if (running && S.fill >= 1) { this.netTick(); dirty = true; }
     if (S.th && S.thPlay) { S.tt = Math.min(90, S.tt + .2); if (S.tt >= 90) S.thPlay = false; dirty = true; }
     if (S.tk - S.pvFrom < 18) dirty = true;
     if (S.tk % 13 === 0) dirty = true;
@@ -293,7 +315,7 @@ export class MainEngine extends DCLogic {
 
     /* network view */
     const d = Math.floor(S.min / 1440) % 7;
-    const nodes = D.NODES.map((n, i) => ({ px: (n.x / 12).toFixed(2), py: (n.y / 7.2).toFixed(2), cls: (S.sso[i] || 0) > S.tk ? 'node sso' : ((S.flash[i] || 0) > S.tk ? 'node flash' : 'node') }));
+    const nodes = D.NODES.map((n, i) => ({ px: (n.x / 12).toFixed(2), py: (n.y / 7.2).toFixed(2), cls: (S.sso[i] || 0) > S.tk ? 'node sso' : ((S.flash[i] || 0) > S.tk ? 'node flash' : 'node') + (this.joined(i) ? '' : ' is-out') }));
     const chipView = (c, on) => Object.assign({ hasThread: false, thAvs: [] }, c.d || c, { cls: 'chip ' + ((c.d || c).kind || '') + (on ? ' is-on' : '') });
     const chips = S.chips.map((c) => Object.assign(chipView(c, c.on), { left: c.rect ? c.rect.l.toFixed(2) : 0, top: c.rect ? c.rect.t.toFixed(2) : 0, avs: (c.d && c.d.avs) || [], text: (c.d && c.d.text) || '' }));
     const snaps = S.snaps.map((c) => ({ cls: 'snap' + (c.on ? ' is-on' : ''), left: c.rect ? c.rect.l.toFixed(2) : 0, top: c.rect ? c.rect.t.toFixed(2) : 0, label: c.label, bg: c.bg || '#2a2824' }));
@@ -326,17 +348,17 @@ export class MainEngine extends DCLogic {
     /* carousels, episodes, qualifier */
     const depts = X.depts || [];
     const di = s.dept ?? 0, dMax = Math.max(0, depts.length - 3);
+    /* stills are the interview, as on the board: Lauren and Mary are the opening frames of their own clips */
     const stories = [
-      { name: 'Riley Hadock', role: 'Director of ops', brand: 'Williams Center', quote: '“I’ve never felt so welcomed into a team before.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-riley-hadock-v2.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-riley-hadock-v2-broll.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-riley-hadock-v2-broll.jpg' },
-      { name: 'Lauren Biscotti', role: 'RN injector', brand: 'Esthetics Center', quote: '“You don’t have to be an injector for 15 years to have a voice.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-lauren-biscotti-v2.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-lauren-biscotti-v2-hq.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-lauren-biscotti-v2-hq.jpg' },
-      { name: 'Mary Carter', role: 'PA injector', brand: 'Dontage', quote: '“I don’t think I’ve ever felt more supported, goal oriented and heard.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-mary-carter.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-mary-carter-hq.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-mary-carter-hq.jpg' },
-      { name: 'Allie Oxton', role: 'NP injector', brand: 'RN Esthetics', quote: '“They all feel like family. It’s the best thing that could have happened to us.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton-broll.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton-broll.jpg' },
-      { name: 'Katie Martin', role: 'PA injector', brand: 'HTB', quote: '“We got things didn’t know were possible.”' },
-      { name: 'Katie Wilson', role: 'RN injector', brand: 'CAMI', quote: '“Alpha, for me, changed my life.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-katie-wilson.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-katie-wilson-broll.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-katie-wilson-broll.jpg' },
-      { name: 'Becky McDonald', role: 'Co-founder', brand: 'Privé', quote: '“[Verbatim line from transcript]”' }
+      { name: 'Lauren Biscotti', role: 'RN injector', brand: 'Esthetics Center', quote: '“I think it gives you a sense of the sky is the limit and these people care to make sure I don’t have a ceiling.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-lauren-biscotti-v2.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-lauren-biscotti-v2-hq.mp4', poster: '/home/story-lauren-biscotti.webp' },
+      { name: 'Mary Carter', role: 'PA injector', brand: 'Dontage', quote: '“I don’t think I’ve ever felt more supported, goal oriented, and heard.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-mary-carter.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-mary-carter-hq.mp4', poster: '/home/story-mary-carter.webp' },
+      { name: 'Meghan Dasher', role: 'FNP', brand: 'Laser Center of Marin', quote: '“I had been part of something small and going to something bigger felt nerve racking. But it’s ultimately been bigger and better kind of in every sense.”' },
+      { name: 'Allie Oxton', role: 'NP injector', brand: 'RN Esthetics', quote: '“We were just blown away because we pictured, you know, guys in suits walking in and very corporate.”', video: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton.mp4', preview: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton-broll.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/stories/story-allie-oxton-hq.jpg' },
+      { name: 'Katie Martin', role: 'PA injector', brand: 'HTB', quote: '“Doors unlocked that you didn’t even know you could or wanted to unlock.”' },
+      { name: 'Dr. Edwin Williams', role: 'Founder', brand: 'Williams Center', quote: '“You are no longer limited by the four walls of your clinic.”', still: (X.said || {}).williams, href: '/founders/edwin-f-williams' },
     ].filter((x) => x.quote.indexOf('[') < 0).map((x) => Object.assign({}, x, { brand: x.brand.charAt(0) === '[' ? '' : x.brand }))
       /* partner marks, same files as the brand dock (brand.css .b-NNN); a name without a mark falls back to type */
-      .map((x) => { const m = ({ 'RN Esthetics': ['ca83c659da266b70ecee710da39049b6', 1.4291], 'Esthetics Center': ['acd758d2c7d28315fa698dbe9ec586a4', 1.0], 'HTB': ['bf0cb09e099ffd08e157c7a2527b15d4', 4.1729], 'Williams Center': ['11fbe015cfb3fcfcd247c3ad2077da5b', 1.4658], 'Dontage': ['977a1e28842c7d0f1ceaf158d7508117', 1.0], 'CAMI': ['36bfaaba5b556cdc3a1bacb6332ec4e9', 3.3176], 'Privé': ['3338152bcddce0a2936289bcc6c757f6', 2.7449], 'InBloom': ['9ef4978446edc80bf1b6f29a0c698282', 0.9313] })[x.brand]; return Object.assign({}, x, m ? { mark: { '--m': `url(/boards/${m[0]}.svg)`, '--ar': String(m[1]) } } : {}); });
+      .map((x) => { const m = ({ 'Laser Center of Marin': ['/marks/brands/laser-center-marin', 0.6843], 'RN Esthetics': ['ca83c659da266b70ecee710da39049b6', 1.4291], 'Esthetics Center': ['acd758d2c7d28315fa698dbe9ec586a4', 1.0], 'HTB': ['bf0cb09e099ffd08e157c7a2527b15d4', 4.1729], 'Williams Center': ['11fbe015cfb3fcfcd247c3ad2077da5b', 1.4658], 'Dontage': ['977a1e28842c7d0f1ceaf158d7508117', 1.0], 'CAMI': ['36bfaaba5b556cdc3a1bacb6332ec4e9', 3.3176], 'Privé': ['3338152bcddce0a2936289bcc6c757f6', 2.7449], 'InBloom': ['9ef4978446edc80bf1b6f29a0c698282', 0.9313] })[x.brand]; return Object.assign({}, x, m ? { mark: { '--m': `url(${m[0][0] === '/' ? m[0] : '/boards/' + m[0]}.svg)`, '--ar': String(m[1]) } } : {}); });
     const narrow = typeof window !== 'undefined' && window.innerWidth <= 820
     const sMax = Math.max(0, stories.length - (narrow ? 1 : 4)), si = Math.min(s.story ?? 0, sMax), podV = narrow ? 1 : 3, pMax = Math.max(0, (X.shows || []).length - podV), pdi = Math.min(s.pod ?? 0, pMax);
     const EP = X.eps || [];
@@ -356,7 +378,8 @@ export class MainEngine extends DCLogic {
       cutNum: String(cut + 1).padStart(2, '0'), cutBrand: P[cut].name, cutCity: P[cut].city,
       ticks: P.map((_, i) => ({ cls: i === cut ? 'tick is-on' : (i < cut ? 'tick is-past' : 'tick') })),
       setStage: (el) => { if (el && !this.io && typeof IntersectionObserver !== 'undefined') { this.io = new IntersectionObserver((es) => { this.S.inView = es[0].isIntersecting; }, { threshold: .1 }); this.io.observe(el); } },
-      nodes, chips,
+      nodes, chips, setFill: (f) => this.setFill(f), you: { left: (YOU.x / 12).toFixed(2) + '%', top: (YOU.y / 7.2).toFixed(2) + '%' },
+      train: X.train || {}, lead: X.lead || [], cab: X.cab || [], said: X.said || {}, pics: X.pics || {},
       setCanvas: (el) => { if (el && el !== this.cv) { this.cv = el; this.ctx = el.getContext('2d'); if (!this.raf && typeof requestAnimationFrame !== 'undefined') this.loop(); } }, snaps, moment, feed, clock, days,
       c1: S.c1.toLocaleString(), c2: String(S.ans), c3: med,
       frameMove: (ev) => { const r = ev.currentTarget.getBoundingClientRect(); ev.currentTarget.style.setProperty('--cx', (ev.clientX - r.left) + 'px'); ev.currentTarget.style.setProperty('--cy', (ev.clientY - r.top) + 'px'); },

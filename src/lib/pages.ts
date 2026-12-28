@@ -5,6 +5,7 @@ import { cache } from 'react'
 import { db, html, getCtaImages } from './data'
 import { QUALIFIER } from './qualifier'
 import { abs, describe, isoDuration } from './site'
+import { getTraining } from './training'
 
 /** Server-side shapes for the ported board templates. Each mirrors the board's data() so the board logic runs unchanged. */
 
@@ -460,8 +461,10 @@ export const getShows = cache(async () => {
 const HOME_REEL = {
   // Desktop, for now (Dec 20 2026): John and Sebastian's CMO welcome. The 2025 film's desktop cut, to restore:
   // { av1: '…/home/alpha-2025-d-av1.mp4', h264: '…/home/alpha-2025-d-h264.mp4', poster: '…/home/alpha-2025-d-poster.jpg' } on the same Blob host
-  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' }, // crops from the bottom, never their heads
-  m: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-poster.jpg' },
+  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%', cue: 'Meet our Chief Medical Officer' }, // crops from the bottom, never their heads
+  // Phones, Dec 28 2026: the same film, held on the two of them, as on the board. The 2025 film's phone cut, to restore:
+  // m: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-poster.jpg' },
+  m: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '47% 0%', cue: 'Meet our Chief Medical Officer' },
 }
 
 /** "Thinking about partnership? Start here": hand-picked, in this order (episode slugs). A missing or unpublished one is skipped. */
@@ -473,7 +476,7 @@ const HOME_EPISODES = [
 ]
 
 export const getHome = cache(async () => {
-  const [{ brands, locations, founders }, net, depAll, shows] = await Promise.all([getNetworkAll(), getNetwork(), getTeamAll(), getShows()])
+  const [{ brands, locations, founders }, net, depAll, shows, training] = await Promise.all([getNetworkAll(), getNetwork(), getTeamAll(), getShows(), getTraining().catch(() => null)])
   const P = brands.map((b) => {
     const n = pad3(b.ptr), ls = firstLoc(b, locations)
     const flag = ls.slice().sort((a, z) => a.id - z.id)[0]
@@ -488,11 +491,23 @@ export const getHome = cache(async () => {
       cover: posterUrl(b.film?.poster) || '', story: (b.short || b.name).replace(/^the\s+/i, ''),
     }
   })
-  const depts = depAll.depts.filter((d) => d.slug !== 'leadership').map((d) => {
-    const m = inDept(depAll.people, d.slug)
-    return { name: d.name, line: d.line || '', href: `/team/${d.slug}`, avs: m.map((x) => ({ img: x.img, iOnly: x.img ? '' : x.init, href: x.href, name: x.name })) }
-  })
+  // "The team behind our partners": the C-suite, in this order. Photos and titles come from the CMS (by name: Karin's slug is karen-durham)
+  const lead = [/^John Wheeler/, /^Jeff Peel/, /^Henry Neely/, /^Karin .*Durham/, /^Andrew Goldfein/].map((n) => depAll.people.find((x) => n.test(x.name))).filter((x) => !!x)
+    .map((x) => ({ name: x.name, title: x.title, href: x.href, init: x.init, img: url(x.raw.headshot as Media, 'wide') || x.img }))
+  // founders quoted or shown on the page, by slug
+  const face = (slug: string, size: 'card' | 'wide' = 'card') => { const f = founders.find((x) => x.slug === slug); return (f && (url(f.headshot as Media, size) || url(f.portrait as Media, size))) || '' }
+  const cab = [
+    { name: 'Dr. Edwin Williams', role: 'Board chair', line: 'Facial plastic surgeon. Has run a surgical fellowship for more than 25 years.', slug: 'edwin-f-williams' },
+    { name: 'Dr. Amanda Holden', role: 'Board member', line: 'Co-founded the HTB Aesthetics Academy to train injectors.', slug: 'amanda-holden-md' },
+    { name: 'Sarah Safa, PA-C', role: 'Board member', line: 'Has trained more than 10,000 aesthetic providers.', slug: 'sarah-safa' },
+  ].map((x) => ({ ...x, href: `/founders/${x.slug}`, img: face(x.slug, 'wide') }))
+  const slugOf = (name: RegExp) => founders.find((x) => name.test(x.name))?.slug || ''
+  // the page's two set pieces, from the live library: Sebastian's profile hero, and the Middletown Lab photo from the training log
+  const cmo = depAll.people.find((x) => x.slug === 'sebastian-cotofana' || x.name === 'Sebastian Cotofana')
+  const said = { paty: face(slugOf(/^Michelle Pat/)), stubbs: face(slugOf(/Stubbs/)), williams: face('edwin-f-williams', 'wide') }
   const p = await db()
+  const lab = (await p.find({ collection: 'media', where: { filename: { contains: 'lab-middletown-refined-demo' } }, limit: 1, depth: 0 })).docs[0]
+  const pics = { cmo: (cmo && (url(cmo.raw.portrait as Media, 'wide') || cmo.img)) || '', lab: url(lab as Media, 'wide') || '' }
   const [er, SPK, SHW] = await Promise.all([p.find({ collection: 'episodes', where: { and: [LIVE, { slug: { in: HOME_EPISODES } }] }, limit: HOME_EPISODES.length, depth: 1 }), getSpeakers(), getShows()])
   const picked = HOME_EPISODES.map((sl) => (er.docs as Episode[]).find((e) => e.slug === sl)).filter(Boolean) as Episode[]
   const eps = picked.map((e) => {
@@ -504,7 +519,9 @@ export const getHome = cache(async () => {
   return {
     reel: HOME_REEL,
     net: { brands: String(net.brands), locations: String(net.locations), states: String(net.states) },
-    P, depts, eps, shows: shows.map((s) => showCard(s, 0)),
+    P, lead, cab, said, pics, eps, shows: shows.map((s) => showCard(s, 0)),
+    // live from the training log, same figures as /training
+    train: training ? { labs: String(training.labsN), aim: String(training.aimN), loop: training.members.injector ? String(training.members.injector) : '' } : null,
     // podcast stats beside Shows (Jeff's review note #1): live episodes and hours of conversation, from the episode durations
     pods: await getEpisodes().then((all) => ({ eps: all.length.toLocaleString('en-US'), hours: Math.round(all.reduce((t, e) => t + (e.duration || 0), 0) / 3600).toLocaleString('en-US') })).catch(() => null),
   }

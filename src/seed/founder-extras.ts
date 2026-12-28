@@ -59,10 +59,11 @@ export async function applyFounderExtras(p: Payload) {
   await nameFixes(p)
   await michelleRecord(p)
   await recordLinks(p)
+  await alexaBio(p)
 }
 
-/** On the record links (Dec 12): each fills a row's empty url, matched by the start of its title. Verified pages only. */
-const RECORD_LINKS: Record<string, [string, string][]> = {
+/** On the record links (Dec 12): each fills a row's empty url, matched by the start of its title, and its org when given. Verified pages only. */
+const RECORD_LINKS: Record<string, [title: string, url: string, org?: string][]> = {
   'amanda-holden-md': [
     ['Hold Time Back', 'https://www.amazon.com/dp/B0HP8HFFVX'],
     ['“Synchronized RF and HIFES', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12344545/'],
@@ -70,16 +71,57 @@ const RECORD_LINKS: Record<string, [string, string][]> = {
     ['Distinguished Women in Medical Aesthetics', 'https://www.americanmedspa.org/news/introducing-the-distinguished-women-in-medical-aesthetics-part-3/'],
     ['“Looking Beyond the Chair', 'https://modernaesthetics.com/articles/2024-may-june/looking-beyond-the-chair-e-commerce-helps-med-spas-grow'],
   ],
+  // Dec 28: org set where several rows share a title
+  'alexa-nicholls-costa': [
+    ['Course Director', 'https://www.inquirer.com/health/botox-filler-training-nursing-university-of-pennsylvania-practice-aesthetics-20261202.html', 'University of Pennsylvania School of Nursing'],
+    ['Course Director', 'https://americanmedspa.org/news/university-continuing-ed-intro-to-clinical-injectables-unc-chapel-hill-lexrx', 'UNC Chapel Hill School of Nursing'],
+    ['Course Director', 'https://americanmedspa.org/news/university-continuing-ed-intro-to-clinical-injectables-unc-chapel-hill-lexrx', 'Columbia University School of Nursing'],
+    ['Course Director', 'https://bc.edu/bc-web/schools/cson/sites/continuing-education/offerings/All-Clinical-Aesthetics-Offerings.html', 'Boston College Connell School of Nursing'],
+    ['Segment correspondent', 'https://abcnews.com/video/122343540'],
+    ['Distinguished Women in Medical Aesthetics', 'https://www.americanmedspa.org/news/introducing-the-distinguished-women-in-medical-aesthetics-part-4/'],
+    ['Professional recognition', 'https://www.americanmedspa.org/news/boston-college-pioneers-university-level-aesthetic-injector-training/'],
+    ['Best Places to Work', 'https://www.bizjournals.com/boston/c/best-places-to-work.html'],
+    ['Inaugural keynote, Women Who Inspire', 'https://www.regiscollege.edu/about-regis/news/regis-womens-network-launches-new-speaker-series-featuring-inspirational-leaders'],
+    ['Boston College aesthetic injectables', 'https://www.cbsnews.com/boston/news/boston-college-partners-with-injectables-training-program-lexrx/'],
+    ['Best of Boston', 'https://www.bostonmagazine.com/best-of-boston-archive/2020/lexrx-2/'],
+    ['Entrepreneurship and founder profiles', 'https://www.bu.edu/innovate/alexa-nicholls-costa-np-sar-10-revamping-the-dermatology-industry/'],
+    ['Entrepreneurial alumni feature', 'https://alumni.regiscollege.edu/file/Regis-Today-Spring-2017_FINAL.pdf'],
+    ['“The Effect of Pressure and Shear', 'https://pubmed.ncbi.nlm.nih.gov/23385989/'],
+  ],
 }
 
 async function recordLinks(p: Payload) {
   for (const [slug, links] of Object.entries(RECORD_LINKS)) {
-    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; record?: { title?: string; url?: string | null }[] | null } | undefined
+    const f = (await p.find({ collection: 'founders', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; record?: { title?: string; org?: string | null; url?: string | null }[] | null } | undefined
     if (!f?.record?.length) continue
     let n = 0
-    const record = f.record.map((r) => { const hit = !r.url && links.find(([t]) => (r.title || '').startsWith(t)); if (hit) n++; return hit ? { ...r, url: hit[1] } : r })
+    const record = f.record.map((r) => { const hit = !r.url && links.find(([t, , org]) => (r.title || '').startsWith(t) && (!org || r.org === org)); if (hit) n++; return hit ? { ...r, url: hit[1] } : r })
     if (n) { await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { record } as never }); p.logger.info(`founders: ${slug} ${n} record links`) }
   }
+}
+
+/**
+ * Alexa Nicholls Costa (Dec 28): a fuller bio from her CV, her founder interview (lexrx1 01:04 to 09:59, 17:38, 18:03, 18:32)
+ * and the pages her record links to. Only while the bio is still those two paragraphs from the PTR 15 copy pass.
+ */
+const ALEXA_WAS = [
+  "A Bostonian born, raised and educated, Alexa grew up on the North Shore",
+  'She launched in 2015, straight out of school, treating friends and family house to house',
+]
+const ALEXA_BIO = [
+  "A Bostonian born, raised and educated, Alexa grew up on the North Shore and studied pre-med health science at Boston University. She went straight into plastic surgery research at Massachusetts General Hospital, working under Dr. William Gerald Austen, Jr., and co-authored a study on fat grafting in Plastic and Reconstructive Surgery. The job led her to nursing school at Regis College, where she found she liked her patients awake, and she told her mentor she'd do Botox the rest of her life. Her mentor said there was no way.",
+  "She launched in 2015, straight out of school, treating friends and family house to house, then rented a room by the hour on Newbury Street for the address. The practice started as the Lex NPs until a Boston University alumni mentor told her the name kept getting misread, and LexRx, with its prescriptive authority, took its place just as she opened on Charles Street. South Boston, Nantucket and Charlestown followed.",
+  "She built it while working in emergency medicine. The year she launched, she began a postgraduate emergency fellowship at Brown University, and she stayed on as a nurse practitioner in the Mass General emergency department until 2021.",
+  "Her own injector training is why she teaches. “There was just not a lot of focus on safety evidence,” she says, and “no one was actually bringing it to higher education or university.” She started Inject With Lex in 2018, took it to Boston College in 2023 as the first university-based training partnership in clinical aesthetics, and has since added Columbia, UNC Chapel Hill and the University of Pennsylvania, as course director at each. That work is now the foundation of Practice Aesthetics.",
+  "She also trains injectors nationally for Galderma and Evolus, and has served on the Regis alumni board since 2015. AmSpa named her one of its Distinguished Women in Medical Aesthetics in 2024, and LexRx has placed first in the Boston Business Journal's Best Places to Work four years running. She still calls herself “a professional student first and foremost.”",
+]
+async function alexaBio(p: Payload) {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return // a preview never writes it
+  const f = (await p.find({ collection: 'founders', where: { slug: { equals: 'alexa-nicholls-costa' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as { id: number; bio?: { root?: { children?: { children?: { text?: string }[] }[] } } } | undefined
+  const ps = (f?.bio?.root?.children || []).map((c) => (c.children || []).map((x) => x.text || '').join('')).filter(Boolean)
+  if (!f || ps.length !== ALEXA_WAS.length || !ALEXA_WAS.every((w, i) => ps[i].startsWith(w))) return
+  await p.update({ collection: 'founders', id: f.id, overrideAccess: true, data: { bio: rich(ALEXA_BIO) } as never })
+  p.logger.info('founders: Alexa Nicholls Costa bio updated')
 }
 
 /**
