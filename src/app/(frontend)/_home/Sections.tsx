@@ -74,7 +74,7 @@ export function Lead({ v }: { v: Any }) {
         <h2 className="display h2">The team behind<br />our partners</h2>
         <div className="sb_lead" ref={rail} onScroll={at}>{(v.lead || []).map((p: Any) => (<a key={p.href} href={p.href}><Img cls="sb_lead_ph" src={p.img} alt={p.name} init={p.init} /><h3 className="sb_nm">{p.name}</h3><span className="sb_ro">{p.title}</span></a>))}</div>
         <div className="arrows sb_lead_go"><button className="arrow" aria-label="Previous" onClick={() => step(-1)} disabled={end.l}><Arrow dir="l" /></button><button className="arrow" aria-label="Next" onClick={() => step(1)} disabled={end.r}><Arrow dir="r" /></button></div>
-        <div className="sb_under"><p>John co-founded Esthetics Center, our first partner, so our CEO has run a practice. We’re backed by Thurston Group, which has built healthcare groups in orthodontics, endodontics and orthopaedics.</p><a className="ulink" href="/team">Meet the whole team</a></div>
+        <div className="sb_under"><p>John co-founded Esthetics Center, our first partner, so our CEO has run a practice. We’re backed by Thurston Group, which has built healthcare groups in orthodontics, endodontics and orthopaedics.</p><a className="btn" href="/team">Meet the whole team <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8M5.5 1.5L9 5L5.5 8.5" stroke="currentColor" fill="none" strokeWidth="1.3"></path></svg></a></div>
       </div>
     </section>
   )

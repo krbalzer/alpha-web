@@ -372,6 +372,7 @@ export const getFounder = cache(async (slug: string) => {
     f: { name: fd.name, first: first.replace(/^Dr\.$/, rest[0] || first), ...surname(first === 'Dr.' ? rest.slice(1) : rest), cred: fd.credentials || '',
       role: tk ? [`Founder of ${tk.formerName}`, (locs[0] as unknown as { lead?: { title?: string } } | undefined)?.lead?.title].filter(Boolean).join('. ') : fd.kind === 'business' && brandFounders(b).length > 1 ? 'Co-founder' : 'Founder',
       portrait: heroOf(fd), studio: STUDIO_HEROES.has(fd.slug || ''), markets: cities.length > 2 ? `${cities.length} locations` : cities.join(' & '),
+      board: CAB_ROLE[fd.slug || ''] ? (CAB_ROLE[fd.slug || ''] === 'Board chair' ? 'Chair, Clinical Advisory Board' : 'Clinical Advisory Board') : '',
       headline: fd.headline || '', bioHtml: html(fd.bio) },
     path, rules: (fd.traits || []).filter((t) => t.label).map((t) => ({ t: t.label || '', d: t.line || '' })),
     // In action: the founder at work, one height, width from each photo (the brand page's Experience strip)
@@ -459,12 +460,10 @@ export const getShows = cache(async () => {
 
 /** Home reel: Alpha 2025 film, desktop 16:9 (from the 4K master) and mobile 9:16 cut. AV1 first, H.264 fallback. Files in Blob under home/. */
 const HOME_REEL = {
-  // Desktop, for now (Dec 20 2026): John and Sebastian's CMO welcome. The 2025 film's desktop cut, to restore:
-  // { av1: '…/home/alpha-2025-d-av1.mp4', h264: '…/home/alpha-2025-d-h264.mp4', poster: '…/home/alpha-2025-d-poster.jpg' } on the same Blob host
-  d: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%', cue: 'Meet our Chief Medical Officer' }, // crops from the bottom, never their heads
-  // Phones, Dec 28 2026: the same film, held on the two of them, as on the board. The 2025 film's phone cut, to restore:
-  // m: { av1: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-av1.mp4', h264: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-h264.mp4', poster: 'https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-m-poster.jpg' },
-  m: { av1: '/home/cotofana-welcome-d-av1.mp4', h264: '/home/cotofana-welcome-d-h264.mp4', poster: '/home/cotofana-welcome-d-poster.jpg', label: 'John Wheeler welcomes Dr. Sebastian Cotofana, Chief Medical Officer', pos: '47% 0%', cue: 'Meet our Chief Medical Officer' },
+  // Dec 28 2026: the Cotofana launch film. Desktop is the 16:9 cut, phones get the captioned 9:16 cut. Both crop from the bottom, never their heads.
+  // The 2025 film, to restore: https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-(d|m)-av1.mp4, -h264.mp4, -poster.jpg
+  d: { av1: '/home/cotofana-launch-d-av1.mp4', h264: '/home/cotofana-launch-d-h264.mp4', poster: '/home/cotofana-launch-d-poster.jpg', label: 'John Wheeler introduces Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' },
+  m: { av1: '/home/cotofana-launch-m-av1.mp4', h264: '/home/cotofana-launch-m-h264.mp4', poster: '/home/cotofana-launch-m-poster.jpg', label: 'John Wheeler introduces Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' },
 }
 
 /** "Thinking about partnership? Start here": hand-picked, in this order (episode slugs). A missing or unpublished one is skipped. */
@@ -474,6 +473,9 @@ const HOME_EPISODES = [
   'everything-you-need-to-know-about-private-equity-winning-big-and-why-m-a9294a', // WCE 58, Ed Williams on private equity
   '044-brian-colao-choosing-the-right-partner-entering-the-next-era-of-ae-717f18', // GF 044, Brian Colao: choosing the right partner
 ]
+
+/** Clinical Advisory Board seats, by founder slug: the homepage list and the subline in each founder's hero read from here. */
+const CAB_ROLE: Record<string, string> = { 'edwin-f-williams': 'Board chair', 'amanda-holden-md': 'Board member', 'sarah-safa': 'Board member' }
 
 export const getHome = cache(async () => {
   const [{ brands, locations, founders }, net, depAll, shows, training] = await Promise.all([getNetworkAll(), getNetwork(), getTeamAll(), getShows(), getTraining().catch(() => null)])
@@ -497,10 +499,10 @@ export const getHome = cache(async () => {
   // founders quoted or shown on the page, by slug
   const face = (slug: string, size: 'card' | 'wide' = 'card') => { const f = founders.find((x) => x.slug === slug); return (f && (url(f.headshot as Media, size) || url(f.portrait as Media, size))) || '' }
   const cab = [
-    { name: 'Dr. Edwin Williams', role: 'Board chair', line: 'Facial plastic surgeon. Has run a surgical fellowship for more than 25 years.', slug: 'edwin-f-williams' },
-    { name: 'Dr. Amanda Holden', role: 'Board member', line: 'Co-founded the HTB Aesthetics Academy to train injectors.', slug: 'amanda-holden-md' },
-    { name: 'Sarah Safa, PA-C', role: 'Board member', line: 'Has trained more than 10,000 aesthetic providers.', slug: 'sarah-safa' },
-  ].map((x) => ({ ...x, href: `/founders/${x.slug}`, img: face(x.slug, 'wide') }))
+    { name: 'Dr. Edwin Williams', line: 'Facial plastic surgeon. Has run a surgical fellowship for more than 25 years.', slug: 'edwin-f-williams' },
+    { name: 'Dr. Amanda Holden', line: 'Co-founded the HTB Aesthetics Academy to train injectors.', slug: 'amanda-holden-md' },
+    { name: 'Sarah Safa, PA-C', line: 'Has trained more than 10,000 aesthetic providers.', slug: 'sarah-safa' },
+  ].map((x) => ({ ...x, role: CAB_ROLE[x.slug], href: `/founders/${x.slug}`, img: face(x.slug, 'wide') }))
   const slugOf = (name: RegExp) => founders.find((x) => name.test(x.name))?.slug || ''
   // the page's two set pieces, from the live library: Sebastian's profile hero, and the Middletown Lab photo from the training log
   const cmo = depAll.people.find((x) => x.slug === 'sebastian-cotofana' || x.name === 'Sebastian Cotofana')

@@ -153,6 +153,8 @@ const LOGOS: Record<string, string> = {
 
 /** Rows whose org is empty, or a place, so only the title says whose mark it is. */
 const LOGOS_BY_TITLE: [RegExp, string][] = [
+  [/^Castle Connolly Top Doctor/i, '/record/castle-connolly.svg'],
+  [/^Board certified, facial plastic/i, '/record/abfprs.png'], // the American Board of Facial Plastic and Reconstructive Surgery
   [/^Best of Boston$/i, '/record/best-of-boston.png'],
   [/^Best of the City$/i, '/record/boston-common.png'], // Boston Common magazine's award
   [/^The White Coat Entrepreneur/i, '/record/white-coat-entrepreneur.svg'],

@@ -210,11 +210,10 @@ export default function MainView(props: any) {
 <div className="track" style={{"gap": "10px", "transform": `translateX(${v.storyShift})`} as React.CSSProperties}>
 {(v.stories || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}>
 <article className="story">
-{s.video ? (<StoryVideo src={s.video} preview={s.preview} poster={s.poster} quote={s.quote} />) : s.still ? (<a className="story_media has-still" href={s.href} aria-label={s.name}><img src={s.still} alt="" loading="lazy" /><p className="story_quote">{s.quote}</p></a>) : (<div className="story_media is-type">
-{s.mark ? (<span className="story_mark" aria-hidden="true" style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.brand}</span>)}
-<p>{s.quote}</p>
+{s.video ? (<StoryVideo src={s.video} preview={s.preview} poster={s.poster} quote={s.quote} />) : (<div className="story_media">
+<p className="story_quote">{s.quote}</p>
 </div>)}
-<div className="story_meta"><div><div className="story_name">{s.name}</div><div className="story_role">{s.role}</div></div>{s.mark ? (<span className="story_mark" role="img" aria-label={s.brand} style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.video || s.still ? s.brand : null}</span>)}</div>
+<div className="story_meta"><div><div className="story_name">{s.name}</div><div className="story_role">{s.role}</div></div>{s.mark ? (<span className="story_mark" role="img" aria-label={s.brand} style={s.mark as React.CSSProperties}></span>) : (<span className="story_brand">{s.brand}</span>)}</div>
 </article>
 </React.Fragment>))}
 </div>

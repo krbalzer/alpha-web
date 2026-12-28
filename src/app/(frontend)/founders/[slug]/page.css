@@ -485,3 +485,7 @@ html[data-fdir] .pg-founder .fhero_main>*:nth-child(5){animation-delay:.18s}
 html[data-fdir] .pg-founder .fhero_main>*:nth-child(n+6),html[data-fdir] .pg-founder .fhero_ctas{animation-delay:.22s}
 @keyframes fhIn{from{opacity:0;transform:translateX(var(--fdx))}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}html[data-fdir] .pg-founder .fhero_img,html[data-fdir] .pg-founder .fhero_main>*,html[data-fdir] .pg-founder .fhero_ctas{animation:none!important}}
+/* the Clinical Advisory Board seat, in the founder's subline with a small Alpha seal (Dec 28) */
+.pg-founder .fboard{display:flex;align-items:center;gap:8px;margin:7px 0;font-weight:700}
+.pg-founder .fboard i{flex:none;width:22px;height:22px;border-radius:50%;background:#0E0E0D;color:#E8E4DA;display:grid;place-items:center;box-shadow:0 0 0 2px #D8D3C6,0 0 0 3px #0E0E0D}
+.pg-founder .fboard .amark{height:8px}

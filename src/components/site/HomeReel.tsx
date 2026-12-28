@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-export type ReelSrc = { av1?: string; h264: string; poster: string; label?: string; pos?: string; cue?: string }
+export type ReelSrc = { av1?: string; h264: string; poster: string; label?: string; pos?: string }
 
 /**
  * Home "Network reel": muted autoplay loop, desktop (16:9) or mobile (9:16) cut chosen by screen width.
@@ -37,7 +37,7 @@ export function HomeReel({ desktop, mobile }: { desktop?: ReelSrc | null; mobile
     const m = !muted
     v.muted = m
     setMuted(m)
-    // turning sound on starts the film from the top, so nobody joins mid-sentence
+    // sound on starts the film over from the top; sound off keeps it playing where it is, muted
     if (!m) { v.currentTime = 0; window.dispatchEvent(new CustomEvent('alpha:pause')); v.play().catch(() => {}) }
   }
 
@@ -50,9 +50,11 @@ export function HomeReel({ desktop, mobile }: { desktop?: ReelSrc | null; mobile
           <source src={src.h264} type="video/mp4" />
         </video>
       )}
-      <button className="reel_cue" onClick={sound} aria-pressed={!muted} aria-label={(muted ? 'Play with sound: ' : 'Sound off: ') + (src?.cue || 'Alpha 2025 in numbers')}>
-        <i aria-hidden="true">{muted ? <svg width="10" height="12" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor" /></svg> : <svg width="10" height="12" viewBox="0 0 10 12"><path d="M1 0h3v12H1zM6 0h3v12H6z" fill="currentColor" /></svg>}</i>
-        <span>{muted ? src?.cue || 'Alpha 2025 in numbers' : 'Sound off'}</span>
+      <button className="reel_cue" onClick={sound}>
+        <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 4.8h2.8L7.6 1.6v10.8L3.8 9.2H1z" fill="currentColor" />{muted
+          ? <path d="M10.6 4.8l4.4 4.4M15 4.8l-4.4 4.4" stroke="currentColor" fill="none" strokeWidth="1.3" />
+          : <path d="M10.2 4.7a3.3 3.3 0 010 4.6M12.4 2.7a6.1 6.1 0 010 8.6" stroke="currentColor" fill="none" strokeWidth="1.3" />}</svg>
+        <span>{muted ? 'Sound on' : 'Sound off'}</span>
       </button>
     </section>
   )
