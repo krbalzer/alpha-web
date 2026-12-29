@@ -227,7 +227,7 @@ export default function MainView(props: any) {
 <div className="wrap qual_grid">
 <div>
 <h2 className="display h2">Is your practice<br />qualified?</h2>
-<p className="lede">We’re careful about who joins, because you’d be working alongside them. Answer a few questions about your practice. If it’s a fit, we’ll set up a call with people who’ve made this decision themselves.</p>
+<p className="lede">Find out in six questions. We’re careful about who joins, because you’d be working alongside them. If it’s a fit, we’ll set up a call with people who’ve made this decision themselves.</p>
 <div className="sb_wait"><p className="lede">You can keep doing this alone, but the next lease is still in your name and the back office still takes your time.</p><a className="btn btn-fill" href="/talk">Let’s talk</a></div>
 
 </div>
