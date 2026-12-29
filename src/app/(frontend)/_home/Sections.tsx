@@ -37,7 +37,7 @@ export function Guide({ v }: { v: Any }) {
             <p className="lede">Dr. Sebastian Cotofana leads as Chief Medical Officer, with a Clinical Advisory Board of three founders who teach. At Alpha Labs, our practices train each other in person. When your team has a clinical question, these are the people they ask.</p>
             {nums.length ? <div className="stats sb_nums">{nums.map((n) => (<div className="stat" key={n[1]}><div className="stat_num">{n[0]}</div><div className="stat_label">{n[1]}<br />{n[2]}</div></div>))}</div> : null}
             <div className="sb_ctas"><a className="btn sb_ink" href="/training">See how we train</a><a className="ulink" href={cmo}>Meet Dr. Cotofana</a></div>
-            <div className="sb_cmo"><h3 className="sb_nm">Dr. Sebastian Cotofana</h3><span className="sb_ro">Chief Medical Officer</span><p>Anatomist, with more than 300 publications and book chapters.</p></div>
+            <div className="sb_cmo"><h3 className="sb_nm">Sebastian Cotofana, MD, PhD, PhD</h3><span className="sb_ro">Chief Medical Officer</span><p>Anatomist, with more than 300 publications and book chapters.</p></div>
           </div>
         </div>
         <div className="sb_bench">

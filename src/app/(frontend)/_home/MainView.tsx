@@ -280,7 +280,7 @@ export default function MainView(props: any) {
 <h2 className="display h2">The Alpha<br />podcast network</h2>
 <p className="lede">Seven shows hosted by founders, providers and our team, from the front desk to the balance sheet. New episodes each week.</p>
 </div>
-<div style={{"display": "flex", "flexDirection": "column", "alignItems": "flex-end", "gap": "28px"} as React.CSSProperties}>
+<div className="pods_side">
 <div className="stats">
 <div className="stat"><div className="stat_num">{v.nShows}</div><div className="stat_label">Shows</div></div>
 {v.podEps ? (<><div className="stat"><div className="stat_num">{v.podEps}</div><div className="stat_label">Episodes</div></div><div className="stat"><div className="stat_num">{v.podHours}</div><div className="stat_label">Hours</div></div></>) : null}

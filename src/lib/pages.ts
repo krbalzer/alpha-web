@@ -551,7 +551,7 @@ export const getHome = cache(async () => {
     // live from the training log, same figures as /training
     train: training ? { labs: String(training.labsN), aim: String(training.aimN), loop: training.members.injector ? String(training.members.injector) : '' } : null,
     // podcast stats beside Shows (Jeff's review note #1): live episodes and hours of conversation, from the episode durations
-    pods: await getEpisodes().then((all) => ({ eps: all.length.toLocaleString('en-US'), hours: Math.round(all.reduce((t, e) => t + (e.duration || 0), 0) / 3600).toLocaleString('en-US') })).catch(() => null),
+    pods: await getEpisodes().then((all) => ({ shows: new Set(all.map((e) => (e.show as Show).slug)).size /* only shows with episodes out */, eps: all.length.toLocaleString('en-US'), hours: Math.round(all.reduce((t, e) => t + (e.duration || 0), 0) / 3600).toLocaleString('en-US') })).catch(() => null),
   }
 })
 

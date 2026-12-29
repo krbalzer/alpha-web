@@ -34,6 +34,7 @@ export default function ProfileView(props: any) {
 <div className={v.txtCls} style={{"--dx": `${v.dx}px`} as React.CSSProperties}>
 <a className="pill ink" href={v.deptHref} style={{"textDecoration": "none"} as React.CSSProperties}>{v.deptName}</a>
 <h1 className="ph_name" style={{"--nw": `${v.p.nw}`} as React.CSSProperties}>{v.p.first} {v.p.last}</h1>
+{x?.seo.suffix ? <p className="ph_cred">{x.seo.suffix}</p> : null}
 <p className="ph_title mono">{v.p.title}</p>
 {v.p.line ? (<><p className="ph_line mono">{v.p.line}</p></>) : null}
 <div className="ph_stats">{(v.p.stats || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><div className="ph_stat"><b>{s.n}</b><span className="mono">{s.l}</span></div></React.Fragment>))}</div>

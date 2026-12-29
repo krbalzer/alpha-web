@@ -7,7 +7,7 @@
  */
 export type ProfileExtra = {
   intro: string[]
-  portrait: { src: string; alt: string; w: number; h: number }
+  portrait: { src: string; alt: string; w: number; h: number; /** phones: an upright crop with open wall above for the quote */ phone?: string }
   record: { year: string; group: 'Studies' | 'Books' | 'Press and stages'; kind: string; title: string; note: string; org: string; url: string }[]
   recordAll?: { label: string; url: string }
   qa: { q: string; a: string }[]
@@ -25,7 +25,7 @@ export const PROFILE_EXTRAS: Record<string, ProfileExtra> = {
       'As Chief Medical Officer of Alpha Aesthetics Partners, Dr. Sebastian Cotofana gives partners an answer to their clinical questions, so they never have to turn to social media.',
       'He is building levels of competency for injectors, with milestones, assessment and a path to progress, and the anatomy behind every course in Alpha University and Practice.',
     ],
-    portrait: { src: '/team/cotofana/portrait.jpg', alt: 'Dr. Sebastian Cotofana, Chief Medical Officer of Alpha Aesthetics Partners', w: 2000, h: 1125 },
+    portrait: { src: '/team/cotofana/portrait.jpg', alt: 'Dr. Sebastian Cotofana, Chief Medical Officer of Alpha Aesthetics Partners', w: 2000, h: 1125, phone: '/team/cotofana/portrait-phone.jpg' },
     record: [
       { year: '2025', group: 'Books', kind: 'Book', title: 'Facial Anatomy: Layer by Layer', note: '302 pages and 210 illustrations, with Karl Wesker and Bernard Kolster.', org: 'Quintessence', url: 'https://www.quintessence-publishing.com/usa/en/product/facial-anatomy' },
       { year: '2025', group: 'Press and stages', kind: 'Stage', title: 'Unpublished glabellar toxin data at Music City SCALE', note: 'Treating only the glabella also improved forehead lines by the third cycle.', org: 'Modern Aesthetics', url: 'https://modernaesthetics.com/news/dr-sebastian-cotofana-shares-unpublished-research-targeting-glabellar-lines-with-neurotoxins-at-scale' },
@@ -64,7 +64,7 @@ export const PROFILE_EXTRAS: Record<string, ProfileExtra> = {
     praisePhoto: { src: '/team/cotofana/with-john.jpg', alt: 'Dr. Sebastian Cotofana and John Wheeler, CEO of Alpha', w: 1000, h: 1509 },
     seo: {
       title: 'Dr. Sebastian Cotofana, Chief Medical Officer',
-      description: 'Dr. Sebastian Cotofana, MD, PhD, is the Chief Medical Officer of Alpha Aesthetics Partners. A professor of anatomy, he sets the clinical standard for every partner.',
+      description: 'Dr. Sebastian Cotofana, MD, PhD, PhD, is the Chief Medical Officer of Alpha Aesthetics Partners. A professor of anatomy, he sets the clinical standard for every partner.',
       name: 'Sebastian Cotofana', jobTitle: 'Chief Medical Officer', prefix: 'Dr.', suffix: 'MD, PhD, PhD',
       knowsAbout: ['Facial anatomy', 'Aesthetic medicine', 'Evidence-based medicine', 'Dermal fillers', 'Botulinum toxin', 'Injector training'],
       affiliation: ['Vanderbilt University', 'Queen Mary University of London'],

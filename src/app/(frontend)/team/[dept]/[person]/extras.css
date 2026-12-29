@@ -44,6 +44,11 @@
 @media (max-width:640px){.pg-profile .px_full img{height:120vw;object-position:38% 50%}
 .pg-profile .px_full figure{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-width:none;padding:14px;background:rgba(222,218,209,.9)}
 .pg-profile .kudos.has-photo{grid-template-columns:minmax(0,1fr)}}
+/* phones: the quote sits on the open wall beside him, never on his face; sized in vw so it tracks the photo */
+@media (max-width:640px){.pg-profile .px_full.has-phone img{height:auto;aspect-ratio:1080/1570}
+.pg-profile .px_full.has-phone figure{left:20px;right:auto;top:auto;bottom:29%;width:37vw;padding:0;background:none}
+.pg-profile .px_full.has-phone blockquote{font-size:4.8vw;line-height:1.12}
+.pg-profile .px_full.has-phone figcaption{margin-top:12px;font-size:clamp(9px,2.5vw,14px);line-height:1.4}}
 @media (prefers-reduced-motion:reduce){.pg-profile .px_led{transition:none}}
 /* From his research to your providers (ResearchFlow.tsx) */
 .pg-profile .rf_sec{background:#0E0E0D;color:var(--paper);padding:clamp(70px,8vw,120px) 0;overflow:hidden}
@@ -68,3 +73,6 @@
 .pg-profile .rf_svg{order:-1}
 .pg-profile .rf_svg text{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.pg-profile .rf_pl,.pg-profile .rf_box polygon{transition:none}}
+
+/* credentials under a leader's name, as on the founder pages */
+.pg-profile .ph_cred{font-family:var(--disp);font-weight:900;font-size:clamp(20px,2vw,34px);line-height:1;margin:clamp(8px,.9vw,14px) 0 clamp(12px,1.2vw,18px)}

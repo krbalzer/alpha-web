@@ -18,8 +18,8 @@ export function XIntro({ x, bioHtml }: { x: ProfileExtra; bioHtml: string }) {
 
 export function XPortrait({ x, quote, first }: { x: ProfileExtra; quote: string; first: string }) {
   return (
-    <section className="px_full">
-      <img src={x.portrait.src} alt={x.portrait.alt} width={x.portrait.w} height={x.portrait.h} loading="lazy" />
+    <section className={x.portrait.phone ? 'px_full has-phone' : 'px_full'}>
+      <picture>{x.portrait.phone ? <source media="(max-width:640px)" srcSet={x.portrait.phone} /> : null}<img src={x.portrait.src} alt={x.portrait.alt} width={x.portrait.w} height={x.portrait.h} loading="lazy" /></picture>
       {quote ? <figure><blockquote>“{quote}”</blockquote><figcaption className="mono">In {first}’s words</figcaption></figure> : null}
     </section>
   )
