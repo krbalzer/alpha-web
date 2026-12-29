@@ -68,10 +68,10 @@ export default function MainView(props: any) {
 <div className="hero_grid">
 <h1 className="display hero_title">Raise the<br />standard</h1>
 <div className="hero_body">
-<p className="hero_copy"><b>Alpha Aesthetics Partners</b> is a national partnership of medical aesthetics practices. Partners keep their brand, their team, and their clinical judgment, and gain shared operations, buying power, and a clinical training program built with the people using it.</p>
+<p className="hero_copy"><b>Open more locations</b> with a partner who brings the capital, operations and training, and keeps your name on the door.</p>
 <div className="hero_ctas">
-<a className="btn" href="#partners">See partners</a>
-<a className="ulink" href="/how-it-works">How partnership works</a>
+<a className="btn sb_ink" href="/talk">Let’s talk</a>
+<a className="ulink" href="/how-it-works">See how it works</a>
 </div>
 </div>
 <div className="stats">
@@ -193,6 +193,7 @@ export default function MainView(props: any) {
 </div>
 </div>
 </div>
+<div className="sb_ask"><a className="btn sb_ink" href="/talk">Let’s talk</a></div>
 </div>
 </section>
 
@@ -227,7 +228,7 @@ export default function MainView(props: any) {
 <div>
 <h2 className="display h2">Is your practice<br />qualified?</h2>
 <p className="lede">We’re careful about who joins, because you’d be working alongside them. Answer a few questions about your practice. If it’s a fit, we’ll set up a call with people who’ve made this decision themselves.</p>
-<div className="sb_wait"><p className="lede">Your practice will probably be fine without us. The next location, the training and the say you want in this specialty may take a lot longer on your own.</p><a className="btn btn-fill" href="/talk">Let’s talk</a></div>
+<div className="sb_wait"><p className="lede">You can keep doing this alone, but the next lease is still in your name and the back office still takes your time.</p><a className="btn btn-fill" href="/talk">Let’s talk</a></div>
 
 </div>
 <div>
@@ -267,7 +268,6 @@ export default function MainView(props: any) {
 </div>
 </>) : null}
 </div>
-<div className="sb_give"><h3>What you walk<br />away with</h3><p>Go through the process with us and you’ll get a benchmark analysis of your practice, showing where there’s room to grow.</p></div>
 </div>
 </div>
 </section>
