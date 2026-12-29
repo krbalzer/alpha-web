@@ -38,7 +38,7 @@ export default function FounderView(props: any) {
 <span className="pill ink">{v.b.ptr}</span>
 <h1 className="fname">{v.f.first}{v.f.mid ? `\u00a0${v.f.mid}` : ''}<br />{v.f.last}</h1>
 <p className="fcred">{v.f.cred}</p>
-<p className="fmeta">{v.f.role}, {v.b.name}{v.f.board ? (<span className="fboard"><i aria-hidden="true"><span className="amark"></span></i>{v.f.board}</span>) : (<br />)}{v.f.markets}</p>
+<p className="fmeta">{v.f.role}, {v.b.name}{v.f.board ? (<span className="fboard"><span className="amark" aria-hidden="true"></span>{v.f.board}</span>) : (<br />)}{v.f.markets}</p>
 <div className="marks" style={{"marginTop": "clamp(22px, 2.2vw, 34px)"} as React.CSSProperties}>
 <span className="pair" role="group" aria-label={`Alpha partner ${v.b.name}`}><span className="amark" aria-hidden="true"></span><i aria-hidden="true"></i><span className={`bmark b-${v.b.n}`} aria-hidden="true"></span></span>
 <span className="states" style={{"marginLeft": "10px"} as React.CSSProperties}>{(v.b.states || []).map((s: any, s_i: number) => (<React.Fragment key={s_i}><i className={`state s-${s}`} title={s}>{s}</i></React.Fragment>))}</span>
