@@ -34,7 +34,6 @@ export function Guide({ v }: { v: Any }) {
         <div className="sb_guide">
           <div className="sb_cmo_w">{v.pics.cmo ? <img className="sb_cmo_ph" src={v.pics.cmo} alt="Dr. Sebastian Cotofana, arms crossed" loading="lazy" decoding="async" /> : null}</div>
           <div className="sb_guide_in">
-            <p className="sb_been">We’ve run practices too, and we know what it’s like when everything depends on you.</p>
             <h2 className="display h2">Who would train<br />your injectors?</h2>
             <p className="lede">Dr. Sebastian Cotofana leads as Chief Medical Officer, with a Clinical Advisory Board of three founders who teach. At Alpha Labs, our practices train each other in person. When your team has a clinical question, these are the people they ask.</p>
             {nums.length ? <div className="stats sb_nums">{nums.map((n) => (<div className="stat" key={n[1]}><div className="stat_num">{n[0]}</div><div className="stat_label">{n[1]}<br />{n[2]}</div></div>))}</div> : null}
