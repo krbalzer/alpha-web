@@ -12,7 +12,7 @@ export function Pain({ v }: { v: Any }) {
       <p className="eyebrow">The network</p>
       <h2 className="display h2">How far can<br />your practice<br />go on its own?</h2>
       <p className="lede">Owners who call us already run a good practice. They want the next location, a stronger team, and a say in where this specialty goes.</p>
-      <p className="lede">On your own, that gets slow. You sign the personal guarantee for the new space. Your injectors learn what you have time to teach them. What you’re good at stays inside your own four walls.</p>
+      <p className="lede">You’ve hit a ceiling, and the ceiling is you. On your own, growth gets slow. You sign the personal guarantee for the new space. Your injectors learn what you have time to teach them. What you’re good at stays inside your own four walls.</p>
       {/* phones: the one-pin map sits here, still; the live network follows below it */}
       <div className="net_one" aria-hidden="true"><img src="/boards/e237efa3c5f927fb28e8e1cda7a49ea0.svg" alt="" loading="lazy" /><i className="you_pin" style={v.you}></i><span className="you_tag" style={v.you}>Your practice</span></div>
       <figure className="sb_mq">
@@ -34,6 +34,7 @@ export function Guide({ v }: { v: Any }) {
         <div className="sb_guide">
           <div className="sb_cmo_w">{v.pics.cmo ? <img className="sb_cmo_ph" src={v.pics.cmo} alt="Dr. Sebastian Cotofana, arms crossed" loading="lazy" decoding="async" /> : null}</div>
           <div className="sb_guide_in">
+            <p className="sb_been">We’ve run practices too, and we know what it’s like when everything depends on you.</p>
             <h2 className="display h2">Who would train<br />your injectors?</h2>
             <p className="lede">Dr. Sebastian Cotofana leads as Chief Medical Officer, with a Clinical Advisory Board of three founders who teach. At Alpha Labs, our practices train each other in person. When your team has a clinical question, these are the people they ask.</p>
             {nums.length ? <div className="stats sb_nums">{nums.map((n) => (<div className="stat" key={n[1]}><div className="stat_num">{n[0]}</div><div className="stat_label">{n[1]}<br />{n[2]}</div></div>))}</div> : null}
@@ -85,7 +86,7 @@ export function Plate() {
   return (
     <section id="plate" className="sb_sec sb_plate_sec">
       <div className="wrap sb_plate">
-        <div><h2 className="display h2">What comes<br />off your plate</h2><p className="lede">You keep your brand, your team and your clinical judgment. We take the back office, the marketing and the training. That leaves you the work you’re good at, and time to do more of it.</p></div>
+        <div><h2 className="display h2">What comes<br />off your plate</h2><p className="lede">You keep your brand, your team and your clinical judgment. We take the back office, the marketing and the training. That leaves you the work you’re good at, and time to do more of it. Your practice can run without you in every room.</p></div>
         <div className="sb_led">
           <div><p className="mono">You keep</p><ul><li>Your brand</li><li>Your team</li><li>Your clinical judgment</li></ul></div>
           <div className="is-us"><p className="mono">We take</p><ul><li>The back office</li><li>The marketing</li><li>The training</li></ul></div>
@@ -111,7 +112,7 @@ export function Plan({ v }: { v: Any }) {
   return (
     <section id="plan" className="sb_sec sb_plan">
       <div className="wrap">
-        <div className="sec_head sb_plan_head"><div><h2 className="display h2">What happens<br />if you call us?</h2><p className="lede">It’s about fifteen weeks from a first call to closing, and nothing is final until you sign.</p></div><a className="btn" href="/how-it-works">How partnership works</a></div>
+        <div className="sec_head sb_plan_head"><div><h2 className="display h2">What happens<br />if you call us?</h2><p className="lede">About fifteen weeks from first call to close, and you decide at every step.</p></div><a className="btn" href="/how-it-works">How partnership works</a></div>
         <div className={'sb_steps' + (on ? ' is-on' : '')} ref={ref}>
           <div className="sb_step"><div className="display sb_n">1</div><Go cls="g1" /><div className="sb_tx"><h3 className="sb_h">Start the conversation</h3><p>A 30-minute call about where you want to take the practice. If it makes sense to keep going, we sign an NDA, you share your numbers, and we send back a valuation.</p></div></div>
           <div className="sb_step"><div className="display sb_n">2</div><Go cls="g2" /><div className="sb_tx"><h3 className="sb_h">Partner with us</h3><p>We sign a letter of intent, do the diligence and close. Your name stays on the door.</p></div></div>
