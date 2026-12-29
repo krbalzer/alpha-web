@@ -40,6 +40,10 @@ button{font:inherit;color:inherit}
 .nav_logo{display:block;line-height:0;padding:8px 0}
 .nav_logo img{display:block;height:clamp(22px,1.5vw,29px);width:auto}
 .nav_cta{justify-self:end}
+:root .btn.nav_cta{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+:root .btn.nav_cta:hover{background:transparent;color:var(--ink)}
+:root .dark_top .btn.nav_cta{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+:root .dark_top .btn.nav_cta:hover{background:transparent;color:var(--paper)}
 .crumb{background:#E3E0D8;border-top:1px solid var(--line)}
 .crumb .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:42px;align-items:center;height:34px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .dark_top{background:#0E0E0D;color:var(--paper)}

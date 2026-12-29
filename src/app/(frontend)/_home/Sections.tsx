@@ -19,6 +19,7 @@ export function Pain({ v }: { v: Any }) {
         <Img cls="sb_face" src={v.said.paty} alt="Michelle Paty" init="MP" />
         <div><blockquote>“There’s so much demand for expansion, but I got to my limit as a solo entrepreneur in my ability to actually meet that demand and to scale in a sustainable way.”</blockquote><figcaption className="sb_by"><b>Michelle Paty</b><span>Founder, Preva</span></figcaption></div>
       </figure>
+      <a className="btn btn-fill sb_pain_go" href="/talk">Let’s talk</a>
     </div>
   )
 }
@@ -90,6 +91,7 @@ export function Plate() {
           <div className="is-us"><p className="mono">We take</p><ul><li>The back office</li><li>The marketing</li><li>The training</li></ul></div>
         </div>
       </div>
+      <div className="wrap"><div className="sb_give"><h3>What you walk<br />away with</h3><p>Go through the process with us and you’ll get a benchmark analysis of your practice, showing where there’s room to grow.</p></div></div>
     </section>
   )
 }
@@ -113,13 +115,13 @@ export function Plan({ v }: { v: Any }) {
         <div className={'sb_steps' + (on ? ' is-on' : '')} ref={ref}>
           <div className="sb_step"><div className="display sb_n">1</div><Go cls="g1" /><div className="sb_tx"><h3 className="sb_h">Start the conversation</h3><p>A 30-minute call about where you want to take the practice. If it makes sense to keep going, we sign an NDA, you share your numbers, and we send back a valuation.</p></div></div>
           <div className="sb_step"><div className="display sb_n">2</div><Go cls="g2" /><div className="sb_tx"><h3 className="sb_h">Partner with us</h3><p>We sign a letter of intent, do the diligence and close. Your name stays on the door.</p></div></div>
-          <div className="sb_step"><div className="display sb_n">3</div><div className="sb_tx"><h3 className="sb_h">Reach heights you couldn’t reach alone</h3><p>Your injectors train with our clinical team, and you have founders at your level to call. We invest in the technology and the processes, so you can focus on long-term growth and generational wealth, with less strain.</p></div></div>
+          <div className="sb_step"><div className="display sb_n">3</div><div className="sb_tx"><h3 className="sb_h">Grow with a team behind you</h3><p>You can focus on long-term growth and generational wealth, with less strain. We invest in the technology and the processes, your injectors train with our clinical team, and you have founders at your level to call.</p></div></div>
         </div>
         <div className="sb_pq">
           <figure><Img cls="sb_face" src={v.said.williams} alt="Dr. Edwin Williams" init="EW" /><div><blockquote>“When they first came here to talk to me, they did a lot more listening than they did talking.”</blockquote><figcaption className="sb_by"><b>Dr. Edwin Williams</b><span>Founder, Williams Center</span></figcaption></div></figure>
           <figure><Img cls="sb_face" src={v.said.stubbs} alt="Dr. Anne Therese Stubbs" init="AS" /><div><blockquote>“This is not Dr. Anne’s retirement plan. This is Dr. Anne’s growth plan.”</blockquote><figcaption className="sb_by"><b>Dr. Anne Therese Stubbs</b><span>Founder, Anne Therese</span></figcaption></div></figure>
         </div>
-        <a className="btn sb_plan_m" href="/how-it-works">How partnership works</a>
+        <div className="sb_ask"><a className="btn sb_ink" href="/talk">Let’s talk</a><a className="ulink sb_plan_m" href="/how-it-works">How partnership works</a></div>
       </div>
     </section>
   )
