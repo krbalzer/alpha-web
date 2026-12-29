@@ -457,9 +457,11 @@ const PLACEMENTS: { file: string; alt: string; apply: (p: Payload, id: number) =
   { file: 'ec/founder-reginald-rice.jpg', alt: 'Dr. Reginald Rice', apply: (p, id) => founder(p, 'reginald-rice-md-facs', { headshot: id }) },
   { file: 'prive/portrait-brandice-harrison-2.jpg', alt: 'Brandice Harrison', apply: (p, id) => founder(p, 'brandice-harrison', { portrait: id }) },
   { file: 'lexrx/portrait-alexa-nicholls-costa-2.jpg', alt: 'Alexa Nicholls Costa', apply: (p, id) => founder(p, 'alexa-nicholls-costa', { portrait: id }) },
-  // Founder heroes as transparent cutouts (Dec 28 2026). Dr. Anne's are Kevin's, with her new square headshot
+  // Founder heroes as transparent cutouts (Dec 28 2026). Dr. Anne's and Michelle Paty's are Kevin's, with their new square headshots
   { file: 'atam/founder-anne-therese-stubbs-2.jpg', alt: 'Dr. Anne Therese Stubbs', apply: (p, id) => founder(p, 'anne-therese-stubbs', { headshot: id }) },
   { file: 'atam/portrait-anne-therese-stubbs-cut.webp', alt: 'Dr. Anne Therese Stubbs', apply: (p, id) => founder(p, 'anne-therese-stubbs', { portrait: id }) },
+  { file: 'preva/founder-michelle-paty-2.jpg', alt: 'Michelle Paty', apply: (p, id) => founder(p, 'michelle-paty', { headshot: id }) },
+  { file: 'preva/portrait-michelle-paty-cut.webp', alt: 'Michelle Paty', apply: (p, id) => founder(p, 'michelle-paty', { portrait: id }) },
   { file: 'twc/portrait-edwin-williams-cut.webp', alt: 'Dr. Edwin Williams', apply: (p, id) => founder(p, 'edwin-f-williams', { portrait: id }) },
   { file: 'htb/portrait-amanda-holden-cut.webp', alt: 'Dr. Amanda Holden', apply: (p, id) => founder(p, 'amanda-holden-md', { portrait: id }) },
   { file: 'ra/portrait-sarah-safa-cut.webp', alt: 'Sarah Safa', apply: (p, id) => founder(p, 'sarah-safa', { portrait: id }) },

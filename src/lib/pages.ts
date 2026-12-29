@@ -313,7 +313,7 @@ const byOrder = (a: Location, z: Location) => (a.order ?? 99) - (z.order ?? 99) 
 const firstLoc = (b: Brand, locations: Location[]) => locations.filter((l) => (typeof l.brand === 'object' ? l.brand?.id : l.brand) === b.id)
 
 /** Studio portraits on the hero tone (Dec 12): shown whole, standing on the hero's floor, never cropped at the head. */
-const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa', 'waseem-garbia', 'edwin-f-williams', 'lynn-nieman', 'reginald-rice-md-facs', 'brandice-harrison', 'alexa-nicholls-costa', 'anne-therese-stubbs'])
+const STUDIO_HEROES = new Set(['amanda-holden-md', 'sarah-safa', 'waseem-garbia', 'edwin-f-williams', 'lynn-nieman', 'reginald-rice-md-facs', 'brandice-harrison', 'alexa-nicholls-costa', 'anne-therese-stubbs', 'michelle-paty'])
 
 /** The studio layout only suits an upright portrait; a wide photo keeps the full-bleed hero. */
 const tall = (x: unknown) => { const m = x as Media | null; return !!m && typeof m === 'object' && (m.height || 0) > (m.width || 0) }
