@@ -68,7 +68,7 @@ export default function MainView(props: any) {
 <div className="hero_grid">
 <h1 className="display hero_title">Raise the<br />standard</h1>
 <div className="hero_body">
-<p className="hero_copy"><b>Open more locations</b> with a partner who brings the capital, operations and training, and keeps your name on the door.</p>
+<p className="hero_copy"><b>Grow your aesthetics practice</b> with a national partner who brings the capital, operations and training, and keeps your name on the door.</p>
 <div className="hero_ctas">
 <a className="btn sb_ink" href="/talk">Let’s talk</a>
 <a className="ulink" href="/how-it-works">See how it works</a>
