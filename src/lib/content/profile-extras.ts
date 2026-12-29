@@ -61,7 +61,7 @@ export const PROFILE_EXTRAS: Record<string, ProfileExtra> = {
         { key: 'providers', name: 'Your providers', text: 'They have evidence to rely on, and someone to ask. No guessing from social media.', link: { label: 'Let’s talk', href: '/talk' } },
       ],
     },
-    praisePhoto: { src: '/team/cotofana/with-john.jpg', alt: 'Dr. Sebastian Cotofana and John Wheeler, CEO of Alpha', w: 1000, h: 1509 },
+    praisePhoto: { src: '/team/cotofana/with-john.jpg', alt: 'Dr. Sebastian Cotofana and John Wheeler, CEO of Alpha', w: 980, h: 1360 },
     seo: {
       title: 'Dr. Sebastian Cotofana, Chief Medical Officer',
       description: 'Dr. Sebastian Cotofana, MD, PhD, PhD, is the Chief Medical Officer of Alpha Aesthetics Partners. A professor of anatomy, he sets the clinical standard for every partner.',
