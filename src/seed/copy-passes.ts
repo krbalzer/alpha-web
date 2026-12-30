@@ -1165,6 +1165,71 @@ async function teamPraise(p: Payload) {
   }
 }
 
+/**
+ * Tanya Lawson and Michelle Doran, Dec 29 2026: lines from the full interviews (the old Inbloom transcript stopped at 24 minutes).
+ * Each swap runs only while the exact words it replaces are still there, so CMS edits win. Production only: a preview shares the live database.
+ */
+const INTERVIEW_SWAPS: { brand?: number; founder?: string; field: 'practice' | 'why' | 'bio'; was: string; now: string }[] = [
+  // inbloom 21:29 (the name), 22:52, 39:35
+  { brand: 11, field: 'practice',
+    was: 'The team is young, calm and close. Dr. Lawson wants everyone on it to feel supported and to grow, and she runs Inbloom as a place of community instead of competition, for patients and staff alike. Even the colors and decor were chosen to feel positive and hopeful.',
+    now: 'The name is about people becoming the best they can be, “almost like blossoming into that beautiful flower,” and Dr. Lawson means her team as much as her patients. The team is young, calm and close, and she runs Inbloom as a place of community instead of competition. Patients, she says, “can also sense that difference as soon as they walk through the door.”' },
+  // inbloom 31:22
+  { brand: 11, field: 'why',
+    was: 'Her team, her name on the door and her Londonderry office stayed.',
+    now: 'She told her team the opportunities would “far exceed anything that I can provide as an individual.” Her team, her name on the door and her Londonderry office stayed.' },
+  // inbloom 24:19
+  { founder: 'dr-tanya-lawson', field: 'bio',
+    was: "She built a community the same way, through the local moms' club and volunteer work.",
+    now: "She built a community the same way, through the local moms' club and volunteer work. Then she started New Hampshire's medical aesthetics association, where she serves as president. Her reason: “We want our patients to be safe.”" },
+  // rne2 15:38
+  { brand: 8, field: 'practice',
+    was: "Michelle calls the team the practice's secret sauce, because they're all great with people.",
+    now: 'In Michelle\'s words, “We know our patients by name. We celebrate with them. We cry with them.”' },
+  // rne2 17:33 to 18:07; the cut line repeated the headline above it
+  { brand: 8, field: 'why',
+    was: "She didn't want to wait: “Partnership and collaboration is important to growth and to provide opportunity for our team members, and I didn't wanna wait on that.”",
+    now: "She didn't want to wait. “I don't feel like I'm losing necessarily control over my practice,” she says. “I feel like I'm gaining a really elite team.”" },
+]
+const INTERVIEW_QUOTES = [
+  { founder: 'dr-tanya-lawson', was: "I also didn't realize your credit score doesn't follow you when you move countries.",
+    now: { text: 'We want them to have the best care, and we wanna set the standard in the state.', source: 'Dr. Tanya Lawson, founder interview (inbloom) 00:24:59' } },
+]
+const INTERVIEW_TRAITS = [
+  // inbloom 11:17
+  { founder: 'dr-tanya-lawson', was: 'Never giving up. Right? You have obstacles. Life is obstacles.', now: { line: "It's not it can't be done. It's how can it be done?" } },
+  // rne2 18:07, the end of a longer sentence
+  { founder: 'michelle-doran', was: "I think it's that we're down to earth.", now: { label: 'Raise the bar', line: 'I can really continue to raise the bar with our clinical team.' } },
+]
+export async function interviewSwaps(p: Payload) {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return
+  let n = 0
+  const one = async (collection: 'brands' | 'founders', where: Record<string, unknown>) =>
+    (await p.find({ collection, where: where as never, limit: 1, depth: 0, overrideAccess: true })).docs[0] as unknown as Record<string, any> | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
+  for (const x of INTERVIEW_SWAPS) {
+    const collection = x.brand ? 'brands' : 'founders'
+    const d = await one(collection, x.brand ? { ptr: { equals: x.brand } } : { slug: { equals: x.founder } })
+    const old = d ? plain(x.field === 'bio' ? d.bio : d[x.field]?.body) : ''
+    if (!d || !old.includes(x.was) || old.includes(x.now)) continue // some swaps keep the old line and add to it: never twice
+    const body = prose(old.replace(x.was, () => x.now).split('\n'))
+    await p.update({ collection, id: d.id, overrideAccess: true, data: (x.field === 'bio' ? { bio: body } : { [x.field]: { ...d[x.field], body } }) as never })
+    n++
+  }
+  for (const x of INTERVIEW_QUOTES) {
+    const d = await one('founders', { slug: { equals: x.founder } })
+    if (!d?.quotes?.some((q: { text?: string }) => q.text === x.was)) continue
+    await p.update({ collection: 'founders', id: d.id, overrideAccess: true, data: { quotes: d.quotes.map((q: { text?: string }) => (q.text === x.was ? { ...q, ...x.now } : q)) } as never })
+    n++
+  }
+  for (const x of INTERVIEW_TRAITS) {
+    const d = await one('founders', { slug: { equals: x.founder } })
+    if (!d?.traits?.some((r: { line?: string }) => r.line === x.was)) continue
+    await p.update({ collection: 'founders', id: d.id, overrideAccess: true, data: { traits: d.traits.map((r: { line?: string }) => (r.line === x.was ? { ...r, ...x.now } : r)) } as never })
+    n++
+  }
+  if (n) p.logger.info(`copy: ${n} interview lines for Inbloom, RNE, Dr. Lawson and Michelle Doran`)
+}
+
 export async function applyCopyPasses(p: Payload) {
   await slackTitles(p).catch((e) => p.logger.warn(`copy: titles failed (${(e as Error).message})`))
   await departed(p).catch((e) => p.logger.warn(`copy: departed failed (${(e as Error).message})`))
@@ -1210,4 +1275,5 @@ export async function applyCopyPasses(p: Payload) {
     }
     p.logger.info(`copy: PTR ${pass.ptr} updated`)
   }
+  await interviewSwaps(p).catch((e) => p.logger.warn(`copy: interview lines failed (${(e as Error).message})`))
 }
