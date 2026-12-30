@@ -27,6 +27,11 @@ import { opt } from './img'
 import { nameEm } from './name-fit'
 /** A portrait cropped at the waist (Dec 15): wider than ~1:1.6, where a full-length runs 1:2 or taller. Sized to the hero's height, not its width. */
 const isWaist = (m: unknown) => { const x = m as { width?: number | null; height?: number | null } | null; return !!(x && typeof x === 'object' && x.width && x.height && x.height / x.width < 1.6) }
+/** Waist-up on desktop (Dec 30 2026): how far down each full photo the hero cuts, 0 to 1. Set by eye, just under the hands or the waist. New photos get the default; phones still show the whole photo. */
+const CUT: Record<string, number> = { 'alexandra-fitzpatrick': 0.57, 'eric-herrera': 0.52, 'henry-neely': 0.75, 'janelle-cordtz': 0.53, 'john-wheeler': 0.53, 'julia-stiger': 0.545, 'juliet-rosales': 0.585, 'karlee-fleury': 0.56, 'kevin-balzer': 0.51, 'lauren-larocca': 0.575, 'mitchell-outka': 0.52, 'rebekah-brannon': 0.54, 'robyn-palazzolo': 0.55, 'sebastian-cotofana': 0.51 }
+/** People who stand off-centre in their photo: how far to slide it, in % of its width (50 is centred, higher moves left). */
+const SLIDE: Record<string, number> = { 'henry-neely': 60, 'rebekah-brannon': 45 }
+const cutOf = (slug: string, m: unknown) => (m ? CUT[slug] || (isWaist(m) ? 0 : 0.54) : 0)
 import { metricOf } from './metrics'
 import { NOTES } from './content/notes'
 
@@ -168,7 +173,7 @@ export const getProfile = cache(async (deptSlug: string, person: string) => {
       linkedin: /^https?:\/\//.test((r.linkedin || '').trim()) ? r.linkedin!.trim() : (r.linkedin || '').trim() ? 'https://' + r.linkedin!.trim().replace(/^\/+/, '') : '',
       fitLine: r.fitLine || '',
       own: r.quote?.text || '', noteHref: NOTES[m.slug] ? `${m.href}/${NOTES[m.slug].slug}` : '', noteT: NOTES[m.slug]?.label || '', slug: m.slug, href: m.href, dept: deptSlug, first, last: rest.join(' '), nw: nameEm(m.name), init: m.init, title: m.title, tone: '#BDB6AA', head: m.img,
-      img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, waist: isWaist(r.portrait), line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
+      img: url((r.portrait || r.headshot) as Media, r.portrait ? 'full' : 'wide') || '', full: !!r.portrait, waist: isWaist(r.portrait), cut: cutOf(m.slug, r.portrait), slide: SLIDE[m.slug] || 50, line: r.line || '', owns: owns.join(' · '), bioHtml: html(r.bio),
       stats: stats[mi],
       before, work: [], partnerCount: '', attrs: [], quotes, pods: [],
       yb: r.yearbook?.quote ? { year: r.yearbook.year || '', quote: r.yearbook.quote.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim(), home: r.yearbook.hometown || '', coffee: r.yearbook.coffee || '', animal: r.yearbook.animal || '', hobbies: r.yearbook.hobbies || '', photo: url(r.yearbook.photo as Media, 'card') || '' } : null,
