@@ -466,7 +466,7 @@ const HOME_REEL = {
   // Dec 28 2026: the Cotofana launch film. Desktop is the 16:9 cut, phones get the captioned 9:16 cut. Both crop from the bottom, never their heads.
   // The 2025 film, to restore: https://l61f00rkpzjhtyjz.public.blob.vercel-storage.com/home/alpha-2025-(d|m)-av1.mp4, -h264.mp4, -poster.jpg
   d: { av1: '/home/cotofana-launch-d-av1.mp4', h264: '/home/cotofana-launch-d-h264.mp4', poster: '/home/cotofana-launch-d-poster.jpg', label: 'John Wheeler introduces Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' },
-  m: { av1: '/home/cotofana-launch-m-av1.mp4', h264: '/home/cotofana-launch-m-h264.mp4', poster: '/home/cotofana-launch-m-poster.jpg', label: 'John Wheeler introduces Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' },
+  m: { av1: '/home/cotofana-launch-m2-av1.mp4', h264: '/home/cotofana-launch-m2-h264.mp4', poster: '/home/cotofana-launch-m2-poster.jpg', label: 'John Wheeler introduces Dr. Sebastian Cotofana, Chief Medical Officer', pos: '50% 0%' }, // v2, Dec 29: ends on the Alpha lockup
 }
 
 /** "Thinking about partnership? Start here": hand-picked, in this order (episode slugs). A missing or unpublished one is skipped. */
