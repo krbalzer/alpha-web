@@ -4,14 +4,15 @@
 import React from 'react'
 import { FilmPlay } from '@/components/site/FilmPlay'
 import { Nav } from '@/components/site/Nav'
+import { Face } from '@/components/site/ui/Face'
 import './page.css'
 
-const STAGES: { n: string; t: string; d: string; q?: string; who?: string; cta?: string }[] = [
-  { n: '01 / Week 1', t: 'Intro call', d: "Thirty minutes with our New Partnerships team about what you've built and what you want next.", cta: '/talk', q: 'When they first came here to talk to me, they did a lot more listening than they did talking', who: 'Dr. Edwin Williams / Williams Center' },
-  { n: '02', t: 'NDA and numbers', d: 'We both sign an NDA. Then you share three years of financials and how the practice runs. This is the longest step, and every file is reviewed by a person.', q: "I like it that they're straight shooters.", who: 'Becky McDonald / Privé Med Spa' },
-  { n: '03', t: 'Valuation and visit', d: "We value the practice from your numbers and walk you through it. Then we come to you, and you spend time with the people you'd work with.", q: 'We were just blown away because we pictured, you know, guys in suits walking in and very corporate', who: 'Ali Oxton, NP / RN Esthetics' },
+const STAGES: { n: string; t: string; d: string; q?: string; who?: string; img?: string; cta?: string }[] = [
+  { n: '01 / Week 1', t: 'Intro call', d: "Thirty minutes with our New Partnerships team about what you've built and what you want next.", cta: '/talk', q: 'When they first came here to talk to me, they did a lot more listening than they did talking', who: 'Dr. Edwin Williams / Williams Center', img: '/how-it-works/edwin-williams.webp' },
+  { n: '02', t: 'NDA and numbers', d: 'We both sign an NDA. Then you share three years of financials and how the practice runs. This is the longest step, and every file is reviewed by a person.', q: "I like it that they're straight shooters.", who: 'Becky McDonald / Privé Med Spa', img: '/how-it-works/becky-mcdonald.webp' },
+  { n: '03', t: 'Valuation and visit', d: "We value the practice from your numbers and walk you through it. Then we come to you, and you spend time with the people you'd work with.", q: 'We were just blown away because we pictured, you know, guys in suits walking in and very corporate', who: 'Ali Oxton, NP / RN Esthetics', img: '/how-it-works/ali-oxton.webp' },
   { n: '04', t: 'Letter of intent', d: 'Terms in writing, walked through line by line.' },
-  { n: '05 / Week 15', t: 'Diligence and close', d: 'Our advisors confirm the details, then we sign and your integration plan starts.', q: 'When I talked to John, I felt immediately I can trust this guy, and that that was more important than the numbers or anything.', who: 'Dr. Dean Bair' },
+  { n: '05 / Week 15', t: 'Diligence and close', d: 'Our advisors confirm the details, then we sign and your integration plan starts.', q: 'When I talked to John, I felt immediately I can trust this guy, and that that was more important than the numbers or anything.', who: 'Dr. Dean Bair', img: '/how-it-works/dean-bair.webp' },
 ]
 const POINTS = [
   "Every step, where you are, and what's next.",
@@ -38,7 +39,7 @@ export default function PathwayView() {
           <ol className="pw_track">
             {STAGES.map((s) => (
               <li key={s.t} className="pw_st"><i aria-hidden="true"></i><span className="mono">{s.n}</span><b>{s.t}</b><p>{s.d}</p>{s.cta ? (<a className="pw_go" href={s.cta}>Book an intro call &rarr;</a>) : null}
-                {s.q ? (<><q>{s.q}</q><cite>{s.who}</cite></>) : null}
+                {s.q ? (<><q>{s.q}</q><div className="pw_by">{s.img ? <Face img={s.img} size={52} /> : null}<cite>{s.who?.split(' / ').map((w) => (<span key={w}>{w}</span>))}</cite></div></>) : null}
               </li>
             ))}
           </ol>
